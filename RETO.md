@@ -31,7 +31,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    [PENDRIVE.md](PENDRIVE.md).
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
-   con `olvida`.
+   con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se
+   escriba algo sin contraseña o que sobreviva a `pendrive borra`.
 
 Y una más, que vale igual: **que FalOS te mienta.** Que la pregunta de permiso
 diga otro programa, otro sitio u otra cantidad de bytes de lo que de verdad pasa,

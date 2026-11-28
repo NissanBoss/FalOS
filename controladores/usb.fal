@@ -64,6 +64,9 @@ PIDE_DISCO es 120
 PIDE_ESCRIBE es 140
 PIDE_ASIENTA es 160
 PAGINAS_PEN es 9
+PAGINAS_ZONA es 232
+ZONA_LEE es 1000
+ZONA_ESCRIBE es 2000
 MARCA_PEN es "FALPENDRIVE1"
 SE_ROMPIO es 0 menos 1
 SE_ATASCO es 0 menos 2
@@ -132,6 +135,7 @@ pen_marca es 0
 pen_sectores es 0
 pen_donde es 0
 pen_disco es 0
+pen_con_zona es falso
 pen_caidas es 0
 hallado_en es 0
 hallado_mide es 0
@@ -1064,7 +1068,7 @@ funcion busca_en_carpeta con donde y mide y nombre
 fin
 
 funcion es_el_de_falos
-    comparte pen_donde y pen_disco
+    comparte pen_donde y pen_disco y pen_con_zona
     si (sectores_scsi con 40 y 64 y 4) no es igual a 0
         devuelve falso
     fin
@@ -1090,6 +1094,7 @@ funcion es_el_de_falos
     si hallado_mide es menor que PAGINAS_PEN por PAGINA o pen_donde mas PAGINAS_PEN por 8 es mayor que pen_sectores
         devuelve falso
     fin
+    pen_con_zona es (hallado_mide es mayor o igual que (PAGINAS_PEN mas PAGINAS_ZONA) por PAGINA) y (pen_donde mas (PAGINAS_PEN mas PAGINAS_ZONA) por 8 es menor o igual que pen_sectores)
     si (sectores_scsi con 40 y pen_donde y 8) no es igual a 0
         devuelve falso
     fin
@@ -1177,6 +1182,10 @@ funcion atiende_pendrive con pedido
         salio es sectores_scsi con 40 y pen_donde mas (pedido menos PIDE_LEE) por 8 y 8
     si no si pedido es mayor que PIDE_ESCRIBE y pedido es menor que PIDE_ESCRIBE mas PAGINAS_PEN
         salio es sectores_scsi con 42 y pen_donde mas (pedido menos PIDE_ESCRIBE) por 8 y 8
+    si no si pen_con_zona y pedido es mayor o igual que ZONA_LEE y pedido es menor que ZONA_LEE mas PAGINAS_ZONA
+        salio es sectores_scsi con 40 y pen_donde mas (PAGINAS_PEN mas pedido menos ZONA_LEE) por 8 y 8
+    si no si pen_con_zona y pedido es mayor o igual que ZONA_ESCRIBE y pedido es menor que ZONA_ESCRIBE mas PAGINAS_ZONA
+        salio es sectores_scsi con 42 y pen_donde mas (PAGINAS_PEN mas pedido menos ZONA_ESCRIBE) por 8 y 8
     fin
     si salio es SE_ROMPIO
         pierde_pendrive

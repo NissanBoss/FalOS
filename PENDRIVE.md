@@ -6,7 +6,7 @@ lo abre desde fuera con un Python que no usa nada de FalOS:
 
 ## Dónde
 
-En la imagen hay un archivo, `/boot/guardado.img`, de 36.864 bytes. FalOS lo busca
+En la imagen hay un archivo, `/boot/guardado.img`, de 987.136 bytes. FalOS lo busca
 por su nombre en el sistema de archivos ISO 9660 del pendrive, y mira que empiece
 por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
 
@@ -15,6 +15,7 @@ por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
 | 0 | 4.096 | La marca, y ceros. No se escribe nunca. |
 | 4.096 | 16.384 | Una copia. |
 | 20.480 | 16.384 | La otra. |
+| 36.864 | 950.272 | Lo que haces con fal: 8 huecos de 29 páginas de 4.096. |
 
 Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 `/boot/disco.img` con los que GRUB dejó en la memoria.
@@ -65,3 +66,47 @@ compara. Si algo se corta a medias, esa copia no cuadra y queda la otra.
 La primera vez que escribe después de enchufarlo, FalOS lee la copia que cree la
 última y mira que la firma y el número sean los suyos. Si no lo son, no escribe.
 Entre medias, mientras no se desenchufe, se fía de él.
+
+## Lo que haces con fal
+
+Cada programa hecho dentro de FalOS va, con su código, en uno de los 8 huecos.
+FalOS solo escribe aquí con la contraseña puesta, y con la misma llave del pendrive, pero de ella salen otras dos claves:
+BLAKE2b de 64 bytes con el texto `hechos:`. Los 32 primeros bytes cifran y los 32
+últimos firman, como arriba.
+
+La primera página del hueco lleva la cabecera, y ceros:
+
+| Desde | Mide | Qué es |
+|---|---|---|
+| 0 | 4 | `HEC1` |
+| 4 | 4 | Lo que mide todo lo cifrado, del byte bajo al alto. |
+| 8 | 12 | El número que no se repite, al azar cada vez que se guarda. |
+| 20 | 32 | La firma: BLAKE2b de 32 bytes de estos 64, con el hueco de la firma a cero. |
+| 52 | 12 | Ceros. |
+
+Detrás van los pedazos, uno por página, hasta 28. El pedazo `c` (desde 1) lleva
+32 bytes de firma y hasta 3.552 de lo cifrado, y ceros hasta el final de la
+página. Se cifra con ChaCha20 y el mismo número de antes, con su primer byte en
+XOR con `c`. La firma es BLAKE2b de 32 bytes del número (12), `c` (1 byte), lo que
+mide todo (4, del bajo al alto) y lo cifrado del pedazo. Así no se puede cambiar
+un pedazo de sitio ni cortar el final sin que se note.
+
+Ya sin cifrar, todo junto: 64 bytes de datos, el programa compilado y su código.
+
+| Desde | Mide | Qué es |
+|---|---|---|
+| 0 | 1 | Lo que mide el nombre. |
+| 1 | 16 | El nombre. |
+| 17 | 1 | Lo que mide el nombre de quien lo hizo. |
+| 18 | 32 | Quien lo hizo: `fal`, o el programa que lo fabricó. |
+| 50 | 4 | Lo que mide el programa compilado, del bajo al alto. |
+| 54 | 4 | Lo que mide el código. |
+| 58 | 6 | Ceros. |
+
+Se escriben primero los pedazos, se le pide al pendrive que los asiente, y al
+final la cabecera. Si se corta antes, la cabecera vieja no cuadra con los
+pedazos nuevos y ese programa no vuelve. Al borrarlo (`olvida`, o `pendrive
+borra`) se escriben ceros en todo el hueco.
+
+Desde fuera se ve qué huecos están ocupados y más o menos cuánto miden. El
+nombre, el código y quién lo hizo, no.

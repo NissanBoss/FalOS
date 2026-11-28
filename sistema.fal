@@ -1878,6 +1878,7 @@ firma_leida es region con cabecera_hecho_en mas 96 y 32
 nombre_pedido es region con cabecera_hecho_en mas 128 y NOMBRE_HECHO
 meta_hecho es region con cabecera_hecho_en mas 192 y LARGO_META
 hechos_restaurados es falso
+ya_dije_sin_clave es falso
 prep_mide es region con pide_pagina y 512 y 8
 prep_hojas es region con pide_pagina y 512 y 8
 hechos_mide es region con pide_pagina y 512 y 8
@@ -3333,6 +3334,9 @@ PIDE_LEE es 100
 PIDE_DISCO es 120
 PIDE_ESCRIBE es 140
 PIDE_ASIENTA es 160
+ZONA_PEN_LEE es 1000
+ZONA_PEN_ESCRIBE es 2000
+PAGINAS_DE_HECHO es 29
 HOJA_PENDRIVE es 24
 MIDE_RANURA es 16384
 MIDE_SOBRE es 512
@@ -5272,7 +5276,57 @@ funcion olvida_los_hechos
     fin
 fin
 
+funcion hechos_se_quedan
+    si invitado
+        devuelve falso
+    fin
+    si no disco_en_memoria
+        devuelve verdadero
+    fin
+    devuelve pen_estado es PEN_ABIERTO
+fin
+
+funcion pide_al_pen_la_zona con orden y sitio y bytes
+    buzon es region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON
+    cual_hueco es cociente con sitio y SECTORES_DE_HECHO
+    por_dentro es sitio menos cual_hueco por SECTORES_DE_HECHO
+    que_pagina es cual_hueco por PAGINAS_DE_HECHO
+    si por_dentro es mayor que 0
+        que_pagina es que_pagina mas 1 mas cociente con por_dentro menos 1 y 7
+    fin
+    si orden es ORDEN_ZONA_ESCRIBE
+        hecho es valida_pendrive
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+        hoja es hoja_del_pen
+        i es 1
+        mientras i es menor o igual que PAGINA
+            elemento i de hoja es 0
+            i es i mas 1
+        fin
+        copia_region con hoja y 1 y buzon y 513 y bytes
+        devuelve pide_al_pen con ZONA_PEN_ESCRIBE mas que_pagina
+    fin
+    hecho es pide_al_pen con ZONA_PEN_LEE mas que_pagina
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    copia_region con buzon y 513 y (hoja_del_pen) y 1 y bytes
+    devuelve 0
+fin
+
+funcion asienta_la_zona
+    si disco_en_memoria
+        devuelve pide_al_pen con PIDE_ASIENTA
+    fin
+    devuelve 0
+fin
+
 funcion pide_a_la_zona con orden y sitio y bytes
+    si disco_en_memoria
+        devuelve pide_al_pen_la_zona con orden y sitio y bytes
+    fin
     buzon es region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON
     elemento 41 de buzon es cociente con bytes y 256
     elemento 42 de buzon es bytes resto 256
@@ -5438,6 +5492,11 @@ funcion guarda_en_la_zona con h
             devuelve hecho
         fin
     fin
+    hecho es asienta_la_zona
+    si hecho es menor que 0
+        acaba_con_los_hechos
+        devuelve hecho
+    fin
     para cada i desde 1 hasta LARGO_META
         elemento i de cabecera_hecho es 0
     fin
@@ -5458,6 +5517,9 @@ funcion guarda_en_la_zona con h
     copia_region con buzon y 513 y cabecera_hecho y 1 y LARGO_META
     hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (h menos 1) por SECTORES_DE_HECHO y 512
     acaba_con_los_hechos
+    si hecho es mayor o igual que 0
+        hecho es asienta_la_zona
+    fin
     si hecho es menor que 0
         devuelve hecho
     fin
@@ -5477,7 +5539,23 @@ funcion borra_de_la_zona con h
         hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (sitio_de_pedazo con h y c) y MIDE_PEDAZO
         c es c mas 1
     fin
+    si hecho es mayor o igual que 0
+        hecho es asienta_la_zona
+    fin
     devuelve hecho
+fin
+
+funcion vacia_hueco_del_pen con h
+    si (pide_al_pen con ZONA_PEN_LEE mas (h menos 1) por PAGINAS_DE_HECHO) no es igual a 0
+        devuelve 0
+    fin
+    hoja es hoja_del_pen
+    para cada i desde 1 hasta LARGO_META
+        si (elemento i de hoja) no es igual a 0
+            devuelve borra_de_la_zona con h
+        fin
+    fin
+    devuelve 0
 fin
 
 funcion trae_hecho con h
@@ -5561,7 +5639,7 @@ fin
 
 funcion restaura_hechos
     comparte hechos_restaurados
-    si hechos_restaurados o invitado o disco_en_memoria o no hay_llave
+    si hechos_restaurados o no hechos_se_quedan o no hay_llave
         devuelve nada
     fin
     hechos_restaurados es verdadero
@@ -5592,7 +5670,11 @@ funcion restaura_hechos
     fin
     acaba_con_los_hechos
     si vueltos es mayor que 0
-        pinta con "  Han vuelto del disco "
+        si disco_en_memoria
+            pinta con "  Han vuelto del pendrive "
+        si no
+            pinta con "  Han vuelto del disco "
+        fin
         pon_color con BLANCO y NEGRO
         pinta_numero con vueltos
         pon_color con GRIS y NEGRO
@@ -5605,8 +5687,14 @@ funcion restaura_hechos
     fin
     si tocados es mayor que 0
         pon_color con ROJO_CLARO y NEGRO
-        si tocados es 1
+        si tocados es 1 y disco_en_memoria
+            pinta_linea con "  Un programa guardado no cuadra: alguien ha tocado el pendrive. No lo cargo."
+        si no si tocados es 1
             pinta_linea con "  Un programa guardado no cuadra: alguien ha tocado el disco. No lo cargo."
+        si no si disco_en_memoria
+            pinta con "  "
+            pinta_numero con tocados
+            pinta_linea con " programas guardados no cuadran: han tocado el pendrive. No los cargo."
         si no
             pinta con "  "
             pinta_numero con tocados
@@ -5632,7 +5720,11 @@ funcion pide_permiso_hecho con t y h
     pon_color con BLANCO y NEGRO
     pinta con " quiere guardar "
     pinta con (region con hechos_letras_en mas (h menos 1) por 32 y (elemento h de hechos_largo))
-    pinta con " en el disco, cifrado: "
+    si disco_en_memoria
+        pinta con " en el pendrive, cifrado: "
+    si no
+        pinta con " en el disco, cifrado: "
+    fin
     pinta_numero con (elemento h de hechos_mide)
     pinta_linea con " bytes y su código."
     pon_color con GRIS y NEGRO
@@ -5675,7 +5767,11 @@ funcion atiende_guarda_hecho con t
     si no si permiso es DISCO_SI
         guardado es guarda_en_la_zona con h
         al_serie con (region con hechos_letras_en mas (h menos 1) por 32 y (elemento h de hechos_largo))
-        escribe " guardado en el disco: " sin salto
+        si disco_en_memoria
+            escribe " guardado en el pendrive: " sin salto
+        si no
+            escribe " guardado en el disco: " sin salto
+        fin
         escribe guardado
         si guardado es mayor o igual que 0
             respuesta es GUARDADO_TAMBIEN
@@ -5705,7 +5801,7 @@ funcion olvida_hecho con h
     copia_region con nombre_pedido y 1 y hechos_nombres y (h menos 1) por 32 mas 1 y largo_nombre
     nombre es region con cabecera_hecho_en mas 128 y largo_nombre
     habia es (elemento h de hechos_mide) mas (elemento h de hechos_fuente_mide)
-    en_disco es no invitado y no disco_en_memoria
+    en_disco es hechos_se_quedan
     si en_disco
         borrado es borra_de_la_zona con h
         si borrado es menor que 0
@@ -5719,7 +5815,9 @@ funcion olvida_hecho con h
     pinta con nombre
     pinta con " y su código: "
     pinta_numero con habia
-    si en_disco
+    si en_disco y disco_en_memoria
+        pinta_linea con " bytes. En el pendrive solo quedan ceros."
+    si no si en_disco
         pinta_linea con " bytes. En el disco solo quedan ceros."
     si no
         pinta_linea con " bytes, de la memoria."
@@ -8649,6 +8747,15 @@ funcion orden_pendrive
         pinta_numero con pen_seq
         pinta_linea con " copias. Siempre hay dos, la última y la de antes, y miden lo"
         pinta_linea con "  mismo guardes lo que guardes: desde fuera no se sabe cuánto es."
+        suyos es 0
+        para cada h desde 1 hasta CUPO_HECHOS
+            suyos es suyos mas (elemento h de hechos_en_disco)
+        fin
+        si suyos es mayor que 0
+            pinta con "  Programas hechos aquí: "
+            pinta_numero con suyos
+            pinta_linea con ", cada uno en su hueco. Eso sí se ve desde fuera."
+        fin
         pon_color con AMARILLO y NEGRO
         si no pen_presente
             pinta_linea con "  Ahora mismo no está enchufado."
@@ -8700,6 +8807,11 @@ funcion borra_pendrive
             fin
         fin
     fin
+    h es 1
+    mientras hecho es 0 y h es menor o igual que CUPO_HECHOS
+        hecho es vacia_hueco_del_pen con h
+        h es h mas 1
+    fin
     si hecho es 0
         hecho es pide_al_pen con PIDE_ASIENTA
     fin
@@ -8712,11 +8824,14 @@ funcion borra_pendrive
     pen_estado es PEN_NUEVO
     pen_seq es 0
     pen_ranura es 1
+    para cada h desde 1 hasta CUPO_HECHOS
+        elemento h de hechos_en_disco es 0
+    fin
     desactiva_interrupciones
     apunta con R_PEN_BORRADO y "FalOS" y BLANCO y 0
     activa_interrupciones
-    pinta_linea con "  Borrado: donde estaban las dos copias, ahora solo hay ceros. Lo que"
-    pinta_linea con "  tienes ahora vive en la memoria hasta que apagues."
+    pinta_linea con "  Borrado: donde estaban las dos copias y tus programas, ahora solo hay"
+    pinta_linea con "  ceros. Lo que tienes ahora vive en la memoria hasta que apagues."
     pinta_linea con "  Para volver a guardar en él, pon una contraseña con cerrojo."
     pinta_linea con ""
 fin
@@ -9200,6 +9315,25 @@ funcion orden_invitado
     entra_invitado
 fin
 
+funcion dile_sin_clave
+    comparte ya_dije_sin_clave y columna
+    si ya_dije_sin_clave
+        devuelve nada
+    fin
+    ya_dije_sin_clave es verdadero
+    base es (fila menos 1) por ANCHO
+    para cada c desde 1 hasta ANCHO
+        elemento base mas c de pantalla es color por 256 mas 32
+    fin
+    columna es 1
+    pon_color con AMARILLO y NEGRO
+    pinta_linea con "  Lo que haces con fal se borra al apagar: sin contraseña no escribo en el"
+    pinta_linea con "  pendrive. Si le pones una con cerrojo, lo siguiente se queda, cifrado."
+    pon_color con GRIS y NEGRO
+    pinta_linea con ""
+    vuelve_la_consola
+fin
+
 funcion atiende_encargos
     comparte hay_encargos
     hay_encargos es falso
@@ -9209,9 +9343,12 @@ funcion atiende_encargos
     para cada t desde 1 hasta MAX_TAREAS
         si (elemento t de estados_tarea) es CON_EL_DISCO y (elemento t de pedido_de) es ESTRENA
             estrenado es estrena_hecho con t
-            si estrenado es 0 y no invitado y no disco_en_memoria
+            si estrenado es 0 y hechos_se_quedan
                 elemento t de pedido_de es GUARDA_HECHO
             si no
+                si estrenado es 0 y no invitado y pen_estado es PEN_NUEVO
+                    dile_sin_clave
+                fin
                 desactiva_interrupciones
                 despierta_con con t y estrenado
                 activa_interrupciones
@@ -9782,11 +9919,19 @@ funcion pinta_apunte con k
         pinta_cuantos con n
         pinta con " bytes"
     si no si clase es R_GUARDO_HECHO
-        pinta con "se guardó en el disco, cifrado y con su código: "
+        si disco_en_memoria
+            pinta con "se guardó en el pendrive, cifrado y con código: "
+        si no
+            pinta con "se guardó en el disco, cifrado y con su código: "
+        fin
         pinta_cuantos con n
         pinta con " bytes"
     si no si clase es R_VOLVIO
-        pinta con "volvió del disco al arrancar: "
+        si disco_en_memoria
+            pinta con "volvió del pendrive al arrancar: "
+        si no
+            pinta con "volvió del disco al arrancar: "
+        fin
         pinta_cuantos con n
         pinta con " bytes"
     si no si clase es R_HECHO_TOCADO
@@ -10440,7 +10585,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 26"
+    pinta con "día 27"
     pon_color con GRIS y NEGRO
 fin
 

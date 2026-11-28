@@ -290,7 +290,15 @@ más que mirar si es el suyo. Si lo quitas, lo siguiente que guardes se queda en
 memoria y se escribe cuando vuelva. Y si el que vuelve es una copia vieja del
 tuyo, no la toca. El invitado no escribe en él.
 
-`pendrive` dice qué hay, y `pendrive borra` llena de ceros las dos copias.
+Lo que haces con `fal` también se queda en él. Al lado de las dos copias hay
+sitio para 8 programas hechos dentro, cada uno con su código. Al compilar, FalOS
+te pregunta, y si le dejas, va al pendrive cifrado y firmado con tu llave. La
+próxima vez que arranques desde él, al escribir la contraseña vuelven. Sin
+contraseña se quedan en la memoria, y FalOS te avisa de que se borrarán al
+apagar y de cómo evitarlo.
+
+`pendrive` dice qué hay, y `pendrive borra` llena de ceros las dos copias y los
+programas.
 
 ```
 cerrojo
@@ -583,7 +591,10 @@ leer y se le niega las dos veces. Luego guarda un programa hecho dentro, niega
 otro y lo que fabrica `falsario`, y reinicia: vuelve el primero, corre, su código
 se abre en `fal`, y en el disco no se lee ni una palabra suya. Le cambia un bit
 y FalOS no lo carga; entra de invitado y no está; pone contraseña y solo vuelve
-al acertarla; lo olvida y en su sitio quedan ceros.
+al acertarla; lo olvida y en su sitio quedan ceros. Y lo mismo desde el
+pendrive: sin contraseña compila y no cambia ni un byte de él; con ella guarda,
+vuelve al arrancar otra vez, y la prueba lo abre desde fuera con Argon2 y lee el
+código tal cual se tecleó, aunque en el pendrive no se lea ni una palabra suya.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -861,9 +872,12 @@ vive en él.
 - **Las interrupciones, solo si el IOMMU sabe.** Si no trae remapeo de
   interrupciones, o al encenderlo FalOS deja de oír su propio reloj, lo apaga, y
   entonces un aparato puede fingir una. `dma` lo dice.
-- **Desde un pendrive, lo que haces con `fal` se borra al apagar.** Lo guardado
-  en el pendrive mide 16 KB, y un programa compilado ya ocupa más de uno. Desde un
-  disco, se queda.
+- **Desde un pendrive, lo que haces con `fal` solo se queda con contraseña.**
+  Sin ella, FalOS no escribe en el pendrive y lo que compilas se borra al apagar.
+- **En el pendrive se ve cuántos programas hay.** Las dos copias de lo que guardan
+  los programas miden siempre lo mismo, pero los programas hechos con `fal` van
+  cada uno en su hueco, y desde fuera se ve qué huecos están ocupados y más o
+  menos cuánto miden. Lo que son, cómo se llaman y su código, no.
 - **Hasta 8 programas hechos dentro**, de 64 KB cada uno y 32.000 letras de
   código. Y lo que escribes en `fal` solo se guarda al compilarlo bien: si lo
   cierras antes, se pierde.

@@ -2,6 +2,38 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 27: programar en el pendrive
+
+![FalOS, arrancado desde un pendrive, pregunta si fal puede guardar lo que acabas de programar en él, cifrado](capturas/dia-27.png)
+
+**Lo que hay.** Ayer, lo que programabas dentro de FalOS se quedaba en el disco.
+Pero si arrancabas desde un pendrive se borraba al apagar: lo que FalOS guarda en
+él medía 16 KB, y un programa ya ocupa más. Hoy ese sitio crece hasta casi un
+mega, con 8 huecos para lo que haces con `fal`. Con contraseña puesta, al
+compilar FalOS te pregunta, y con `deja 1` el programa y su código van al
+pendrive, cifrados y firmados con tu llave. La próxima vez que arranques desde
+él, al escribir la contraseña vuelven solos.
+
+**Sin contraseña, nada.** Como con todo lo del pendrive, sin contraseña FalOS no
+escribe en él ni un byte. Lo que compilas vive en la memoria, y FalOS te avisa de
+que se borrará al apagar y de cómo evitarlo: `cerrojo`. Si alguien cambia un solo
+bit, no lo carga. En modo invitado no está. `olvida` lo borra y deja ceros, y
+`pendrive borra` ahora también vacía los programas.
+
+**Lo que se aprende.** `pendrive borra` llenaba de ceros las dos copias y ya está.
+Con los programas al lado eso no basta. Después de borrar y reiniciar, la
+siguiente contraseña trae una llave nueva, y los programas viejos, firmados con
+la otra, saldrían en rojo como si alguien hubiera tocado el pendrive. Una falsa
+alarma es casi peor que ninguna, porque enseña a no hacer caso. Ahora borrar es
+borrarlo todo. Y la prueba que lo abre desde fuera falló la primera vez por algo
+tonto: `fal` guarda el código en CP437, donde la ñ es un solo byte, y yo lo leía
+como UTF-8.
+
+**Lo que queda.** Desde fuera se ve cuántos programas hay y más o menos cuánto
+miden, aunque no qué son: las copias de siempre miden siempre lo mismo, estos no.
+Una copia vieja entera del pendrive sigue sin notarse. Y sigue sin probarse en un
+pendrive de verdad, solo en el de QEMU.
+
 ## Día 26: lo que programas se queda
 
 ![FalOS pregunta si fal puede guardar lo que acabas de programar, cifrado en el disco](capturas/dia-26.png)
