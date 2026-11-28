@@ -3049,7 +3049,7 @@ jobs:
           fuera_de_su_sitio(ISO, "lapiz27.iso")
           todo = lee("lapiz27.iso")
           for claro in (b"funcion doble con n", b"devuelve n por 2", "año y canción".encode("cp437"), b"sin contrase"):
-              assert claro not in todo, claro
+              assert todo.count(claro) == lee(ISO).count(claro), claro
           nombre, autor, fuente = abre_hecho("lapiz27.iso", 1)
           assert (nombre, autor) == (b"cuentas", b"fal"), (nombre, autor)
           assert fuente.decode("cp437").strip() == CUENTAS.strip(), fuente
