@@ -32,7 +32,9 @@ Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 | 64 | 32 | La llave, en XOR con la segunda mitad de la huella. |
 | 96 | 12 | El número que no se repite de ChaCha20, al azar en cada copia. |
 | 108 | 32 | La firma. |
-| 140 | 372 | Ceros. |
+| 140 | 4 | `SEL1`, si ya tiene sello. Si no, ceros. |
+| 144 | 32 | El sello: la huella del FalOS de este pendrive. |
+| 176 | 336 | Ceros. |
 | 512 | 15.872 | Lo guardado, cifrado. |
 
 La huella son 64 bytes de Argon2id versión 1.3: 19.456 bloques de 1 KiB, 2
@@ -110,3 +112,21 @@ borra`) se escriben ceros en todo el hueco.
 
 Desde fuera se ve qué huecos están ocupados y más o menos cuánto miden. El
 nombre, el código y quién lo hizo, no.
+
+## El sello
+
+La huella del FalOS del pendrive es BLAKE2b de 32 bytes, sin clave, de todos sus
+sectores de 512 bytes menos los de `guardado.img`, en orden. Hasta dónde: el
+mayor entre el final del sistema de archivos ISO 9660 (los bloques de 2.048 que
+dice su descriptor, por 4) y el final de las particiones de la tabla del sector
+0, sin contar las vacías ni las de tipo `0xEE`, y nunca más allá del pendrive.
+Así cubre GRUB, el núcleo, `disco.img` y la partición de UEFI.
+
+FalOS la calcula cada vez que abres el pendrive con tu contraseña, y la compara
+con el sello de la copia, que va firmado con tu llave: si alguien cambia un byte
+de FalOS, no puede poner el sello nuevo sin ella. La primera vez lo pone él, y
+después solo con `pendrive sella`. Si no cuadra, el sello no cambia, para que el
+aviso salga cada vez.
+
+[usb/comprueba.py](usb/comprueba.py) calcula la misma huella desde otro
+ordenador, y cada publicación trae la suya en `huella.txt`.

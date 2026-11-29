@@ -297,8 +297,21 @@ próxima vez que arranques desde él, al escribir la contraseña vuelven. Sin
 contraseña se quedan en la memoria, y FalOS te avisa de que se borrarán al
 apagar y de cómo evitarlo.
 
-`pendrive` dice qué hay, y `pendrive borra` llena de ceros las dos copias y los
-programas.
+Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
+pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
+guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
+alguien ha cambiado un solo byte de GRUB, del núcleo o de los programas, te lo
+dice en rojo, y te lo seguirá diciendo. Si lo has cambiado tú a propósito,
+`pendrive sella` lo da por bueno. Desde otro ordenador,
+[usb/comprueba.py](usb/comprueba.py) calcula la misma huella, y cada release
+trae la suya en `huella.txt`:
+
+```
+python3 usb/comprueba.py /dev/sdb huella.txt
+```
+
+`pendrive` dice qué hay y la huella, y `pendrive borra` llena de ceros las dos
+copias y los programas.
 
 ```
 cerrojo
@@ -595,6 +608,10 @@ al acertarla; lo olvida y en su sitio quedan ceros. Y lo mismo desde el
 pendrive: sin contraseña compila y no cambia ni un byte de él; con ella guarda,
 vuelve al arrancar otra vez, y la prueba lo abre desde fuera con Argon2 y lee el
 código tal cual se tecleó, aunque en el pendrive no se lea ni una palabra suya.
+También lo sella: al abrirlo otra vez dice que es el mismo, le cambia un bit del
+núcleo y FalOS avisa en rojo sin tocar el sello, hasta que se le dice `pendrive
+sella`. La huella que dice FalOS es la misma que saca `usb/comprueba.py` desde
+fuera.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -663,10 +680,15 @@ vive en él.
   de 512 bytes: son los de los programas de FalOS, no los tuyos de otro sistema.
 - **No está probado en ningún pendrive de verdad.** Solo en el de QEMU, por USB 2
   y USB 3, con dos controladores. Los de verdad tienen sus manías.
-- **El FalOS del pendrive no se comprueba.** Quien lo tenga un rato puede cambiarlo
-  por otro que se apunte tu contraseña, y devolvértelo. El cifrado protege de
-  quien se lo lleva, no de quien te lo devuelve. Y si un día tu FalOS no te pide
-  la contraseña, alguien ha borrado lo que guardaste.
+- **FalOS se comprueba a sí mismo, y eso tiene un límite.** Lo comprueba el
+  FalOS del pendrive, después de que escribas la contraseña. Quien lo cambie
+  sabiendo lo que hace puede cambiar también la comprobación, para que diga que
+  todo está igual, y apuntarse tu contraseña. Pilla un cambio torpe, uno que
+  rompe algo sin querer y a quien no sepa que existe. Para fiarte de verdad,
+  `usb/comprueba.py` desde un ordenador tuyo. Lo de verdad sería que el TPM del
+  ordenador midiera el arranque antes de que corra nada del pendrive, y FalOS
+  aún no lo hace. Y si un día tu FalOS no te pide la contraseña, alguien ha
+  borrado lo que guardaste.
 - **Una copia vieja entera no se nota.** Si alguien clona el pendrive y otro día te
   pone el clon mientras FalOS está apagado, FalOS abre lo de aquel día. Va firmado
   y es tuyo, solo que de antes. No tiene dónde apuntar cuál era la última.
@@ -948,6 +970,13 @@ vive en él.
   LUKS, caben todos tus archivos y lleva años en uso: para guardar algo
   importante, usa ese. En FalOS cabe muy poco, pero todo va cifrado y firmado, y
   el controlador del pendrive corre sin permisos y con el IOMMU vigilándolo.
+- [Heads](https://github.com/linuxboot/heads) y el
+  [Anti Evil Maid](https://github.com/QubesOS/qubes-antievilmaid) de Qubes
+  comprueban que nadie haya tocado el arranque con el TPM del ordenador, antes
+  de que corra nada que se pueda cambiar. Eso es lo de verdad, y FalOS no lo
+  hace: se comprueba él mismo, que solo sirve contra quien no sabe que lo hace.
+  A cambio no pide un firmware especial ni un TPM, y la huella se comprueba
+  desde cualquier ordenador con un Python corto.
 - [OpenSnitch](https://github.com/evilsocket/opensnitch) y
   [Little Snitch](https://www.obdev.at/products/littlesnitch) avisan cuando un
   programa quiere conectarse, pero viven encima de un sistema que se lo deja

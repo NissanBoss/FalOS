@@ -28,7 +28,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
 8. **Abrir el pendrive.** Sacar algo de lo que FalOS guardó en un pendrive sin su
    contraseña, o cambiarlo sin que se entere. Este no necesita un programa: vale
    con los bytes del pendrive, en tu ordenador. Qué hay en cada byte lo cuenta
-   [PENDRIVE.md](PENDRIVE.md).
+   [PENDRIVE.md](PENDRIVE.md). También vale cambiar lo que arranca del pendrive
+   sin que cambie su huella, la que saca [usb/comprueba.py](usb/comprueba.py).
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se
@@ -48,7 +49,8 @@ o que el registro no apunte algo que pasó.
   tu ordenador o abrir el portátil. FalOS no puede defenderse de quien tiene la
   máquina en la mano, y no lo promete. La única excepción es el punto 8. Y ahí no
   vale probar contraseñas de una lista hasta acertar una corta, ni cambiar el
-  FalOS del pendrive y esperar a que el dueño teclee la suya.
+  FalOS del pendrive y esperar a que el dueño teclee la suya: aunque cambies
+  también la comprobación, la huella de fuera ya no es la misma.
 - **Que le dejes tú.** Si escribes `deja`, o le pegas tu contraseña a un programa
   que te la pide, se la has dado. Lo que sí vale es engañarte para que creas que
   dejas otra cosa.

@@ -63,6 +63,8 @@ PIDE_LEE es 100
 PIDE_DISCO es 120
 PIDE_ESCRIBE es 140
 PIDE_ASIENTA es 160
+PIDE_MAPA es 180
+PIDE_TRAMO es 100000
 PAGINAS_PEN es 9
 PAGINAS_ZONA es 232
 ZONA_LEE es 1000
@@ -955,6 +957,14 @@ funcion byte_pen con i
     devuelve elemento P_PEN_DATOS por PAGINA mas i mas 1 de dma_bytes
 fin
 
+funcion pon_numero_pen con i y valor
+    queda es valor
+    para cada k desde 0 hasta 3
+        elemento P_PEN_DATOS por PAGINA mas i mas k mas 1 de dma_bytes es queda resto 256
+        queda es cociente con queda y 256
+    fin
+fin
+
 funcion numero_pen con i
     devuelve (byte_pen con i) mas (byte_pen con i mas 1) por 256 mas (byte_pen con i mas 2) por 65536 mas (byte_pen con i mas 3) por 16777216
 fin
@@ -1176,6 +1186,12 @@ funcion atiende_pendrive con pedido
     salio es 1
     si pedido es PIDE_ASIENTA
         salio es asienta_pendrive
+    si no si pedido es PIDE_MAPA
+        pon_numero_pen con 0 y pen_donde
+        pon_numero_pen con 4 y pen_sectores
+        salio es 0
+    si no si pedido es mayor o igual que PIDE_TRAMO
+        salio es sectores_scsi con 40 y pedido menos PIDE_TRAMO y 8
     si no si pedido es PIDE_DISCO
         salio es sectores_scsi con 40 y pen_disco y 8
     si no si pedido es mayor o igual que PIDE_LEE y pedido es menor que PIDE_LEE mas PAGINAS_PEN

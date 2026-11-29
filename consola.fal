@@ -60,6 +60,7 @@ O_DMA es 33
 O_USB es 34
 O_PENDRIVE es 35
 O_BORRA_PENDRIVE es 36
+O_SELLA_PENDRIVE es 37
 
 MESA es 807395328
 LARGO_ORDEN es 70
@@ -371,6 +372,8 @@ funcion ejecuta
         pide con O_PENDRIVE y 0
     si no si es_orden con "pendrive borra"
         pide con O_BORRA_PENDRIVE y 0
+    si no si es_orden con "pendrive sella"
+        pide con O_SELLA_PENDRIVE y 0
     si no si es_orden con "reto"
         reto
     si no
@@ -413,6 +416,7 @@ funcion ayuda
     renglon con "  dma            si un aparato puede leer mi memoria por su cuenta" y GRIS
     renglon con "  usb            lo que hay enchufado, y a qué teclados hago caso" y GRIS
     renglon con "  pendrive       qué he guardado en él. pendrive borra lo llena de ceros" y GRIS
+    renglon con "  pendrive sella da por bueno el FalOS del pendrive, si lo has cambiado tú" y GRIS
     renglon con "" y GRIS
     renglon con "  cuelga X       cuelga a propósito teclado, disco, pantalla, red, usb o consola" y GRIS
     renglon con "  rompe X        hace que intenten algo prohibido" y GRIS

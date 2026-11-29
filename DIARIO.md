@@ -2,6 +2,36 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 28: que nadie cambie tu FalOS
+
+![FalOS avisa en rojo de que el FalOS del pendrive ha cambiado desde la última vez que lo abriste](capturas/dia-28.png)
+
+**Lo que hay.** Lo que guardas en el pendrive va cifrado, pero el FalOS que
+arranca de él no. Quien lo tenga un rato podría cambiarlo por uno que se apunte
+tu contraseña y devolvértelo. Hoy FalOS se mira a sí mismo: la primera vez que
+pones contraseña apunta la huella del pendrive, BLAKE2b de todo menos lo
+guardado, y la firma con tu llave. Cada vez que lo abres la vuelve a calcular.
+Si alguien ha cambiado un solo byte de GRUB, del núcleo o de un programa, te lo
+dice en rojo, y te lo seguirá diciendo hasta que escribas `pendrive sella`.
+
+**Desde fuera.** Que un sistema diga que no lo han tocado vale lo que vale: si
+lo han tocado bien, también habrán tocado eso. Por eso hay un segundo camino que
+no depende de él. `usb/comprueba.py` calcula la misma huella desde otro
+ordenador, y cada release trae la suya en `huella.txt`. La prueba mira que las
+dos den lo mismo, byte a byte.
+
+**Lo que se aprende.** Lo difícil no era la cuenta, era decidir qué se cuenta. Si
+la huella cubre lo que guardas, cambia cada vez que guardas algo y el aviso sale
+siempre, y un aviso que sale siempre no lo lee nadie. Si cubre solo el núcleo,
+quien cambie GRUB pasa sin que se note. Al final es todo el pendrive hasta donde
+acaba el último trozo con algo dentro, el sistema de archivos o la partición de
+UEFI, saltándose solo el archivo de lo guardado, que ya va firmado aparte.
+
+**Lo que queda.** Esto pilla un cambio torpe y a quien no sepa que existe, no a
+quien sepa lo que hace. Lo de verdad sería que el TPM del ordenador midiera el
+arranque antes de que corra nada del pendrive. Y sigue sin probarse en un
+pendrive de verdad.
+
 ## Día 27: programar en el pendrive
 
 ![FalOS, arrancado desde un pendrive, pregunta si fal puede guardar lo que acabas de programar en él, cifrado](capturas/dia-27.png)

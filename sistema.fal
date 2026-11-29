@@ -1624,6 +1624,7 @@ O_DMA es 33
 O_USB es 34
 O_PENDRIVE es 35
 O_BORRA_PENDRIVE es 36
+O_SELLA_PENDRIVE es 37
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -1879,6 +1880,12 @@ nombre_pedido es region con cabecera_hecho_en mas 128 y NOMBRE_HECHO
 meta_hecho es region con cabecera_hecho_en mas 192 y LARGO_META
 hechos_restaurados es falso
 ya_dije_sin_clave es falso
+sello_en es pide_pagina
+sello_guardado es region con sello_en y 32
+sello_visto es region con sello_en mas 32 y 32
+sello_letras es region con sello_en mas 64 y 64
+hay_sello es falso
+sello_medido es falso
 prep_mide es region con pide_pagina y 512 y 8
 prep_hojas es region con pide_pagina y 512 y 8
 hechos_mide es region con pide_pagina y 512 y 8
@@ -1944,6 +1951,8 @@ R_GUARDO_HECHO es 47
 R_HECHO_TOCADO es 48
 R_VOLVIO es 49
 R_OLVIDASTE_HECHO es 50
+R_FALOS_CAMBIADO es 51
+R_SELLASTE es 52
 
 TOPE_LLAVE es 36
 MARCA_LLAVE es "LLA1"
@@ -3334,6 +3343,10 @@ PIDE_LEE es 100
 PIDE_DISCO es 120
 PIDE_ESCRIBE es 140
 PIDE_ASIENTA es 160
+PIDE_MAPA es 180
+PIDE_TRAMO es 100000
+MIDE_GUARDADO es 987136
+MARCA_SELLO es "SEL1"
 ZONA_PEN_LEE es 1000
 ZONA_PEN_ESCRIBE es 2000
 PAGINAS_DE_HECHO es 29
@@ -4123,7 +4136,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_BORRA_PENDRIVE o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_SELLA_PENDRIVE o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4241,6 +4254,8 @@ funcion haz_la_orden
         orden_pendrive
     si no si codigo es O_BORRA_PENDRIVE
         borra_pendrive
+    si no si codigo es O_SELLA_PENDRIVE
+        sella_pendrive
     fin
     vuelve_la_consola
 fin
@@ -8413,6 +8428,14 @@ funcion escribe_ranura con r
     para cada i desde 109 hasta 112
         elemento i de pen_sobre es 0
     fin
+    si hay_sello
+        i es 141
+        para cada letra en MARCA_SELLO
+            elemento i de pen_sobre es letra
+            i es i mas 1
+        fin
+        copia_region con pen_sobre y 145 y sello_guardado y 1 y 32
+    fin
     copia_region con pen_sobre y MIDE_SOBRE mas 1 y pen_copia y 1 y MIDE_CARGA
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas MIDE_RANURA mas 96 y 12) y pen_sobre y MIDE_SOBRE mas 1 y MIDE_CARGA
@@ -8451,6 +8474,167 @@ funcion escribe_ranura con r
     pen_seq es pen_seq mas 1
     pen_ranura es r
     devuelve 0
+fin
+
+funcion mide_el_falos
+    comparte sello_medido
+    hecho es valida_pendrive
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    si (pide_al_pen con PIDE_MAPA) no es igual a 0
+        devuelve NO_QUEDA
+    fin
+    hoja es hoja_del_pen
+    donde es le32_de con hoja y 1
+    sectores es le32_de con hoja y 5
+    si (pide_al_pen con PIDE_TRAMO) no es igual a 0
+        devuelve NO_QUEDA
+    fin
+    ultimo es 0
+    para cada p desde 0 hasta 3
+        base es 447 mas p por 16
+        marca es elemento base mas 4 de hoja
+        acaba es (le32_de con hoja y base mas 8) mas (le32_de con hoja y base mas 12)
+        si marca no es igual a 0 y marca no es igual a 238 y acaba es mayor que ultimo
+            ultimo es acaba
+        fin
+    fin
+    si (pide_al_pen con PIDE_TRAMO mas 64) no es igual a 0
+        devuelve NO_QUEDA
+    fin
+    si (le32_de con hoja y 81) por 4 es mayor que ultimo
+        ultimo es (le32_de con hoja y 81) por 4
+    fin
+    si ultimo es mayor que sectores
+        ultimo es sectores
+    fin
+    salta es cociente con MIDE_GUARDADO y 512
+    si donde es 0 o donde mas salta es mayor que ultimo
+        salta es 0
+    fin
+    total es (ultimo menos salta) por 512
+    h es region con taller_llave y 8 y 8
+    bloque es region con taller_llave mas 320 y 128
+    para cada j desde 1 hasta 8
+        elemento j de h es iv_blake con j
+    fin
+    elemento 1 de h es o_exclusivo_cuadruple con (elemento 1 de h) y 16842784
+    dados es 0
+    sector es 0
+    mientras sector es menor que ultimo
+        empieza es sector
+        si empieza mas 8 es mayor que sectores
+            empieza es sectores menos 8
+        fin
+        si (pide_al_pen con PIDE_TRAMO mas empieza) no es igual a 0
+            devuelve NO_QUEDA
+        fin
+        hoja es hoja_del_pen
+        para cada i desde 0 hasta 7
+            este es sector mas i
+            si este es menor que ultimo y (este es menor que donde o este es mayor o igual que donde mas salta)
+                para cada b desde 0 hasta 3
+                    copia_region con bloque y 1 y hoja y (este menos empieza) por 512 mas b por 128 mas 1 y 128
+                    dados es dados mas 128
+                    comprime_blake con taller_llave y dados y (dados es total)
+                fin
+            fin
+        fin
+        sector es sector mas 8
+    fin
+    para cada j desde 0 hasta 31
+        valor es byte_de con (elemento (cociente con j y 8) mas 1 de h) y (j resto 8)
+        elemento j mas 1 de sello_visto es valor
+        elemento j por 2 mas 1 de sello_letras es cifra_hexadecimal con (cociente con valor y 16)
+        elemento j por 2 mas 2 de sello_letras es cifra_hexadecimal con (valor resto 16)
+    fin
+    sello_medido es verdadero
+    devuelve 0
+fin
+
+funcion sello_igual
+    distinto es 0
+    para cada i desde 1 hasta 32
+        distinto es distinto mas o_exclusivo con (elemento i de sello_visto) y (elemento i de sello_guardado)
+    fin
+    devuelve distinto es 0
+fin
+
+funcion apunta_el_sello
+    comparte hay_sello
+    copia_region con sello_guardado y 1 y sello_visto y 1 y 32
+    hay_sello es verdadero
+fin
+
+funcion comprueba_el_falos
+    pinta_linea con "  Miro que nadie haya cambiado el FalOS de este pendrive..."
+    hecho es mide_el_falos
+    si hecho es menor que 0
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  No he podido leer entero el FalOS del pendrive, así que no sé si alguien"
+        pinta_linea con "  lo ha cambiado."
+        pon_color con GRIS y NEGRO
+        pinta_linea con ""
+        al_serie con "sello: no se lee "
+        escribe hecho
+        devuelve nada
+    fin
+    si no hay_sello
+        apunta_el_sello
+        hecho es escribe_pendrive con verdadero
+        si hecho es menor que 0
+            fallo_de_disco con hecho
+            devuelve nada
+        fin
+        pinta_linea con "  He apuntado cómo es el FalOS de este pendrive, firmado con tu llave. Si"
+        pinta_linea con "  alguien lo cambia, te lo diré la próxima vez que lo abras."
+        al_serie con "sello: puesto "
+    si no si sello_igual
+        pinta_linea con "  Es el mismo FalOS que la última vez que abriste este pendrive."
+        al_serie con "sello: igual "
+    si no
+        desactiva_interrupciones
+        apunta con R_FALOS_CAMBIADO y "FalOS" y BLANCO y 0
+        activa_interrupciones
+        pon_color con ROJO_CLARO y NEGRO
+        pinta_linea con "  El FalOS de este pendrive ha cambiado desde la última vez que lo abriste."
+        pinta_linea con "  Si no lo has cambiado tú, no te fíes de él: quien lo haya cambiado puede"
+        pinta_linea con "  haber visto tu contraseña. Compruébalo desde otro ordenador."
+        pon_color con GRIS y NEGRO
+        pinta_linea con "  Si lo has cambiado tú, para darlo por bueno: pendrive sella"
+        al_serie con "sello: cambiado "
+    fin
+    pinta_linea con ""
+    al_serie con sello_letras
+    escribe ""
+fin
+
+funcion sella_pendrive
+    si invitado o pen_estado no es igual a PEN_ABIERTO
+        pinta_linea con "  Solo con el pendrive abierto con tu contraseña. Mira: pendrive"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    hecho es mide_el_falos
+    si hecho es menor que 0
+        fallo_de_disco con hecho
+        devuelve nada
+    fin
+    apunta_el_sello
+    hecho es escribe_pendrive con verdadero
+    si hecho es menor que 0
+        fallo_de_disco con hecho
+        devuelve nada
+    fin
+    desactiva_interrupciones
+    apunta con R_SELLASTE y "FalOS" y BLANCO y 0
+    activa_interrupciones
+    pinta_linea con "  Hecho: este es tu FalOS desde ahora. Si cambia, te lo diré al abrirlo."
+    pinta_linea con ""
+    al_serie con "sello: puesto "
+    al_serie con sello_letras
+    escribe ""
 fin
 
 funcion escribe_pendrive con las_dos
@@ -8583,7 +8767,7 @@ funcion vuelca_pendrive
 fin
 
 funcion abre_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello
     van es pen_veces
     buena es 0 menos 1
     para cada vuelta desde 0 hasta 1
@@ -8614,6 +8798,17 @@ funcion abre_pendrive
         al_serie con "pendrive: no cuadra"
         escribe ""
         devuelve nada
+    fin
+    hay_sello es verdadero
+    i es 141
+    para cada letra en MARCA_SELLO
+        si (elemento i de pen_lectura) no es igual a letra
+            hay_sello es falso
+        fin
+        i es i mas 1
+    fin
+    si hay_sello
+        copia_region con sello_guardado y 1 y pen_lectura y 145 y 32
     fin
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas 2 por MIDE_RANURA mas 96 y 12) y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
@@ -8647,6 +8842,7 @@ funcion abre_pendrive
     al_serie con ", copia "
     escribe pen_seq
     lee_siempre
+    comprueba_el_falos
 fin
 
 funcion mira_el_pendrive
@@ -8747,6 +8943,12 @@ funcion orden_pendrive
         pinta_numero con pen_seq
         pinta_linea con " copias. Siempre hay dos, la última y la de antes, y miden lo"
         pinta_linea con "  mismo guardes lo que guardes: desde fuera no se sabe cuánto es."
+        si sello_medido
+            pinta_linea con "  Huella del FalOS de este pendrive, para comprobarla desde otro ordenador"
+            pinta_linea con "  con usb/comprueba.py:"
+            pinta con "  "
+            pinta_linea con sello_letras
+        fin
         suyos es 0
         para cada h desde 1 hasta CUPO_HECHOS
             suyos es suyos mas (elemento h de hechos_en_disco)
@@ -8775,7 +8977,7 @@ funcion orden_pendrive
 fin
 
 funcion borra_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello
     si invitado
         pinta_linea con "  En modo invitado no toco el pendrive."
         pinta_linea con ""
@@ -8824,6 +9026,7 @@ funcion borra_pendrive
     pen_estado es PEN_NUEVO
     pen_seq es 0
     pen_ranura es 1
+    hay_sello es falso
     para cada h desde 1 hasta CUPO_HECHOS
         elemento h de hechos_en_disco es 0
     fin
@@ -9705,7 +9908,7 @@ funcion es_tuya con clase
     si clase es R_COPIASTE o clase es R_PEGASTE o clase es R_VACIASTE o clase es R_INVITADO o clase es R_PING o clase es R_DEJASTE_RED o clase es R_NEGASTE_RED
         devuelve verdadero
     fin
-    devuelve clase es R_OLVIDASTE_HECHO o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
+    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
 fin
 
 funcion pinta_de con nombre y tinta
@@ -9942,6 +10145,10 @@ funcion pinta_apunte con k
         pinta con " y su código, "
         pinta_cuantos con n
         pinta con " bytes"
+    si no si clase es R_FALOS_CAMBIADO
+        pinta_de con "el FalOS del pendrive ha cambiado desde la última vez" y ROJO_CLARO
+    si no si clase es R_SELLASTE
+        pinta con "diste por bueno el FalOS del pendrive"
     fin
     si veces es mayor que 1
         pon_color con GRIS_OSCURO y NEGRO
@@ -10373,6 +10580,12 @@ funcion acaba_cerrojo_del_pendrive
         devuelve nada
     fin
     pinta_linea con "  Escribiendo en el pendrive. No lo quites todavía..."
+    si no hay_sello y (mide_el_falos) es 0
+        apunta_el_sello
+        al_serie con "sello: puesto "
+        al_serie con sello_letras
+        escribe ""
+    fin
     hecho es escribe_pendrive con verdadero
     si hecho es menor que 0
         fallo_de_disco con hecho
@@ -10585,7 +10798,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 27"
+    pinta con "día 28"
     pon_color con GRIS y NEGRO
 fin
 
