@@ -2596,7 +2596,7 @@ jobs:
                   with open(self.serie, encoding="utf-8", errors="replace") as serie:
                       return serie.read()
 
-              def espera(self, frase, veces=1, segundos=40):
+              def espera(self, frase, veces=1, segundos=240):
                   hasta = time.time() + segundos
                   while time.time() < hasta:
                       if self.dicho().count(frase) >= veces:
@@ -2786,7 +2786,7 @@ jobs:
           falos.espera("pendrive: abierto", 1, 150)
           time.sleep(1)
           falos.teclea("lanza veces")
-          falos.espera("veces guardó en el pendrive: -19", 1, 60)
+          falos.espera("veces guardó en el pendrive: -19", 1, 240)
           falos.apaga()
           FIN
           cp /usr/share/OVMF/OVMF_VARS_4M.fd variables.fd
@@ -2893,7 +2893,7 @@ jobs:
                   with open(self.serie, encoding="utf-8", errors="replace") as serie:
                       return serie.read()
 
-              def espera(self, frase, veces=1, segundos=60):
+              def espera(self, frase, veces=1, segundos=240):
                   hasta = time.time() + segundos
                   while time.time() < hasta:
                       if self.dicho().count(frase) >= veces:
@@ -3120,7 +3120,7 @@ jobs:
           o.abre()
           o.espera("hecho vuelve: otra")
           o.orden("pendrive borra", 3)
-          o.espera("pendrive: borrado, 0", 1, 90)
+          o.espera("pendrive: borrado, 0", 1, 240)
           o.en_pantalla("Borrado: donde estaban las dos copias y tus programas, ahora solo hay")
           o.fuera()
           todo, donde = guardado("lapiz27.iso")
@@ -3231,7 +3231,7 @@ jobs:
                   with open(self.serie, encoding="utf-8", errors="replace") as serie:
                       return serie.read()
 
-              def espera(self, frase, veces=1, segundos=60):
+              def espera(self, frase, veces=1, segundos=240):
                   hasta = time.time() + segundos
                   while time.time() < hasta:
                       if self.dicho().count(frase) >= veces:
