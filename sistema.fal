@@ -1886,6 +1886,11 @@ sello_visto es region con sello_en mas 32 y 32
 sello_letras es region con sello_en mas 64 y 64
 hay_sello es falso
 sello_medido es falso
+gpt_ventana es 0
+gpt_entradas es 0
+gpt_cuantas es 0
+gpt_mide es 0
+gpt_llenas es 0
 prep_mide es region con pide_pagina y 512 y 8
 prep_hojas es region con pide_pagina y 512 y 8
 hechos_mide es region con pide_pagina y 512 y 8
@@ -3347,6 +3352,7 @@ PIDE_MAPA es 180
 PIDE_TRAMO es 100000
 MIDE_GUARDADO es 987136
 MARCA_SELLO es "SEL1"
+MARCA_GPT es "EFI PART"
 ZONA_PEN_LEE es 1000
 ZONA_PEN_ESCRIBE es 2000
 PAGINAS_DE_HECHO es 29
@@ -4532,7 +4538,22 @@ funcion reinicia
     desactiva_interrupciones
     vacia_memoria_invitado
     olvida_llave
+    vueltas es 0
+    mientras (lee_puerto de 100) resto 4 es mayor o igual que 2 y vueltas es menor que 100000
+        vueltas es vueltas mas 1
+    fin
     pon_en_puerto con 100 y 254
+    para cada i desde 1 hasta 20000
+        basura es lee_puerto de 128
+    fin
+    pon_en_puerto con 3321 y 2
+    para cada i desde 1 hasta 2000
+        basura es lee_puerto de 128
+    fin
+    pon_en_puerto con 3321 y 14
+    para cada i desde 1 hasta 20000
+        basura es lee_puerto de 128
+    fin
     congela
 fin
 
@@ -8476,6 +8497,107 @@ funcion escribe_ranura con r
     devuelve 0
 fin
 
+funcion crc_de con crc y valor
+    crc es o_exclusivo_cuadruple con crc y valor
+    para cada k desde 1 hasta 8
+        si crc resto 2 es 1
+            crc es o_exclusivo_cuadruple con (cociente con crc y 2) y 3988292384
+        si no
+            crc es cociente con crc y 2
+        fin
+    fin
+    devuelve crc
+fin
+
+funcion entrada_gpt con i
+    comparte gpt_ventana
+    salto es i por gpt_mide
+    sector es gpt_entradas mas cociente con salto y 512
+    si sector es menor que gpt_ventana o sector es mayor o igual que gpt_ventana mas 8
+        si (pide_al_pen con PIDE_TRAMO mas sector) no es igual a 0
+            devuelve 0 menos 1
+        fin
+        gpt_ventana es sector
+    fin
+    devuelve (sector menos gpt_ventana) por 512 mas (salto resto 512) mas 1
+fin
+
+funcion entrada_llena con hoja y sitio
+    para cada k desde 0 hasta 15
+        si (elemento sitio mas k de hoja) no es igual a 0
+            devuelve verdadero
+        fin
+    fin
+    devuelve falso
+fin
+
+funcion mira_la_gpt
+    comparte gpt_ventana y gpt_entradas y gpt_cuantas y gpt_mide y gpt_llenas
+    gpt_llenas es 0
+    gpt_ventana es 0
+    hoja es hoja_del_pen
+    i es 513
+    para cada letra en MARCA_GPT
+        si (elemento i de hoja) no es igual a letra
+            devuelve 0
+        fin
+        i es i mas 1
+    fin
+    mide es le32_de con hoja y 525
+    si mide es menor que 92 o mide es mayor que 512
+        devuelve 0
+    fin
+    crc es 4294967295
+    k es 0
+    mientras k es menor que mide
+        valor es elemento 513 mas k de hoja
+        si k es mayor o igual que 16 y k es menor que 20
+            valor es 0
+        fin
+        crc es crc_de con crc y valor
+        k es k mas 1
+    fin
+    si (o_exclusivo_cuadruple con crc y 4294967295) no es igual a (le32_de con hoja y 529)
+        devuelve 0
+    fin
+    si (le32_de con hoja y 589) no es igual a 0
+        devuelve 0
+    fin
+    gpt_entradas es le32_de con hoja y 585
+    gpt_cuantas es le32_de con hoja y 593
+    gpt_mide es le32_de con hoja y 597
+    esperado es le32_de con hoja y 601
+    si gpt_mide no es igual a 128 y gpt_mide no es igual a 256 y gpt_mide no es igual a 512
+        devuelve 0
+    fin
+    si gpt_cuantas es mayor que 256 o gpt_entradas es menor que 2
+        devuelve 0
+    fin
+    crc es 4294967295
+    i es 0
+    mientras i es menor que gpt_cuantas
+        sitio es entrada_gpt con i
+        si sitio es menor que 0
+            devuelve NO_QUEDA
+        fin
+        hoja es hoja_del_pen
+        k es 0
+        mientras k es menor que gpt_mide
+            crc es crc_de con crc y (elemento sitio mas k de hoja)
+            k es k mas 1
+        fin
+        si entrada_llena con hoja y sitio
+            gpt_llenas es gpt_llenas mas 1
+        fin
+        i es i mas 1
+    fin
+    si (o_exclusivo_cuadruple con crc y 4294967295) no es igual a esperado
+        gpt_llenas es 0
+        devuelve 0
+    fin
+    devuelve 1
+fin
+
 funcion mide_el_falos
     comparte sello_medido
     hecho es valida_pendrive
@@ -8500,6 +8622,10 @@ funcion mide_el_falos
             ultimo es acaba
         fin
     fin
+    con_gpt es mira_la_gpt
+    si con_gpt es menor que 0
+        devuelve con_gpt
+    fin
     si (pide_al_pen con PIDE_TRAMO mas 64) no es igual a 0
         devuelve NO_QUEDA
     fin
@@ -8513,7 +8639,16 @@ funcion mide_el_falos
     si donde es 0 o donde mas salta es mayor que ultimo
         salta es 0
     fin
-    total es (ultimo menos salta) por 512
+    quitadas es 0
+    si con_gpt es 1 y ultimo es mayor que 64 y (donde es 0 o donde es mayor o igual que 64)
+        quitadas es 63
+    si no
+        con_gpt es 0
+    fin
+    total es (ultimo menos salta menos quitadas) por 512
+    si con_gpt es 1
+        total es total mas gpt_llenas por 128
+    fin
     h es region con taller_llave y 8 y 8
     bloque es region con taller_llave mas 320 y 128
     para cada j desde 1 hasta 8
@@ -8521,6 +8656,26 @@ funcion mide_el_falos
     fin
     elemento 1 de h es o_exclusivo_cuadruple con (elemento 1 de h) y 16842784
     dados es 0
+    si con_gpt es 1
+        gpt_ventana es 0 menos 100
+        i es 0
+        mientras i es menor que gpt_cuantas
+            sitio es entrada_gpt con i
+            si sitio es menor que 0
+                devuelve NO_QUEDA
+            fin
+            hoja es hoja_del_pen
+            si entrada_llena con hoja y sitio
+                para cada k desde 1 hasta 128
+                    elemento k de bloque es 0
+                fin
+                copia_region con bloque y 1 y hoja y sitio y 56
+                dados es dados mas 128
+                comprime_blake con taller_llave y dados y (dados es total)
+            fin
+            i es i mas 1
+        fin
+    fin
     sector es 0
     mientras sector es menor que ultimo
         empieza es sector
@@ -8533,7 +8688,7 @@ funcion mide_el_falos
         hoja es hoja_del_pen
         para cada i desde 0 hasta 7
             este es sector mas i
-            si este es menor que ultimo y (este es menor que donde o este es mayor o igual que donde mas salta)
+            si este es menor que ultimo y (este es menor que donde o este es mayor o igual que donde mas salta) y (quitadas es 0 o este es 0 o este es mayor o igual que 64)
                 para cada b desde 0 hasta 3
                     copia_region con bloque y 1 y hoja y (este menos empieza) por 512 mas b por 128 mas 1 y 128
                     dados es dados mas 128
@@ -10798,7 +10953,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 28"
+    pinta con "día 29"
     pon_color con GRIS y NEGRO
 fin
 

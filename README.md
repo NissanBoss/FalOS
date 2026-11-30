@@ -50,8 +50,9 @@ FalOS arranca desde un pendrive con GRUB, por BIOS y por UEFI, y no se instala:
 su disco va entero en la memoria y no toca ningún disco del ordenador. Lo que
 guardes se borra al apagar, salvo que le pongas contraseña: entonces se queda en
 el pendrive, cifrado ([cómo](#lo-que-guardas-en-el-pendrive)). Se ha probado en un
-ThinkPad L450 de 2015, por los dos caminos, pero lo de guardar en el pendrive
-solo en QEMU.
+ThinkPad L450 de 2015, por los dos caminos, y guardar en el pendrive también:
+con un Verbatim por USB 3, el IOMMU encendido y la contraseña, al reiniciar
+estaba todo y FalOS dijo que nadie lo había cambiado.
 
 La imagen la hace GitHub cada vez que se sube algo (en Actions, el artefacto
 `falos-pendrive`), o tú con GRUB y xorriso instalados:
@@ -88,9 +89,9 @@ el ordenador con el pendrive puesto y elige el pendrive en el menú de arranque
 
 Dónde ha arrancado ya:
 
-| Ordenador | Año | Por BIOS | Por UEFI | Teclado | Pantalla |
-|---|---|---|---|---|---|
-| ThinkPad L450 | 2015 | sí, día 17 | sí, día 19 | sí | sí |
+| Ordenador | Año | Por BIOS | Por UEFI | Teclado | Pantalla | Pendrive | IOMMU |
+|---|---|---|---|---|---|---|---|
+| ThinkPad L450 | 2015 | sí, día 17 | sí, día 19 | sí | sí | sí, día 29 | sí, día 29 |
 
 Si lo pruebas en el tuyo, salga bien o mal, cuéntalo con la plantilla
 [arranca en mi ordenador](https://github.com/NissanBoss/FalOS/issues/new?template=arranca.yml):
@@ -309,6 +310,16 @@ trae la suya en `huella.txt`:
 ```
 python3 usb/comprueba.py /dev/sdb huella.txt
 ```
+
+En Windows, desde un PowerShell de administrador, el pendrive es
+`\\.\PhysicalDriveN`, con el número que dice `Get-Disk`.
+
+La tabla de particiones cuenta por lo que dice, no por cómo está escrita. En el
+L450, entre grabar el pendrive y abrirlo, alguien la reescribió: la misma
+lista de particiones, pero en otro sitio y con la copia de seguridad al final
+de los 232 GB. Si contara los bytes, `huella.txt` daría una falsa alarma a
+cualquiera que grabe con Rufus. Ahora cuenta las particiones; si la tabla no
+cuadra con sus propios CRC32, cuenta los bytes tal cual y la huella cambia.
 
 `pendrive` dice qué hay y la huella, y `pendrive borra` llena de ceros las dos
 copias y los programas.
@@ -612,6 +623,8 @@ También lo sella: al abrirlo otra vez dice que es el mismo, le cambia un bit de
 núcleo y FalOS avisa en rojo sin tocar el sello, hasta que se le dice `pendrive
 sella`. La huella que dice FalOS es la misma que saca `usb/comprueba.py` desde
 fuera.
+Y le reescribe la GPT como se la reescribieron al L450: la huella no cambia. Si
+la rompe o mueve una partición, sí, dentro y fuera. Y `reinicia` reinicia.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -678,8 +691,9 @@ vive en él.
   sin hub, un pendrive de sectores de 512 bytes y que esté puesto al arrancar. Si
   falta algo, FalOS lo dice y lo que guardes se borra al apagar. Caben 28 archivos
   de 512 bytes: son los de los programas de FalOS, no los tuyos de otro sistema.
-- **No está probado en ningún pendrive de verdad.** Solo en el de QEMU, por USB 2
-  y USB 3, con dos controladores. Los de verdad tienen sus manías.
+- **Probado en un solo pendrive y un solo portátil.** Un Verbatim en un ThinkPad
+  L450, además de QEMU. La tarjeta de red del L450 se ve, pero no se ha probado
+  con cable, y su teclado no es USB: un teclado USB de verdad sigue sin probarse.
 - **FalOS se comprueba a sí mismo, y eso tiene un límite.** Lo comprueba el
   FalOS del pendrive, después de que escribas la contraseña. Quien lo cambie
   sabiendo lo que hace puede cambiar también la comprobación, para que diga que

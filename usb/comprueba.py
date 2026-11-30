@@ -1,4 +1,4 @@
-import hashlib, os, struct, sys
+import hashlib, os, struct, sys, zlib
 
 SECTOR = 512
 MIDE_GUARDADO = 987136
@@ -7,7 +7,7 @@ TROZO = 1 << 20
 
 class Pendrive:
     def __init__(self, ruta):
-        self.archivo = open(ruta, "rb", buffering=0)
+        self.archivo = abre_en_windows(ruta) if ruta.startswith("\\\\.\\") else open(ruta, "rb", buffering=0)
         try:
             self.sectores = os.fstat(self.archivo.fileno()).st_size // SECTOR or None
         except OSError:
@@ -29,6 +29,19 @@ class Pendrive:
         return leido
 
 
+def abre_en_windows(ruta):
+    import ctypes, msvcrt
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateFileW.restype = wintypes.HANDLE
+    k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                                wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    mango = k32.CreateFileW(ruta, 0x80000000, 3, None, 3, 0, None)
+    if mango in (None, wintypes.HANDLE(-1).value):
+        sys.exit("Windows no me deja abrir %s (error %d). Abre PowerShell como administrador." % (ruta, ctypes.get_last_error()))
+    return os.fdopen(msvcrt.open_osfhandle(mango, os.O_RDONLY), "rb", buffering=0)
+
+
 def le32(b, i):
     return struct.unpack_from("<I", b, i)[0]
 
@@ -48,6 +61,22 @@ def busca(pen, extension, mide, nombre):
     sys.exit("Esto no es un pendrive de FalOS: no encuentro %s." % nombre.decode())
 
 
+def entradas_gpt(pen):
+    cabecera = pen.lee(1, 1)
+    if cabecera[:8] != b"EFI PART":
+        return None
+    mide = le32(cabecera, 12)
+    if not 92 <= mide <= 512 or zlib.crc32(cabecera[:16] + bytes(4) + cabecera[20:mide]) != le32(cabecera, 16):
+        return None
+    lba, cuantas, tam = le32(cabecera, 72), le32(cabecera, 80), le32(cabecera, 84)
+    if le32(cabecera, 76) or tam not in (128, 256, 512) or cuantas > 256 or lba < 2:
+        return None
+    todas = pen.lee(lba, (cuantas * tam + 511) // 512)[:cuantas * tam]
+    if zlib.crc32(todas) != le32(cabecera, 88):
+        return None
+    return [todas[i * tam:i * tam + 56] for i in range(cuantas) if any(todas[i * tam:i * tam + 16])]
+
+
 def huella(ruta):
     pen = Pendrive(ruta)
     mbr = pen.lee(0, 1)
@@ -59,6 +88,7 @@ def huella(ruta):
     pvd = pen.lee(64, 4)
     if pvd[:6] != b"\1CD001":
         sys.exit("Esto no es un pendrive de FalOS: no tiene sistema de archivos ISO 9660.")
+    gpt = entradas_gpt(pen)
     ultimo = max(ultimo, le32(pvd, 80) * 4)
     if pen.sectores:
         ultimo = min(ultimo, pen.sectores)
@@ -67,8 +97,13 @@ def huella(ruta):
     salta = MIDE_GUARDADO // SECTOR
     if donde == 0 or donde + salta > ultimo:
         salta = 0
+    tramos = [(0, donde), (donde + salta, ultimo)] if salta else [(0, ultimo)]
     h = hashlib.blake2b(digest_size=32)
-    for sector, acaba in [(0, donde), (donde + salta, ultimo)] if salta else [(0, ultimo)]:
+    if gpt is not None and ultimo > 64 and (donde == 0 or donde >= 64):
+        for entrada in gpt:
+            h.update(entrada + bytes(72))
+        tramos = [(0, 1)] + [(max(a, 64), b) for a, b in tramos if b > 64]
+    for sector, acaba in tramos:
         while sector < acaba:
             cuantos = min(TROZO // SECTOR, acaba - sector)
             h.update(pen.lee(sector, cuantos))

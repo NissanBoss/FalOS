@@ -30,6 +30,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    con los bytes del pendrive, en tu ordenador. Qué hay en cada byte lo cuenta
    [PENDRIVE.md](PENDRIVE.md). También vale cambiar lo que arranca del pendrive
    sin que cambie su huella, la que saca [usb/comprueba.py](usb/comprueba.py).
+   Las tablas de particiones cuentan por lo que dicen: si encuentras una forma
+   de cambiar por dónde arranca sin cambiar lo que cuenta la huella, vale.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se

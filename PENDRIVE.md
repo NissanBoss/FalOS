@@ -122,6 +122,16 @@ dice su descriptor, por 4) y el final de las particiones de la tabla del sector
 0, sin contar las vacías ni las de tipo `0xEE`, y nunca más allá del pendrive.
 Así cubre GRUB, el núcleo, `disco.img` y la partición de UEFI.
 
+Si en el sector 1 hay una GPT que cuadra (`EFI PART`, y el CRC32 de la
+cabecera y el de las entradas son los suyos), la huella empieza por una
+entrada por cada partición con tipo, en orden: sus primeros 56 bytes (tipo,
+identificador, primer y último sector, atributos) y 72 ceros. Y de los
+sectores se salta del 1 al 63, donde solo hay tablas de particiones: la GPT y
+la de Apple que deja xorriso. Windows, o el firmware, las reescriben a su
+manera sin cambiar lo que dicen. Si la GPT no cuadra, esos sectores cuentan tal
+cual, así que romperla también cambia la huella. La tabla de Apple no cuenta:
+la borra el primero que reescribe la GPT, y solo la usan los Mac.
+
 FalOS la calcula cada vez que abres el pendrive con tu contraseña, y la compara
 con el sello de la copia, que va firmado con tu llave: si alguien cambia un byte
 de FalOS, no puede poner el sello nuevo sin ella. La primera vez lo pone él, y

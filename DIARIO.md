@@ -2,6 +2,36 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 29: en un portátil de verdad
+
+![FalOS en un ThinkPad L450, arrancado desde un pendrive, dice que es el mismo FalOS que la última vez](capturas/dia-29.png)
+
+**Lo que hay.** Hasta ayer, guardar en el pendrive solo se había probado en
+QEMU. Hoy en un ThinkPad L450 de 2015 con un pendrive Verbatim. El controlador
+USB 3 de Intel, con su programa sin permisos y el IOMMU vigilándolo; el
+pendrive, reconocido; la contraseña con `cerrojo`, escrita en él; y al volver
+a arrancar, la contraseña lo abre y FalOS dice que es el mismo que la última
+vez. La tarjeta de red Intel también se ve, aunque sin cable no se ha probado.
+
+**Lo que falló.** Dos cosas. `reinicia` congelaba la pantalla: solo probaba el
+reinicio de toda la vida, por el controlador del teclado, y el L450 no le hace
+caso. Ahora, si no ha funcionado, prueba el registro de reinicio de los
+chipsets de Intel. Y la huella del pendrive no era la de `huella.txt`.
+
+**Lo que se aprende.** Comparé el pendrive con la ISO byte a byte: 7 sectores
+distintos, todos en la tabla de particiones. Entre grabarlo y abrirlo, alguien
+la había reescrito. La misma lista de particiones, pero en el sector 2 en vez
+del 20, con la copia de seguridad al final de los 232 GB y sin la tabla de
+Apple. Nada malo, pero la huella contaba bytes, y le habría dado una falsa
+alarma a cualquiera que grabe el pendrive en Windows. Ahora la tabla cuenta por
+lo que dice: qué particiones hay y dónde empiezan y acaban. Si alguien mueve
+una, cambia; si la rompe, también. `comprueba.py`, de paso, ya abre pendrives
+en Windows.
+
+**Lo que queda.** No sé quién la reescribió: Windows, Rufus o el firmware del
+portátil. Un teclado USB de verdad sigue sin probarse, porque el del L450 no lo
+es, y la red tampoco. Y es un solo portátil.
+
 ## Día 28: que nadie cambie tu FalOS
 
 ![FalOS avisa en rojo de que el FalOS del pendrive ha cambiado desde la última vez que lo abriste](capturas/dia-28.png)
