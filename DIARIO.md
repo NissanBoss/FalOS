@@ -2,6 +2,29 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 30: diez contraseñas y se borra
+
+![FalOS pide la contraseña del pendrive y avisa: van 9 de 10, a la décima borra la llave](capturas/dia-30.png)
+
+**Lo que hay.** Como en un móvil: a la décima contraseña mala seguida, FalOS
+borra la llave del pendrive y reinicia. Lo guardado se queda, cifrado, sin
+nadie que lo abra. Desde la primera mala, la pantalla del cerrojo dice cuántas
+van. Al arrancar después, FalOS cuenta en rojo lo que pasó, una vez.
+
+**Lo que se aprende.** El orden lo es todo. Si FalOS mira la contraseña y
+después apunta que era mala, quien la prueba apaga en cuanto ve que falla y la
+cuenta no sube nunca. Así que apunta el intento antes, lo asienta en el
+pendrive, y solo entonces la mira; si acierta, lo borra. Lo mismo con el
+pendrive de solo lectura: un truco gratis contra el contador sería poner la
+pestaña del pendrive. Si FalOS no puede apuntar, no mira. Hasta hoy la página 0
+no se escribía nunca, y el controlador USB lo hacía cumplir: lo primero que
+falló fue eso.
+
+**Lo que queda.** El contador solo para a quien prueba dentro de FalOS. Quien
+copie el pendrive prueba en su ordenador sin límite, y la cuenta no va firmada.
+Para eso hace falta un chip que guarde la llave y cuente él, y FalOS aún no
+usa el TPM.
+
 ## Día 29: en un portátil de verdad
 
 ![FalOS en un ThinkPad L450, arrancado desde un pendrive, dice que es el mismo FalOS que la última vez](capturas/dia-29.png)

@@ -1196,7 +1196,7 @@ funcion atiende_pendrive con pedido
         salio es sectores_scsi con 40 y pen_disco y 8
     si no si pedido es mayor o igual que PIDE_LEE y pedido es menor que PIDE_LEE mas PAGINAS_PEN
         salio es sectores_scsi con 40 y pen_donde mas (pedido menos PIDE_LEE) por 8 y 8
-    si no si pedido es mayor que PIDE_ESCRIBE y pedido es menor que PIDE_ESCRIBE mas PAGINAS_PEN
+    si no si pedido es mayor o igual que PIDE_ESCRIBE y pedido es menor que PIDE_ESCRIBE mas PAGINAS_PEN
         salio es sectores_scsi con 42 y pen_donde mas (pedido menos PIDE_ESCRIBE) por 8 y 8
     si no si pen_con_zona y pedido es mayor o igual que ZONA_LEE y pedido es menor que ZONA_LEE mas PAGINAS_ZONA
         salio es sectores_scsi con 40 y pen_donde mas (PAGINAS_PEN mas pedido menos ZONA_LEE) por 8 y 8

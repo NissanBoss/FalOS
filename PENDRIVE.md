@@ -12,7 +12,7 @@ por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
 
 | Desde | Mide | Qué es |
 |---|---|---|
-| 0 | 4.096 | La marca, y ceros. No se escribe nunca. |
+| 0 | 4.096 | La marca, el contador de contraseñas malas, y ceros. |
 | 4.096 | 16.384 | Una copia. |
 | 20.480 | 16.384 | La otra. |
 | 36.864 | 950.272 | Lo que haces con fal: 8 huecos de 29 páginas de 4.096. |
@@ -112,6 +112,20 @@ borra`) se escriben ceros en todo el hueco.
 
 Desde fuera se ve qué huecos están ocupados y más o menos cuánto miden. El
 nombre, el código y quién lo hizo, no.
+
+## Las contraseñas malas
+
+En la página 0, desde el byte 512, FalOS cuenta las contraseñas malas seguidas:
+`MAL1` y un byte con cuántas van. Ocho ceros, ninguna. La cuenta sube y se
+asienta en el pendrive antes de comprobar la contraseña, así que quitarlo o
+apagar a mitad de Argon2id no la salta. Si no puede escribirla, porque el
+pendrive no está o es de solo lectura, no comprueba la contraseña. Al acertar
+vuelve a ceros, y la página 0 queda como venía en la imagen.
+
+A la décima, FalOS llena de ceros las dos copias y los programas, escribe
+`BOR1` en el mismo sitio y reinicia. Al arrancar, si lo ve, lo dice en rojo una
+vez y deja los ocho ceros. La cuenta no va firmada: quien tenga el pendrive en
+la mano la pone a cero con un editor. No es para él; para él está Argon2id.
 
 ## El sello
 

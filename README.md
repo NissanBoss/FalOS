@@ -298,6 +298,14 @@ próxima vez que arranques desde él, al escribir la contraseña vuelven. Sin
 contraseña se quedan en la memoria, y FalOS te avisa de que se borrarán al
 apagar y de cómo evitarlo.
 
+Y como un móvil, a la décima contraseña mala seguida FalOS borra la llave del
+pendrive y reinicia. Lo guardado sigue ahí, cifrado, pero ya no lo abre nadie,
+tampoco tú. La cuenta se apunta en el pendrive antes de mirar la contraseña:
+apagar de golpe a mitad no la salta, y si no la puede apuntar, porque lo has
+quitado o es de solo lectura, no la mira. Acertar la pone a cero. Así, quien
+encuentre tu pendrive puesto en un ordenador con FalOS tiene diez intentos, no
+diez por segundo.
+
 Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
 pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
 guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
@@ -606,7 +614,7 @@ y que ahí no se lee ni un nombre de archivo, y lo abre desde fuera con la
 biblioteca de referencia de Argon2. Después arranca la misma imagen por UEFI,
 falla la contraseña, acierta, y mira que está todo. Quita el pendrive, lo vuelve a
 poner, rompe el controlador, le cambia un bit a una copia y luego a las dos,
-entra de invitado y prueba con un pendrive de solo lectura. Teclea programas en
+entra de invitado, y con un pendrive de solo lectura FalOS ni mira la contraseña. Teclea programas en
 `fal`, los compila y los lanza: mira que salen los mismos números que con el `fal`
 de fuera, que un fallo al correr dice su línea, que uno al compilar no estrena
 nada y que no se puede usar el nombre de uno del disco. Y lanza `falsario`: sus
@@ -625,6 +633,9 @@ sella`. La huella que dice FalOS es la misma que saca `usb/comprueba.py` desde
 fuera.
 Y le reescribe la GPT como se la reescribieron al L450: la huella no cambia. Si
 la rompe o mueve una partición, sí, dentro y fuera. Y `reinicia` reinicia.
+Falla dos contraseñas y apaga de golpe: la cuenta sigue en dos. Acierta y
+vuelve a cero. Y a la décima mala, el pendrive queda en ceros desde fuera, y al
+arrancar FalOS lo dice.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -713,6 +724,12 @@ vive en él.
 - **Si olvidas la contraseña, se acabó.** No hay otra forma de abrirlo. Y quien se
   lo lleve puede probar contraseñas sin parar, en otro ordenador más rápido:
   Argon2id lo hace caro, pero una corta cae.
+- **Las diez contraseñas solo cuentan dentro de FalOS.** Quien copie el pendrive
+  prueba las que quiera en su ordenador, sin FalOS y sin contador, y la cuenta va
+  sin firmar en la página 0: se pone a cero con un editor. Lo que para eso es un
+  chip que guarde la llave y cuente él, como el de un iPhone o un TPM, y FalOS
+  aún no usa ninguno. Además, diez malas de alguien que te gasta una broma
+  borran lo tuyo: guarda en otro sitio lo que no quieras perder.
 - **El código del teclado nuevo para a un aparato, no a una persona.** Quien está
   delante lo lee en la pantalla igual que tú. El que ya está enchufado al arrancar
   no pasa por ahí, así que un aparato trucado que lleve puesto desde antes

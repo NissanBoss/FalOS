@@ -1891,6 +1891,7 @@ gpt_entradas es 0
 gpt_cuantas es 0
 gpt_mide es 0
 gpt_llenas es 0
+fallos_pen es 0
 prep_mide es region con pide_pagina y 512 y 8
 prep_hojas es region con pide_pagina y 512 y 8
 hechos_mide es region con pide_pagina y 512 y 8
@@ -2025,6 +2026,7 @@ AL_ARRANCAR es 3
 NADA_QUE_DECIR es 0
 NO_ES_ESA es 1
 COMPROBANDO es 2
+NO_APUNTO es 3
 cerrojo_en es pide_pagina
 cerrojo es region con cerrojo_en y TOPE_CERROJO
 clave_en es pide_pagina
@@ -2637,6 +2639,12 @@ funcion pinta_cerrojo
     pon_frase_en_vista con 16 y 18 y "Intro sin escribir nada: entrar como invitado." y (NEGRO por 16 mas MAGENTA_CLARO) por 256
     si mensaje_cerrojo es NO_ES_ESA
         pon_frase_en_vista con 14 y 37 y "No es esa." y (NEGRO por 16 mas ROJO_CLARO) por 256
+        si cuenta_los_fallos y fallos_pen es mayor que 0
+            pon_frase_en_vista con 15 y 9 y "Van   de 10 seguidas. A la décima, borro la llave del pendrive." y (NEGRO por 16 mas ROJO_CLARO) por 256
+            pon_en_vista con 15 y 13 y (NEGRO por 16 mas ROJO_CLARO) por 256 mas 48 mas fallos_pen
+        fin
+    si no si mensaje_cerrojo es NO_APUNTO
+        pon_frase_en_vista con 14 y 7 y "No puedo apuntar el intento en el pendrive, así que no la compruebo." y (NEGRO por 16 mas ROJO_CLARO) por 256
     si no si mensaje_cerrojo es COMPROBANDO
         pon_frase_en_vista con 14 y 37 y "Comprobando..." y fondo
     fin
@@ -3353,6 +3361,9 @@ PIDE_TRAMO es 100000
 MIDE_GUARDADO es 987136
 MARCA_SELLO es "SEL1"
 MARCA_GPT es "EFI PART"
+MARCA_FALLOS es "MAL1"
+MARCA_ARRASADO es "BOR1"
+TOPE_FALLOS es 10
 ZONA_PEN_LEE es 1000
 ZONA_PEN_ESCRIBE es 2000
 PAGINAS_DE_HECHO es 29
@@ -4535,6 +4546,10 @@ funcion reinicia
         pinta_linea con ""
         devuelve nada
     fin
+    reinicia_ya
+fin
+
+funcion reinicia_ya
     desactiva_interrupciones
     vacia_memoria_invitado
     olvida_llave
@@ -8336,6 +8351,64 @@ funcion el_mismo_disco
     devuelve verdadero
 fin
 
+funcion lleva_esta con trozo y desde y marca
+    i es desde
+    para cada letra en marca
+        si (elemento i de trozo) no es igual a letra
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion pon_esta con trozo y desde y marca
+    i es desde
+    para cada letra en marca
+        elemento i de trozo es letra
+        i es i mas 1
+    fin
+fin
+
+funcion cuenta_los_fallos
+    devuelve disco_en_memoria y (pen_estado es PEN_CERRADO o pen_estado es PEN_ABIERTO)
+fin
+
+funcion lo_de_la_pagina_cero
+    si (pide_al_pen con PIDE_LEE) no es igual a 0
+        devuelve 0 menos 1
+    fin
+    hoja es hoja_del_pen
+    si lleva_esta con hoja y 513 y MARCA_FALLOS
+        devuelve elemento 517 de hoja
+    fin
+    si lleva_esta con hoja y 513 y MARCA_ARRASADO
+        devuelve TOPE_FALLOS mas 1
+    fin
+    devuelve 0
+fin
+
+funcion pon_en_la_pagina_cero con n
+    si (pide_al_pen con PIDE_LEE) no es igual a 0
+        devuelve NO_QUEDA
+    fin
+    hoja es hoja_del_pen
+    para cada k desde 513 hasta 520
+        elemento k de hoja es 0
+    fin
+    si n es mayor que TOPE_FALLOS
+        pon_esta con hoja y 513 y MARCA_ARRASADO
+    si no si n es mayor que 0
+        pon_esta con hoja y 513 y MARCA_FALLOS
+        elemento 517 de hoja es n
+    fin
+    hecho es pide_al_pen con PIDE_ESCRIBE
+    si hecho es 0
+        hecho es pide_al_pen con PIDE_ASIENTA
+    fin
+    devuelve hecho
+fin
+
 funcion lleva_marca con trozo
     i es 1
     para cada letra en MARCA_PENDRIVE
@@ -9046,6 +9119,16 @@ funcion mira_el_pendrive
     pen_validada es van
     si mejor es menor que 0
         pen_estado es PEN_NUEVO
+        si (lo_de_la_pagina_cero) es mayor que TOPE_FALLOS
+            pon_color con ROJO_CLARO y NEGRO
+            pinta_linea con "  Alguien escribió 10 contraseñas malas seguidas, así que borré la llave"
+            pinta_linea con "  de este pendrive. Lo que guardaste en él ya no lo abre nadie, ni yo."
+            pon_color con GRIS y NEGRO
+            pinta_linea con ""
+            pon_en_la_pagina_cero con 0
+            al_serie con "pendrive: arrasado antes"
+            escribe ""
+        fin
         al_serie con "pendrive: nuevo"
         escribe ""
         devuelve nada
@@ -9131,18 +9214,8 @@ funcion orden_pendrive
     escribe pen_seq
 fin
 
-funcion borra_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello
-    si invitado
-        pinta_linea con "  En modo invitado no toco el pendrive."
-        pinta_linea con ""
-        devuelve nada
-    fin
-    si pen_estado no es igual a PEN_ABIERTO y pen_estado no es igual a PEN_ROTO
-        pinta_linea con "  No tengo nada tuyo que borrar en el pendrive. Mira: pendrive"
-        pinta_linea con ""
-        devuelve nada
-    fin
+funcion vacia_el_pendrive
+    comparte pen_validada
     van es pen_veces
     hecho es FALTA_PENDRIVE
     si pen_presente
@@ -9172,6 +9245,32 @@ funcion borra_pendrive
     si hecho es 0
         hecho es pide_al_pen con PIDE_ASIENTA
     fin
+    devuelve hecho
+fin
+
+funcion arrasa_el_pendrive
+    hecho es vacia_el_pendrive
+    si hecho es 0
+        hecho es pon_en_la_pagina_cero con TOPE_FALLOS mas 1
+    fin
+    al_serie con "pendrive: arrasado, "
+    escribe hecho
+    reinicia_ya
+fin
+
+funcion borra_pendrive
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello
+    si invitado
+        pinta_linea con "  En modo invitado no toco el pendrive."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si pen_estado no es igual a PEN_ABIERTO y pen_estado no es igual a PEN_ROTO
+        pinta_linea con "  No tengo nada tuyo que borrar en el pendrive. Mira: pendrive"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    hecho es vacia_el_pendrive
     al_serie con "pendrive: borrado, "
     escribe hecho
     si hecho es menor que 0
@@ -10761,11 +10860,31 @@ funcion acaba_cerrojo_del_pendrive
 fin
 
 funcion abre_cerrojo
-    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave
+    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
         devuelve nada
+    fin
+    cuenta es cuenta_los_fallos
+    si cuenta
+        antes es lo_de_la_pagina_cero
+        si antes es mayor o igual que 0 y antes es menor que TOPE_FALLOS
+            si (pon_en_la_pagina_cero con antes mas 1) no es igual a 0
+                antes es 0 menos 1
+            fin
+        fin
+        si antes es menor que 0 o antes es mayor o igual que TOPE_FALLOS
+            olvida_lo_escrito
+            mensaje_cerrojo es NO_APUNTO
+            al_serie con "cerrojo: no apunto"
+            escribe ""
+            ensucia
+            devuelve nada
+        fin
+        fallos_pen es antes mas 1
+        al_serie con "cerrojo: intento "
+        escribe fallos_pen
     fin
     mensaje_cerrojo es COMPROBANDO
     ensucia
@@ -10777,6 +10896,10 @@ funcion abre_cerrojo
         huella_de con (region con cerrojo_en mas 4 y 16) y (region con clave_en mas 128 y 32) y version
     fin
     buena es es_la_buena
+    si buena y cuenta
+        pon_en_la_pagina_cero con 0
+        fallos_pen es 0
+    fin
     si buena y nueva
         para cada i desde 1 hasta 32
             elemento i de llave es o_exclusivo con (elemento 52 mas i de cerrojo) y (elemento 32 mas i de comprobada)
@@ -10790,6 +10913,11 @@ funcion abre_cerrojo
         desactiva_interrupciones
         apunta con R_MALA y "FalOS" y BLANCO y 0
         activa_interrupciones
+        al_serie con "cerrojo: mala "
+        escribe fallos_pen
+        si cuenta y fallos_pen es mayor o igual que TOPE_FALLOS
+            arrasa_el_pendrive
+        fin
         ensucia
         devuelve nada
     fin
@@ -10953,7 +11081,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 29"
+    pinta con "día 30"
     pon_color con GRIS y NEGRO
 fin
 
