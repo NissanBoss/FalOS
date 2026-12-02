@@ -306,6 +306,14 @@ quitado o es de solo lectura, no la mira. Acertar la pone a cero. Así, quien
 encuentre tu pendrive puesto en un ordenador con FalOS tiene diez intentos, no
 diez por segundo.
 
+Si diez fallos lo borran todo, conviene tener copia. `pendrive copia` lee lo
+guardado y tus programas tal cual están, cifrados, y te pide que cambies de
+pendrive. En el otro, grabado con el mismo FalOS, lo escribe y lo vuelve a leer
+para comparar. Si guarda algo con otra contraseña, no lo pisa. Cuando vuelves a
+poner el tuyo, FalOS escribe en él una copia nueva, así que la de reserva se
+queda un paso por detrás y nunca se confunde con él. Si pierdes el tuyo, o se
+borra, arrancas desde la copia y tu contraseña la abre.
+
 Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
 pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
 guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
@@ -635,7 +643,11 @@ Y le reescribe la GPT como se la reescribieron al L450: la huella no cambia. Si
 la rompe o mueve una partición, sí, dentro y fuera. Y `reinicia` reinicia.
 Falla dos contraseñas y apaga de golpe: la cuenta sigue en dos. Acierta y
 vuelve a cero. Y a la décima mala, el pendrive queda en ceros desde fuera, y al
-arrancar FalOS lo dice.
+arrancar FalOS lo dice. Copia el pendrive a otro: uno con lo de otra contraseña
+no lo toca, el original puesto por error tampoco, y en la copia está lo mismo
+byte a byte, con un programa que la prueba abre desde fuera. Al volver el
+original FalOS escribe en él y no en la copia, y arrancando desde la copia está
+todo y el programa corre.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -729,7 +741,11 @@ vive en él.
   sin firmar en la página 0: se pone a cero con un editor. Lo que para eso es un
   chip que guarde la llave y cuente él, como el de un iPhone o un TPM, y FalOS
   aún no usa ninguno. Además, diez malas de alguien que te gasta una broma
-  borran lo tuyo: guarda en otro sitio lo que no quieras perder.
+  borran lo tuyo: para eso está `pendrive copia`.
+- **La copia es de ese momento.** Lo que guardes después solo va al tuyo, hasta
+  que repitas `pendrive copia`. Y la copia lleva la misma llave y la misma
+  contraseña, con su propia cuenta de diez: quien se lleve los dos tiene veinte
+  intentos dentro de FalOS, y el doble de sitios donde encontrarla.
 - **El código del teclado nuevo para a un aparato, no a una persona.** Quien está
   delante lo lee en la pantalla igual que tú. El que ya está enchufado al arrancar
   no pasa por ahí, así que un aparato trucado que lleve puesto desde antes

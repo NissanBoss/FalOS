@@ -12,7 +12,7 @@ por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
 
 | Desde | Mide | Qué es |
 |---|---|---|
-| 0 | 4.096 | La marca, el contador de contraseñas malas, y ceros. |
+| 0 | 4.096 | La marca, el contador de contraseñas malas, la marca de copia, y ceros. |
 | 4.096 | 16.384 | Una copia. |
 | 20.480 | 16.384 | La otra. |
 | 36.864 | 950.272 | Lo que haces con fal: 8 huecos de 29 páginas de 4.096. |
@@ -126,6 +126,15 @@ A la décima, FalOS llena de ceros las dos copias y los programas, escribe
 `BOR1` en el mismo sitio y reinicia. Al arrancar, si lo ve, lo dice en rojo una
 vez y deja los ocho ceros. La cuenta no va firmada: quien tenga el pendrive en
 la mano la pone a cero con un editor. No es para él; para él está Argon2id.
+
+## La copia
+
+`pendrive copia` copia las páginas 1 a 240 tal cual, cifradas y firmadas, y en
+la página 0 de la copia, desde el byte 520, escribe `COP1` y 16 bytes al azar.
+Esos 16 bytes solo los recuerda el FalOS que hizo la copia, hasta que se apaga:
+le sirven para no escribir en ella lo que va al original, porque por lo demás
+las dos son iguales. Por eso, al volver el original, escribe en él una copia
+nueva con el número siguiente. Arrancando desde la copia, la marca no se mira.
 
 ## El sello
 

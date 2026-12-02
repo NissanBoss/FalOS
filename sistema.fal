@@ -1625,6 +1625,7 @@ O_USB es 34
 O_PENDRIVE es 35
 O_BORRA_PENDRIVE es 36
 O_SELLA_PENDRIVE es 37
+O_COPIA_PENDRIVE es 38
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -1892,6 +1893,14 @@ gpt_cuantas es 0
 gpt_mide es 0
 gpt_llenas es 0
 fallos_pen es 0
+copia_estado es 0
+copia_veces es 0
+copia_cortada es falso
+hay_copia es falso
+copia_id1 es 0
+copia_id2 es 0
+copia_id3 es 0
+copia_id4 es 0
 prep_mide es region con pide_pagina y 512 y 8
 prep_hojas es region con pide_pagina y 512 y 8
 hechos_mide es region con pide_pagina y 512 y 8
@@ -3364,6 +3373,11 @@ MARCA_GPT es "EFI PART"
 MARCA_FALLOS es "MAL1"
 MARCA_ARRASADO es "BOR1"
 TOPE_FALLOS es 10
+MARCA_COPIA es "COP1"
+PAGINAS_COPIA es 240
+COPIA_NADA es 0
+COPIA_ESPERA_OTRO es 1
+COPIA_ESPERA_TUYO es 2
 ZONA_PEN_LEE es 1000
 ZONA_PEN_ESCRIBE es 2000
 PAGINAS_DE_HECHO es 29
@@ -3408,7 +3422,7 @@ funcion recibe_pendrive con puerto y enchufado
     si pen_presente
         pen_veces es pen_veces mas 1
         pen_puerto es puerto
-        si pen_debe
+        si pen_debe o copia_estado no es igual a COPIA_NADA
             hay_encargos es verdadero
         fin
     fin
@@ -4153,7 +4167,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_SELLA_PENDRIVE o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_COPIA_PENDRIVE o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4273,6 +4287,8 @@ funcion haz_la_orden
         borra_pendrive
     si no si codigo es O_SELLA_PENDRIVE
         sella_pendrive
+    si no si codigo es O_COPIA_PENDRIVE
+        copia_pendrive
     fin
     vuelve_la_consola
 fin
@@ -8375,6 +8391,9 @@ funcion cuenta_los_fallos
 fin
 
 funcion lo_de_la_pagina_cero
+    si (valida_pendrive) es menor que 0
+        devuelve 0 menos 1
+    fin
     si (pide_al_pen con PIDE_LEE) no es igual a 0
         devuelve 0 menos 1
     fin
@@ -8389,6 +8408,10 @@ funcion lo_de_la_pagina_cero
 fin
 
 funcion pon_en_la_pagina_cero con n
+    hecho es valida_pendrive
+    si hecho es menor que 0
+        devuelve hecho
+    fin
     si (pide_al_pen con PIDE_LEE) no es igual a 0
         devuelve NO_QUEDA
     fin
@@ -8477,6 +8500,14 @@ funcion valida_pendrive
     van es pen_veces
     si no el_mismo_disco
         devuelve OTRO_PENDRIVE
+    fin
+    si hay_copia
+        si (pide_al_pen con PIDE_LEE) no es igual a 0
+            devuelve OTRO_PENDRIVE
+        fin
+        si es_la_copia con hoja_del_pen
+            devuelve OTRO_PENDRIVE
+        fin
     fin
     si pen_seq es 0
         para cada r desde 0 hasta 1
@@ -9203,6 +9234,11 @@ funcion orden_pendrive
         si pen_debe
             pinta_linea con "  Lo último no ha llegado a él. Cuando lo enchufes, lo escribo."
         fin
+        si copia_estado es COPIA_ESPERA_OTRO
+            pinta_linea con "  Espero el pendrive de la copia. Para dejarlo: pendrive copia"
+        si no si copia_estado es COPIA_ESPERA_TUYO
+            pinta_linea con "  La copia está hecha. Espero a que vuelvas a poner el tuyo."
+        fin
         pon_color con GRIS y NEGRO
     fin
     pinta_linea con ""
@@ -9256,6 +9292,267 @@ funcion arrasa_el_pendrive
     al_serie con "pendrive: arrasado, "
     escribe hecho
     reinicia_ya
+fin
+
+funcion pagina_de_copia con k y pisa
+    si k es menor o igual que 8
+        si pisa
+            devuelve pide_al_pen con PIDE_ESCRIBE mas k
+        fin
+        devuelve pide_al_pen con PIDE_LEE mas k
+    fin
+    si pisa
+        devuelve pide_al_pen con ZONA_PEN_ESCRIBE mas k menos 9
+    fin
+    devuelve pide_al_pen con ZONA_PEN_LEE mas k menos 9
+fin
+
+funcion lo_copiado
+    devuelve region con memoria_cerrojo y PAGINAS_COPIA por PAGINA
+fin
+
+funcion olvida_lo_copiado
+    copiado es lo_copiado
+    i es 1
+    mientras i es menor o igual que PAGINAS_COPIA por PAGINA
+        elemento i de copiado es 0
+        i es i mas 1
+    fin
+fin
+
+funcion es_la_copia con hoja
+    si no hay_copia o no (lleva_esta con hoja y 521 y MARCA_COPIA)
+        devuelve falso
+    fin
+    devuelve (le32_de con hoja y 525) es copia_id1 y (le32_de con hoja y 529) es copia_id2 y (le32_de con hoja y 533) es copia_id3 y (le32_de con hoja y 537) es copia_id4
+fin
+
+funcion lee_para_copiar
+    hecho es valida_pendrive
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    copiado es lo_copiado
+    para cada k desde 1 hasta PAGINAS_COPIA
+        hecho es pagina_de_copia con k y falso
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+        si hecho no es igual a 0
+            devuelve NO_QUEDA
+        fin
+        copia_region con copiado y (k menos 1) por PAGINA mas 1 y hoja_del_pen y 1 y PAGINA
+    fin
+    devuelve 0
+fin
+
+funcion escribe_la_copia
+    comparte hay_copia y copia_id1 y copia_id2 y copia_id3 y copia_id4
+    copiado es lo_copiado
+    para cada k desde 1 hasta PAGINAS_COPIA
+        copia_region con hoja_del_pen y 1 y copiado y (k menos 1) por PAGINA mas 1 y PAGINA
+        hecho es pagina_de_copia con k y verdadero
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+        si hecho no es igual a 0
+            devuelve NO_QUEDA
+        fin
+    fin
+    si (pide_al_pen con PIDE_LEE) no es igual a 0
+        devuelve NO_QUEDA
+    fin
+    hoja es hoja_del_pen
+    para cada b desde 513 hasta 540
+        elemento b de hoja es 0
+    fin
+    pon_esta con hoja y 521 y MARCA_COPIA
+    saca_sal con hoja y 525
+    copia_id1 es le32_de con hoja y 525
+    copia_id2 es le32_de con hoja y 529
+    copia_id3 es le32_de con hoja y 533
+    copia_id4 es le32_de con hoja y 537
+    hay_copia es verdadero
+    hecho es pide_al_pen con PIDE_ESCRIBE
+    si hecho es 0
+        hecho es pide_al_pen con PIDE_ASIENTA
+    fin
+    si hecho no es igual a 0
+        devuelve NO_QUEDA
+    fin
+    para cada k desde 1 hasta PAGINAS_COPIA
+        si (pagina_de_copia con k y falso) no es igual a 0
+            devuelve NO_QUEDA
+        fin
+        hoja es hoja_del_pen
+        base es (k menos 1) por PAGINA
+        i es 1
+        mientras i es menor o igual que PAGINA
+            si (elemento i de hoja) no es igual a (elemento base mas i de copiado)
+                devuelve NO_QUEDA
+            fin
+            i es i mas 1
+        fin
+    fin
+    si (pide_al_pen con PIDE_LEE) no es igual a 0 o no (es_la_copia con hoja_del_pen)
+        devuelve NO_QUEDA
+    fin
+    devuelve 0
+fin
+
+funcion copia_pendrive
+    comparte copia_estado y copia_veces y hay_encargos
+    si invitado
+        pinta_linea con "  En modo invitado no toco el pendrive."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si copia_estado no es igual a COPIA_NADA
+        copia_estado es COPIA_NADA
+        olvida_lo_copiado
+        hay_encargos es verdadero
+        pinta_linea con "  Copia dejada. El tuyo sigue como estaba."
+        pinta_linea con ""
+        al_serie con "copia: dejada"
+        escribe ""
+        devuelve nada
+    fin
+    si no disco_en_memoria o pen_estado no es igual a PEN_ABIERTO
+        pinta_linea con "  Solo copio lo que tengo abierto: arranca desde tu pendrive y escribe"
+        pinta_linea con "  la contraseña. Mira: pendrive"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si pen_debe o no pen_presente
+        pinta_linea con "  Antes tiene que estar todo en tu pendrive. Enchúfalo y vuelve a probar."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    pinta_linea con "  Leyendo lo guardado..."
+    hecho es lee_para_copiar
+    al_serie con "copia: leída, "
+    escribe hecho
+    si hecho es menor que 0
+        olvida_lo_copiado
+        fallo_de_disco con hecho
+        devuelve nada
+    fin
+    copia_veces es pen_veces
+    copia_estado es COPIA_ESPERA_OTRO
+    pinta_linea con "  Lo tengo en la memoria, cifrado igual que en el pendrive. Quita este y"
+    pinta_linea con "  pon el de la copia, con este mismo FalOS grabado. Si guarda algo con"
+    pinta_linea con "  otra contraseña no lo piso. Para dejarlo: pendrive copia"
+    pinta_linea con ""
+fin
+
+funcion pon_la_copia
+    comparte copia_estado y pen_validada y pen_debe
+    si no el_mismo_disco
+        pinta_linea con "  Ese pendrive no lleva este mismo FalOS. Grábale la misma imagen y"
+        pinta_linea con "  vuelve a ponerlo."
+        al_serie con "copia: otro falos"
+        escribe ""
+        devuelve nada
+    fin
+    tuyo es falso
+    ajeno es falso
+    para cada r desde 0 hasta 1
+        si (pide_al_pen con PIDE_LEE mas 1 mas r por 4) no es igual a 0
+            pinta_linea con "  Ese pendrive no se deja leer. Prueba con otro."
+            al_serie con "copia: no se lee"
+            escribe ""
+            devuelve nada
+        fin
+        si lleva_marca con hoja_del_pen
+            si (lee_ranura con r) es menor que 0
+                pinta_linea con "  Ese pendrive no se deja leer. Prueba con otro."
+                al_serie con "copia: no se lee"
+                escribe ""
+                devuelve nada
+            fin
+            si ranura_buena
+                si (le32_de con pen_lectura y 9) es pen_seq
+                    tuyo es verdadero
+                fin
+            si no
+                ajeno es verdadero
+            fin
+        fin
+    fin
+    si ajeno
+        pinta_linea con "  Ese guarda algo con otra contraseña, y no lo piso. Para usarlo de"
+        pinta_linea con "  copia, arranca desde él y escribe pendrive borra."
+        al_serie con "copia: ajeno"
+        escribe ""
+        devuelve nada
+    fin
+    si tuyo
+        pinta_linea con "  Ese es el tuyo, o una copia que ya está al día. Pon el otro."
+        al_serie con "copia: es el tuyo"
+        escribe ""
+        devuelve nada
+    fin
+    pinta_linea con "  Escribiendo la copia. No lo quites todavía..."
+    antes es pen_validada
+    pen_validada es pen_veces
+    hecho es escribe_la_copia
+    pen_validada es antes
+    al_serie con "copia: hecha, "
+    escribe hecho
+    si hecho es menor que 0
+        fallo_de_disco con hecho
+        pinta_linea con "  La copia no ha quedado bien. Prueba con otro pendrive."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    copia_estado es COPIA_ESPERA_TUYO
+    pen_debe es verdadero
+    pon_color con VERDE_CLARO y NEGRO
+    pinta_linea con "  Copia hecha y comprobada. Si arrancas desde ella y escribes tu"
+    pinta_linea con "  contraseña, está todo lo de ahora."
+    pon_color con GRIS y NEGRO
+    pinta_linea con "  Quítala y vuelve a poner el tuyo."
+    pinta_linea con ""
+fin
+
+funcion vuelve_el_tuyo
+    comparte copia_estado
+    si (pide_al_pen con PIDE_LEE) es 0 y (es_la_copia con hoja_del_pen)
+        pinta_linea con "  Esa es la copia. Pon el tuyo."
+        al_serie con "copia: es la copia"
+        escribe ""
+        devuelve nada
+    fin
+    hecho es escribe_pendrive con falso
+    si hecho es OTRO_PENDRIVE
+        pinta_linea con "  Ese no es el tuyo. Pon el pendrive del que arranqué."
+        al_serie con "copia: no es el tuyo"
+        escribe ""
+        devuelve nada
+    fin
+    si hecho es menor que 0
+        fallo_de_disco con hecho
+        devuelve nada
+    fin
+    copia_estado es COPIA_NADA
+    olvida_lo_copiado
+    pinta_linea con "  Ya está el tuyo. Lo que guardes desde ahora va solo a él, y la copia se"
+    pinta_linea con "  queda como estaba. Para ponerla al día otro día: pendrive copia"
+    pinta_linea con ""
+    al_serie con "copia: vuelve el tuyo"
+    escribe ""
+fin
+
+funcion sigue_la_copia
+    comparte copia_veces
+    copia_veces es pen_veces
+    pinta_linea con ""
+    si copia_estado es COPIA_ESPERA_OTRO
+        pon_la_copia
+    si no
+        vuelve_el_tuyo
+    fin
+    vuelve_la_consola
 fin
 
 funcion borra_pendrive
@@ -9794,7 +10091,11 @@ fin
 funcion atiende_encargos
     comparte hay_encargos
     hay_encargos es falso
-    si pen_debe y pen_estado es PEN_ABIERTO y pen_presente y no invitado
+    si copia_estado no es igual a COPIA_NADA
+        si pen_presente y pen_veces no es igual a copia_veces y no invitado
+            sigue_la_copia
+        fin
+    si no si pen_debe y pen_estado es PEN_ABIERTO y pen_presente y no invitado
         hecho es escribe_pendrive con verdadero
     fin
     para cada t desde 1 hasta MAX_TAREAS
@@ -10648,6 +10949,11 @@ funcion saca_sal con destino y desde
 fin
 
 funcion huella_de con sal y salida y version
+    comparte copia_estado y copia_cortada
+    si copia_estado no es igual a COPIA_NADA
+        copia_estado es COPIA_NADA
+        copia_cortada es verdadero
+    fin
     si version es 51 y pen_posible
         argon2id con memoria_cerrojo y BLOQUES_PENDRIVE y PASADAS_PENDRIVE y (region con clave_en y clave_mide) y sal y salida
         devuelve nada
@@ -10860,7 +11166,7 @@ funcion acaba_cerrojo_del_pendrive
 fin
 
 funcion abre_cerrojo
-    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen
+    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
@@ -10932,6 +11238,13 @@ funcion abre_cerrojo
         abre_pendrive
     fin
     restaura_hechos
+    si copia_cortada
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con ""
+        pinta_linea con "  Al bloquearme dejé la copia a medias. Para hacerla otra vez: pendrive copia"
+        pon_color con GRIS y NEGRO
+        copia_cortada es falso
+    fin
     si cortado
         pinta_linea con ""
         pinta_linea con "  Me bloqueé antes de que acabaras la contraseña. Nada cambia."
@@ -11081,7 +11394,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 30"
+    pinta con "día 31"
     pon_color con GRIS y NEGRO
 fin
 

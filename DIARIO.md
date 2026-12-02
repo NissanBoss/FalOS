@@ -2,6 +2,30 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 31: la copia, en otro pendrive
+
+![FalOS dice que la copia está hecha y comprobada, y pide que vuelvas a poner tu pendrive](capturas/dia-31.png)
+
+**Lo que hay.** Ayer, diez contraseñas malas borran lo tuyo. Hoy, `pendrive
+copia` lo copia a otro pendrive: lo lee entero, cifrado tal cual, te pide que
+cambies de pendrive, lo escribe en el otro y lo vuelve a leer para comparar.
+Si pierdes el tuyo, o se borra, arrancas desde la copia y tu contraseña la abre.
+
+**Lo que se aprende.** Una copia perfecta es un problema: FalOS reconoce su
+pendrive por lo que hay dentro, y la copia tiene lo mismo. Si la dejas puesta,
+podría escribir en ella lo que iba al tuyo, y desde entonces el tuyo sería "una
+copia vieja" que no abre. Así que la copia lleva una marca al azar que solo
+conoce el FalOS que la hizo, y en cuanto vuelve el tuyo FalOS escribe en él, de
+forma que van un paso separados y no se confunden ni después de apagar.
+
+**Lo que falló.** Al probarlo apareció un fallo del día 30: si quitabas el
+pendrive y lo volvías a poner con la pantalla bloqueada, FalOS no podía apuntar
+el intento y no te dejaba entrar ni con la contraseña buena. Ahora, antes de
+apuntarlo, comprueba que es el mismo pendrive.
+
+**Lo que queda.** La copia es de ese momento: lo de después solo va al tuyo
+hasta que la repitas. Y tiene que llevar el mismo FalOS grabado.
+
 ## Día 30: diez contraseñas y se borra
 
 ![FalOS pide la contraseña del pendrive y avisa: van 9 de 10, a la décima borra la llave](capturas/dia-30.png)
