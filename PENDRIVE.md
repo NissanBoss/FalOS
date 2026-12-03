@@ -163,3 +163,16 @@ aviso salga cada vez.
 
 [usb/comprueba.py](usb/comprueba.py) calcula la misma huella desde otro
 ordenador, y cada publicación trae la suya en `huella.txt`.
+
+## Cambiar la contraseña
+
+`cerrojo`, con la contraseña puesta, pide la de ahora, que cuenta como intento
+en la página 0, y luego la nueva. La llave no cambia: FalOS saca otra sal,
+calcula la huella de la nueva y escribe las dos copias, una detrás de otra, con
+la llave en XOR con la segunda mitad de la nueva huella. Los programas, que van
+cifrados con claves sacadas de la llave, no se tocan.
+
+Si se corta entre las dos, la última va con la nueva y la otra con la de antes.
+FalOS mira primero la última, así que la de antes no entra, y la siguiente vez
+que guarde escribe encima de la otra. Hasta entonces, quien toque el pendrive
+desde fuera para que FalOS mire la otra puede entrar con la de antes.

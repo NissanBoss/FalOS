@@ -2,6 +2,30 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 32: cambiar la contraseña sin perder nada
+
+![FalOS dice que la contraseña está cambiada y que lo guardado y los programas siguen igual](capturas/dia-32.png)
+
+**Lo que hay.** `cerrojo`, con la contraseña puesta, la cambia. Te pide la de
+ahora, luego la nueva dos veces, y lo guardado y tus programas siguen ahí. En el
+pendrive, la de antes ya no abre nada.
+
+**Lo que se aprende.** Tu contraseña no cifra lo tuyo. Lo cifra una llave al
+azar, y la contraseña solo la cierra. Así, cambiarla es volver a cerrar 32
+bytes, no volver a cifrar todo el pendrive, que tardaría y, cortado a medias,
+dejaría una parte con cada contraseña. FalOS escribe las dos copias del
+pendrive con la nueva, una detrás de otra, y si se apaga entre medias entra la
+nueva.
+
+**Lo que falló.** Mirándolo, `cerrojo` ya dejaba cambiarla desde el día 12, sin
+pedir la de ahora. Con tu pantalla abierta un minuto, cualquiera te ponía otra
+y te dejaba fuera de lo tuyo. Ahora pide la de ahora, y una mala cuenta en los
+diez intentos, como en la pantalla bloqueada.
+
+**Lo que queda.** La llave es la misma. Si alguien ya la sacó con la de antes,
+cambiarla no le quita nada: para eso, `pendrive borra`. Y las copias en otros
+pendrives siguen con la de antes hasta que las repitas.
+
 ## Día 31: la copia, en otro pendrive
 
 ![FalOS dice que la copia está hecha y comprobada, y pide que vuelvas a poner tu pendrive](capturas/dia-31.png)

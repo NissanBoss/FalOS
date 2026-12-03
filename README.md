@@ -314,6 +314,14 @@ poner el tuyo, FalOS escribe en él una copia nueva, así que la de reserva se
 queda un paso por detrás y nunca se confunde con él. Si pierdes el tuyo, o se
 borra, arrancas desde la copia y tu contraseña la abre.
 
+Y la contraseña se cambia sin perder nada. Tu contraseña no cifra lo tuyo:
+cierra una llave de 32 bytes al azar, y es esa llave la que cifra. Así que
+cambiarla no vuelve a cifrar nada, solo vuelve a cerrar la llave. `cerrojo`
+te pide primero la de ahora, que cuenta como uno de los diez intentos, y luego
+la nueva dos veces. FalOS escribe las dos copias del pendrive, una detrás de
+otra, y desde entonces la de antes no abre ninguna. Si se apaga entre una y
+otra, entra la nueva.
+
 Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
 pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
 guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
@@ -647,7 +655,11 @@ arrancar FalOS lo dice. Copia el pendrive a otro: uno con lo de otra contraseña
 no lo toca, el original puesto por error tampoco, y en la copia está lo mismo
 byte a byte, con un programa que la prueba abre desde fuera. Al volver el
 original FalOS escribe en él y no en la copia, y arrancando desde la copia está
-todo y el programa corre.
+todo y el programa corre. Cambia la contraseña: sin la de ahora no deja, y una
+mala cuenta en los diez. Después, las dos copias del pendrive abren con la nueva
+y ninguna con la de antes, la llave es la misma y el programa sigue dentro. Y
+con el pendrive cortado entre una copia y otra, la de antes no entra y la nueva
+sí.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -746,6 +758,12 @@ vive en él.
   que repitas `pendrive copia`. Y la copia lleva la misma llave y la misma
   contraseña, con su propia cuenta de diez: quien se lleve los dos tiene veinte
   intentos dentro de FalOS, y el doble de sitios donde encontrarla.
+- **Cambiar la contraseña no cambia la llave.** Por eso no se pierde nada, y por
+  eso mismo quien ya sacó la llave con la de antes la sigue teniendo. Las copias
+  en otros pendrives siguen abriendo con la de antes hasta que las repitas, y si
+  alguien guardó una copia del tuyo de antes del cambio, ahí la de antes sigue
+  valiendo. Si crees que alguien la sabe, lo seguro es `pendrive borra` y
+  empezar de cero.
 - **El código del teclado nuevo para a un aparato, no a una persona.** Quien está
   delante lo lee en la pantalla igual que tú. El que ya está enchufado al arrancar
   no pasa por ahí, así que un aparato trucado que lleve puesto desde antes

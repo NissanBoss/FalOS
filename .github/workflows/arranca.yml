@@ -4476,6 +4476,394 @@ jobs:
           FIN
           /tmp/argon/bin/python pen31.py falos.iso
 
+      - name: Cambiar la contraseña sin perder nada, y que la de antes ya no abra
+        run: |
+          cat > pen32.py <<'FIN'
+          import hashlib, os, re, struct, subprocess, sys, time
+          from argon2.low_level import hash_secret_raw, Type
+
+          CLAVE = "larga y buena"
+          MARCA = b"FALPENDRIVE1\n"
+          MIDE_GUARDADO = 987136
+          PAGINA = 4096
+          TECLA = {" ": "spc", '"': "shift-2", "(": "shift-8", ")": "shift-9", "-": "slash", "_": "shift-slash",
+                   ".": "dot", ",": "comma", ":": "shift-dot", "ñ": "semicolon",
+                   "á": "apostrophe a", "é": "apostrophe e", "í": "apostrophe i", "ó": "apostrophe o", "ú": "apostrophe u"}
+          TECLA.update({letra: "shift-" + letra.lower() for letra in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"})
+          ABREN = ("si", "mientras", "repite", "para", "funcion")
+
+          CUENTAS = '''
+          funcion doble con n
+              devuelve n por 2
+          fin
+          para cada i desde 1 hasta 3
+              escribe doble con i
+          fin
+          escribe "año y canción"
+          '''
+
+
+          class Ordenador:
+              def __init__(self, nombre, imagen):
+                  self.nombre = nombre
+                  self.serie = nombre + ".txt"
+                  if os.path.exists(self.serie):
+                      os.remove(self.serie)
+                  self.qemu = subprocess.Popen(
+                      ["qemu-system-x86_64", "-m", "1024", "-machine", "q35", "-device", "intel-iommu,intremap=on",
+                       "-device", "qemu-xhci,id=x", "-cpu", "max", "-kernel", "sistema.bin", "-initrd", "disco.img",
+                       "-blockdev", "driver=raw,node-name=p,file.driver=file,file.filename=" + imagen,
+                       "-device", "usb-storage,bus=x.0,drive=p,id=pen",
+                       "-display", "none", "-serial", "file:" + self.serie, "-monitor", "stdio", "-no-reboot"],
+                      stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+                  self.espera("pantalla lista", 1, 90)
+                  time.sleep(2)
+
+              def pide(self, orden, pausa=0.12):
+                  self.qemu.stdin.write((orden + "\n").encode())
+                  self.qemu.stdin.flush()
+                  time.sleep(pausa)
+
+              def pulsa(self, *teclas):
+                  for tecla in teclas:
+                      self.pide("sendkey " + tecla)
+
+              def escribe(self, texto):
+                  for letra in texto:
+                      self.pulsa(*TECLA.get(letra, letra).split())
+
+              def orden(self, texto, pausa=1.5):
+                  self.escribe(texto)
+                  self.pide("sendkey ret", pausa)
+
+              def programa(self, codigo):
+                  previa = None
+                  for linea in codigo.strip("\n").split("\n"):
+                      quiere = len(linea) - len(linea.lstrip(" "))
+                      sangria = 0
+                      if previa is not None:
+                          sangria = len(previa) - len(previa.lstrip(" "))
+                          if previa.strip().split(" ")[0] in ABREN:
+                              sangria += 4
+                          self.pulsa("ret")
+                      while sangria > quiere:
+                          self.pulsa("backspace")
+                          sangria -= 4
+                      self.escribe(" " * (quiere - sangria) + linea.strip())
+                      previa = linea
+
+              def compila(self, codigo, nombre):
+                  self.orden("lanza fal")
+                  self.orden("teclado 1", 0.5)
+                  self.programa(codigo)
+                  self.pide("sendkey end", 0.5)
+                  self.escribe(nombre)
+                  self.pide("sendkey ret", 2)
+
+              def deja_fal(self):
+                  self.pide("sendkey esc", 0.5)
+                  self.orden("para 1")
+
+              def abre(self):
+                  self.espera("pendrive: cerrado")
+                  time.sleep(1)
+                  self.orden(CLAVE)
+                  self.espera("pendrive: abierto", 1, 150)
+                  time.sleep(1)
+
+              def dicho(self):
+                  if not os.path.exists(self.serie):
+                      return ""
+                  with open(self.serie, encoding="utf-8", errors="replace") as serie:
+                      return serie.read()
+
+              def espera(self, frase, veces=1, segundos=240):
+                  hasta = time.time() + segundos
+                  while time.time() < hasta:
+                      if self.dicho().count(frase) >= veces:
+                          return
+                      time.sleep(0.3)
+                  self.falla("no dice " + frase)
+
+              def en_pantalla(self, *frases):
+                  time.sleep(1.5)
+                  self.pide("pmemsave 0 134217728 %s.mem" % self.nombre, 3)
+                  memoria = open(self.nombre + ".mem", "rb").read()
+                  for frase in frases:
+                      patron = b"".join(re.escape(bytes([letra])) + b"." for letra in frase.encode("cp437"))
+                      if not re.search(patron, memoria, re.S):
+                          self.falla("no está en la pantalla: " + frase)
+
+              def no_dice(self, *frases):
+                  for frase in frases:
+                      if frase in self.dicho():
+                          self.falla("no debía decir " + frase)
+
+              def falla(self, por_que):
+                  print(self.dicho())
+                  self.qemu.kill()
+                  sys.exit(por_que)
+
+              def fuera(self):
+                  self.pide("quit")
+                  self.qemu.wait(20)
+                  print(self.dicho())
+                  if re.search(r"X  [A-Z]", self.dicho()):
+                      sys.exit("Cambiar la contraseña ha tumbado a FalOS")
+
+
+          def lee(imagen):
+              with open(imagen, "rb") as archivo:
+                  return archivo.read()
+
+
+          def chacha20(clave, nonce, texto):
+              def gira(x, n):
+                  return ((x << n) | (x >> (32 - n))) & 0xFFFFFFFF
+
+              def cuarto(e, a, b, c, d):
+                  for q, r, s, n in ((a, b, d, 16), (c, d, b, 12), (a, b, d, 8), (c, d, b, 7)):
+                      e[q] = (e[q] + e[r]) & 0xFFFFFFFF
+                      e[s] = gira(e[s] ^ e[q], n)
+
+              claro = bytearray()
+              for i in range(0, len(texto), 64):
+                  estado = [0x61707865, 0x3320646E, 0x79622D32, 0x6B206574,
+                            *struct.unpack("<8I", clave), 1 + i // 64, *struct.unpack("<3I", nonce)]
+                  e = estado[:]
+                  for vuelta in range(10):
+                      for q in ((0, 4, 8, 12), (1, 5, 9, 13), (2, 6, 10, 14), (3, 7, 11, 15),
+                                (0, 5, 10, 15), (1, 6, 11, 12), (2, 7, 8, 13), (3, 4, 9, 14)):
+                          cuarto(e, *q)
+                  flujo = struct.pack("<16I", *[(x + y) & 0xFFFFFFFF for x, y in zip(e, estado)])
+                  claro += bytes(a ^ b for a, b in zip(texto[i:i + 64], flujo))
+              return bytes(claro)
+
+
+          def guardado(imagen):
+              todo = lee(imagen)
+              donde = todo.index(MARCA)
+              return todo, donde
+
+
+          def zona(imagen):
+              todo, donde = guardado(imagen)
+              return todo[donde + 9 * PAGINA:donde + MIDE_GUARDADO]
+
+
+          def llave_de(imagen):
+              todo, donde = guardado(imagen)
+              ranuras = [todo[donde + 4096 + r * 16384:donde + 4096 + (r + 1) * 16384] for r in (0, 1)]
+              ranura = max(ranuras, key=lambda x: struct.unpack("<I", x[8:12])[0])
+              huella = hash_secret_raw(CLAVE.encode(), ranura[16:32], 2, 19456, 1, 64, Type.ID)
+              assert huella[:32] == ranura[32:64]
+              return bytes(a ^ b for a, b in zip(huella[32:], ranura[64:96]))
+
+
+          def abre_hecho(imagen, h):
+              z = zona(imagen)
+              hueco = z[h * 29 * PAGINA:(h + 1) * 29 * PAGINA]
+              cabecera = hueco[:64]
+              assert cabecera[:4] == b"HEC1", cabecera[:8]
+              claves = hashlib.blake2b(b"hechos:", key=llave_de(imagen), digest_size=64).digest()
+              total = struct.unpack("<I", cabecera[4:8])[0]
+              nonce = cabecera[8:20]
+              vista = hashlib.blake2b(cabecera[:20] + bytes(32) + cabecera[52:], key=claves[32:], digest_size=32).digest()
+              assert vista == cabecera[20:52], "la firma de la cabecera no cuadra"
+              claro = b""
+              for c in range(1, (total + 3551) // 3552 + 1):
+                  n = min(3552, total - (c - 1) * 3552)
+                  pedazo = hueco[c * PAGINA:c * PAGINA + 32 + n]
+                  firma = hashlib.blake2b(nonce + bytes([c]) + struct.pack("<I", total) + pedazo[32:], key=claves[32:], digest_size=32).digest()
+                  assert firma == pedazo[:32], "la firma del pedazo %d no cuadra" % c
+                  assert hueco[c * PAGINA + 32 + n:(c + 1) * PAGINA] == bytes(PAGINA - 32 - n)
+                  claro += chacha20(claves[:32], bytes([nonce[0] ^ c]) + nonce[1:], pedazo[32:])
+              nombre = claro[1:1 + claro[0]]
+              autor = claro[18:18 + claro[17]]
+              binario, fuente = struct.unpack("<II", claro[50:58])
+              assert 64 + binario + fuente == total
+              return nombre, autor, claro[64 + binario:]
+
+
+          def fuera_de_su_sitio(antes, despues):
+              a, donde = guardado(antes)
+              b = lee(despues)
+              assert len(a) == len(b)
+              assert a[:donde + 4096] == b[:donde + 4096], "ha escrito fuera de su sitio"
+              assert a[donde + MIDE_GUARDADO:] == b[donde + MIDE_GUARDADO:], "ha escrito fuera de su sitio"
+
+
+
+
+
+          def pagina_cero(imagen):
+              todo, donde = guardado(imagen)
+              return todo[donde:donde + PAGINA]
+
+
+          def contador(imagen):
+              cero = pagina_cero(imagen)
+              if cero[512:516] == b"MAL1":
+                  return cero[516]
+              if cero[512:516] == b"BOR1":
+                  return "borrado"
+              assert cero[512:520] == bytes(8), cero[512:520]
+              return 0
+
+
+          def mala(o, clave, n):
+              o.orden(clave, 1)
+              o.espera("cerrojo: mala %d" % n, 1, 240)
+              time.sleep(1)
+
+
+          def apaga_de_golpe(o):
+              o.qemu.kill()
+              o.qemu.wait(20)
+
+
+          def seq_mayor(imagen):
+              todo, donde = guardado(imagen)
+              return max(struct.unpack("<I", todo[donde + 4096 + r * 16384 + 8:donde + 4096 + r * 16384 + 12])[0] for r in (0, 1))
+
+
+          def cambia_a(o, quita, imagen, n):
+              o.pide("device_del " + quita, 2)
+              drive = "p"
+              if imagen:
+                  drive = "d%d" % n
+                  o.pide("drive_add 0 if=none,id=%s,file=%s,format=raw" % (drive, imagen), 1)
+              o.pide("device_add usb-storage,bus=x.0,drive=%s,id=u%d" % (drive, n), 1)
+              return "u%d" % n
+
+
+          def abre_con(ranura, clave):
+              huella = hash_secret_raw(clave.encode(), ranura[16:32], 2, 19456, 1, 64, Type.ID)
+              return huella[:32] == ranura[32:64]
+
+
+          def ranuras(imagen):
+              todo, donde = guardado(imagen)
+              return [todo[donde + 4096 + r * 16384:donde + 4096 + (r + 1) * 16384] for r in (0, 1)]
+
+
+          def espera_contador(o, imagen, n, segundos=240):
+              hasta = time.time() + segundos
+              while time.time() < hasta:
+                  if contador(imagen) == n:
+                      return
+                  time.sleep(1)
+              o.falla("el contador no vuelve a %d" % n)
+
+
+          NUEVA = "otra aun mejor"
+          ISO = sys.argv[1] if len(sys.argv) > 1 else "falos.iso"
+          open("lapiz32.iso", "wb").write(lee(ISO))
+          open("copia32.iso", "wb").write(lee(ISO))
+
+          o = Ordenador("pen32a", "lapiz32.iso")
+          o.espera("pendrive: nuevo")
+          o.orden("cerrojo")
+          o.orden(CLAVE)
+          o.orden(CLAVE)
+          o.espera("cerrojo.sis guardado", 1, 400)
+          o.espera("pendrive: copia 2, 0")
+          time.sleep(2)
+          o.compila(CUENTAS, "cuentas")
+          o.espera("fal pide permiso para guardar cuentas")
+          o.orden("deja 1")
+          o.espera("cuentas guardado en el pendrive: ")
+          o.deja_fal()
+          time.sleep(2)
+          o.orden("pendrive copia", 3)
+          o.espera("copia: leída, 0")
+          puesto = cambia_a(o, "pen", "copia32.iso", 1)
+          o.espera("copia: hecha, 0", 1, 400)
+          puesto = cambia_a(o, puesto, None, 2)
+          o.espera("copia: vuelve el tuyo")
+          o.espera("pendrive: copia 3, 0")
+          time.sleep(2)
+          open("antes32.iso", "wb").write(lee("lapiz32.iso"))
+
+          o.orden("limpia")
+          o.orden("cerrojo", 2)
+          o.en_pantalla("Contraseña de ahora:")
+          o.pide("sendkey ret", 2)
+          o.en_pantalla("Nada cambia.")
+          o.no_dice("cerrojo: intento")
+
+          o.orden("cerrojo", 2)
+          o.orden("no es esta", 2)
+          o.espera("cerrojo: mala 1")
+          time.sleep(1)
+          o.en_pantalla("No es esa. No cambio nada.", "Van 1 de 10 seguidas")
+          assert contador("lapiz32.iso") == 1, contador("lapiz32.iso")
+          o.no_dice("pendrive: copia 4")
+
+          o.orden("limpia")
+          o.orden("cerrojo", 2)
+          o.orden(CLAVE, 2)
+          o.espera("cerrojo: la de ahora")
+          assert contador("lapiz32.iso") == 0, contador("lapiz32.iso")
+          time.sleep(1)
+          o.orden(NUEVA)
+          o.orden(NUEVA)
+          o.espera("cerrojo: cambiada", 1, 400)
+          o.espera("pendrive: copia 5, 0")
+          o.en_pantalla("Cambiada. Lo guardado y tus programas siguen igual", "hazla otra vez: pendrive copia")
+          o.orden("registro", 2)
+          o.en_pantalla("cambiaste la contraseña")
+
+          o.orden("bloquea", 2)
+          o.orden(CLAVE, 3)
+          o.espera("cerrojo: mala 1", 2)
+          time.sleep(2)
+          o.orden(NUEVA, 3)
+          o.espera("cerrojo: intento 2")
+          espera_contador(o, "lapiz32.iso", 0)
+          time.sleep(2)
+          o.no_dice("cerrojo: mala 2")
+          o.orden("pendrive", 2)
+          o.espera("pendrive: estado")
+          o.fuera()
+
+          llave = llave_de("antes32.iso")
+          for ranura in ranuras("lapiz32.iso"):
+              assert abre_con(ranura, NUEVA), "una copia del pendrive no abre con la nueva"
+              assert not abre_con(ranura, CLAVE), "una copia del pendrive sigue abriendo con la de antes"
+              huella = hash_secret_raw(NUEVA.encode(), ranura[16:32], 2, 19456, 1, 64, Type.ID)
+              assert bytes(a ^ b for a, b in zip(huella[32:], ranura[64:96])) == llave, "la llave ha cambiado"
+          for ranura in ranuras("copia32.iso"):
+              assert abre_con(ranura, CLAVE) and not abre_con(ranura, NUEVA), "la copia del otro pendrive no debía cambiar"
+          fuera_de_su_sitio(ISO, "lapiz32.iso")
+          print("las dos copias abren con la nueva, ninguna con la de antes, y la llave es la misma")
+
+          despues = lee("lapiz32.iso")
+          _, donde = guardado("lapiz32.iso")
+          ultima = max((0, 1), key=lambda r: struct.unpack("<I", despues[donde + 4096 + r * 16384 + 8:donde + 4096 + r * 16384 + 12])[0])
+          desde = donde + 4096 + ultima * 16384
+          medio = bytearray(despues)
+          medio[desde:desde + 16384] = lee("antes32.iso")[desde:desde + 16384]
+          open("medio32.iso", "wb").write(medio)
+
+          o = Ordenador("pen32b", "medio32.iso")
+          o.espera("pendrive: cerrado")
+          time.sleep(1)
+          o.orden(CLAVE)
+          o.espera("cerrojo: mala 1", 1, 240)
+          time.sleep(2)
+          o.orden(NUEVA)
+          o.espera("pendrive: abierto", 1, 240)
+          o.espera("hecho vuelve: cuentas")
+          o.no_dice("pendrive: no cuadra")
+          o.orden("lanza cuentas", 3)
+          o.espera("hecho aqui: cuentas")
+          o.en_pantalla("año y canción")
+          o.fuera()
+          print("todo bien")
+          FIN
+          /tmp/argon/bin/python pen32.py falos.iso
+
       - name: Apuntar con qué Fal se ha hecho
         run: git -C /tmp/fal rev-parse HEAD > fal.txt
 

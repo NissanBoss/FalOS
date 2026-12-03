@@ -409,7 +409,7 @@ funcion ayuda
     renglon con "  niega N        no le deja guardar nada, y le quita el siempre" y GRIS
     renglon con "  olvida X       borra de verdad lo que guardó X, o lo que hiciste aquí" y GRIS
     renglon con "" y GRIS
-    renglon con "  cerrojo        pon o cambia la contraseña de la pantalla" y GRIS
+    renglon con "  cerrojo        pon la contraseña, o cámbiala sin perder nada" y GRIS
     renglon con "  bloquea        bloquea ya. Solo, a los 5 minutos sin tocarme" y GRIS
     renglon con "  sin cerrojo    quita la contraseña" y GRIS
     renglon con "  invitado       nada se escribe en el disco hasta que reinicies" y GRIS

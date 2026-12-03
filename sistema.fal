@@ -1968,6 +1968,7 @@ R_VOLVIO es 49
 R_OLVIDASTE_HECHO es 50
 R_FALOS_CAMBIADO es 51
 R_SELLASTE es 52
+R_CAMBIASTE es 53
 
 TOPE_LLAVE es 36
 MARCA_LLAVE es "LLA1"
@@ -2029,6 +2030,7 @@ SIN_CLAVE es 0
 CLAVE_NUEVA es 1
 CLAVE_REPITE es 2
 CLAVE_ABRE es 3
+CLAVE_AHORA es 4
 POR_TI es 1
 POR_QUIETO es 2
 AL_ARRANCAR es 3
@@ -10463,7 +10465,7 @@ funcion es_tuya con clase
     si clase es R_COPIASTE o clase es R_PEGASTE o clase es R_VACIASTE o clase es R_INVITADO o clase es R_PING o clase es R_DEJASTE_RED o clase es R_NEGASTE_RED
         devuelve verdadero
     fin
-    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
+    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o clase es R_CAMBIASTE o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
 fin
 
 funcion pinta_de con nombre y tinta
@@ -10704,6 +10706,8 @@ funcion pinta_apunte con k
         pinta_de con "el FalOS del pendrive ha cambiado desde la última vez" y ROJO_CLARO
     si no si clase es R_SELLASTE
         pinta con "diste por bueno el FalOS del pendrive"
+    si no si clase es R_CAMBIASTE
+        pinta con "cambiaste la contraseña"
     fin
     si veces es mayor que 1
         pon_color con GRIS_OSCURO y NEGRO
@@ -10904,7 +10908,7 @@ funcion bloquea_ya con por_que
     si bloqueado o no hay_cerrojo o invitado
         devuelve nada
     fin
-    si modo_clave es CLAVE_NUEVA o modo_clave es CLAVE_REPITE
+    si modo_clave es CLAVE_NUEVA o modo_clave es CLAVE_REPITE o modo_clave es CLAVE_AHORA
         cortado es verdadero
     fin
     bloqueado es verdadero
@@ -10982,6 +10986,15 @@ funcion pon_cerrojo
     si memoria_cerrojo es 0
         pinta_linea con "  No me quedan 2 MB seguidos para Argon2id, así que no puedo."
         pinta_linea con ""
+        devuelve nada
+    fin
+    si hay_cerrojo
+        pinta_linea con "  Para cambiarla, primero la de ahora. Lo guardado no se pierde: la llave"
+        pinta_linea con "  que lo cifra es la misma, solo cambia lo que la cierra."
+        pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+        pinta con "  Contraseña de ahora: "
+        olvida_lo_escrito
+        modo_clave es CLAVE_AHORA
         devuelve nada
     fin
     pinta_linea con "  No guardo tu contraseña: guardo su huella, hecha con Argon2id."
@@ -11070,6 +11083,7 @@ funcion guarda_cerrojo
         elemento 4 de fichero es 51
     fin
     saca_sal con fichero y 5
+    cambio es hay_cerrojo
     huella_de con (region con clave_en mas 260 y 16) y (region con clave_en mas 276 y 64) y (elemento 4 de fichero)
     estrenada es no hay_llave
     si estrenada y no nueva_llave
@@ -11115,10 +11129,20 @@ funcion guarda_cerrojo
         escribe sobra
     fin
     desactiva_interrupciones
-    apunta con R_CERROJO y "FalOS" y BLANCO y 0
+    si cambio
+        apunta con R_CAMBIASTE y "FalOS" y BLANCO y 0
+    si no
+        apunta con R_CERROJO y "FalOS" y BLANCO y 0
+    fin
     activa_interrupciones
     si disco_en_memoria
-        acaba_cerrojo_del_pendrive
+        acaba_cerrojo_del_pendrive con cambio
+        devuelve nada
+    fin
+    si cambio
+        pon_color con VERDE_CLARO y NEGRO
+        pinta_linea con "  Cambiada. Lo guardado sigue igual: la llave es la misma."
+        pon_color con GRIS y NEGRO
         devuelve nada
     fin
     pon_color con VERDE_CLARO y NEGRO
@@ -11129,7 +11153,7 @@ funcion guarda_cerrojo
     pinta_linea con "  5 minutos sin que toques el teclado ni el ratón."
 fin
 
-funcion acaba_cerrojo_del_pendrive
+funcion acaba_cerrojo_del_pendrive con cambio
     comparte pen_estado
     antes es pen_estado
     si antes no es igual a PEN_NUEVO y antes no es igual a PEN_ABIERTO
@@ -11157,12 +11181,109 @@ funcion acaba_cerrojo_del_pendrive
         devuelve nada
     fin
     pen_estado es PEN_ABIERTO
+    si cambio
+        al_serie con "cerrojo: cambiada"
+        escribe ""
+        pon_color con VERDE_CLARO y NEGRO
+        pinta_linea con "  Cambiada. Lo guardado y tus programas siguen igual: la llave es la misma,"
+        pinta_linea con "  y en las dos copias del pendrive ya solo la abre la nueva."
+        pon_color con GRIS y NEGRO
+        pinta_linea con "  Si tienes una copia en otro pendrive, esa sigue con la de antes."
+        pinta_linea con "  Para que vaya con la nueva, hazla otra vez: pendrive copia"
+        devuelve nada
+    fin
     pon_color con VERDE_CLARO y NEGRO
     pinta_linea con "  Hecho. Lo guardado y lo que guardes va al pendrive, cifrado, y sin esta"
     pinta_linea con "  contraseña no se abre. Si la olvidas no hay otra forma: ni yo puedo."
     pon_color con GRIS y NEGRO
     pinta_linea con "  Quien se lo lleve puede probar contraseñas sin parar: que sea larga."
     pinta_linea con "  Escribe bloquea para bloquear ya, y a los 5 minutos me bloqueo solo."
+fin
+
+funcion apunta_el_intento
+    comparte fallos_pen
+    si no cuenta_los_fallos
+        devuelve verdadero
+    fin
+    antes es lo_de_la_pagina_cero
+    si antes es mayor o igual que 0 y antes es menor que TOPE_FALLOS
+        si (pon_en_la_pagina_cero con antes mas 1) no es igual a 0
+            antes es 0 menos 1
+        fin
+    fin
+    si antes es menor que 0 o antes es mayor o igual que TOPE_FALLOS
+        al_serie con "cerrojo: no apunto"
+        escribe ""
+        devuelve falso
+    fin
+    fallos_pen es antes mas 1
+    al_serie con "cerrojo: intento "
+    escribe fallos_pen
+    devuelve verdadero
+fin
+
+funcion comprueba_la_clave
+    version es elemento 4 de cerrojo
+    si version es mayor o igual que 50
+        huella_de con (region con cerrojo_en mas 4 y 16) y comprobada y version
+    si no
+        huella_de con (region con cerrojo_en mas 4 y 16) y (region con clave_en mas 128 y 32) y version
+    fin
+    devuelve es_la_buena
+fin
+
+funcion comprueba_la_de_ahora
+    comparte modo_clave y fallos_pen y copia_cortada
+    si clave_mide es 0
+        pinta_linea con "  Nada cambia."
+        acaba_clave
+        devuelve nada
+    fin
+    cuenta es cuenta_los_fallos
+    si no apunta_el_intento
+        pon_color con ROJO_CLARO y NEGRO
+        pinta_linea con "  No puedo apuntar el intento en el pendrive, así que no la compruebo."
+        pon_color con GRIS y NEGRO
+        acaba_clave
+        devuelve nada
+    fin
+    pinta_linea con "  Comprobándola..."
+    buena es comprueba_la_clave
+    olvida_lo_escrito
+    si copia_cortada
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  Tenía una copia a medias y la he dejado. Para hacerla: pendrive copia"
+        pon_color con GRIS y NEGRO
+        copia_cortada es falso
+    fin
+    si buena
+        si cuenta
+            pon_en_la_pagina_cero con 0
+            fallos_pen es 0
+        fin
+        al_serie con "cerrojo: la de ahora"
+        escribe ""
+        pinta con "  Contraseña nueva: "
+        modo_clave es CLAVE_NUEVA
+        devuelve nada
+    fin
+    desactiva_interrupciones
+    apunta con R_MALA y "FalOS" y BLANCO y 0
+    activa_interrupciones
+    al_serie con "cerrojo: mala "
+    escribe fallos_pen
+    pon_color con ROJO_CLARO y NEGRO
+    pinta_linea con "  No es esa. No cambio nada."
+    si cuenta
+        pinta con "  Van "
+        pinta_numero con fallos_pen
+        pinta_linea con " de 10 seguidas. A la décima, borro la llave del pendrive."
+    fin
+    pon_color con GRIS y NEGRO
+    si cuenta y fallos_pen es mayor o igual que TOPE_FALLOS
+        arrasa_el_pendrive
+    fin
+    acaba_clave
 fin
 
 funcion abre_cerrojo
@@ -11173,35 +11294,17 @@ funcion abre_cerrojo
         devuelve nada
     fin
     cuenta es cuenta_los_fallos
-    si cuenta
-        antes es lo_de_la_pagina_cero
-        si antes es mayor o igual que 0 y antes es menor que TOPE_FALLOS
-            si (pon_en_la_pagina_cero con antes mas 1) no es igual a 0
-                antes es 0 menos 1
-            fin
-        fin
-        si antes es menor que 0 o antes es mayor o igual que TOPE_FALLOS
-            olvida_lo_escrito
-            mensaje_cerrojo es NO_APUNTO
-            al_serie con "cerrojo: no apunto"
-            escribe ""
-            ensucia
-            devuelve nada
-        fin
-        fallos_pen es antes mas 1
-        al_serie con "cerrojo: intento "
-        escribe fallos_pen
+    si no apunta_el_intento
+        olvida_lo_escrito
+        mensaje_cerrojo es NO_APUNTO
+        ensucia
+        devuelve nada
     fin
     mensaje_cerrojo es COMPROBANDO
     ensucia
     version es elemento 4 de cerrojo
     nueva es version es mayor o igual que 50
-    si nueva
-        huella_de con (region con cerrojo_en mas 4 y 16) y comprobada y version
-    si no
-        huella_de con (region con cerrojo_en mas 4 y 16) y (region con clave_en mas 128 y 32) y version
-    fin
-    buena es es_la_buena
+    buena es comprueba_la_clave
     si buena y cuenta
         pon_en_la_pagina_cero con 0
         fallos_pen es 0
@@ -11304,6 +11407,10 @@ funcion termina_clave
         devuelve nada
     fin
     pinta_linea con ""
+    si modo_clave es CLAVE_AHORA
+        comprueba_la_de_ahora
+        devuelve nada
+    fin
     si modo_clave es CLAVE_NUEVA
         si clave_mide es 0
             pinta_linea con "  Nada cambia."
@@ -11394,7 +11501,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 31"
+    pinta con "día 32"
     pon_color con GRIS y NEGRO
 fin
 
