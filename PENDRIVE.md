@@ -34,7 +34,11 @@ Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 | 108 | 32 | La firma. |
 | 140 | 4 | `SEL1`, si ya tiene sello. Si no, ceros. |
 | 144 | 32 | El sello: la huella del FalOS de este pendrive. |
-| 176 | 336 | Ceros. |
+| 176 | 4 | `REC1`, si tiene código de recuperación. Si no, ceros. |
+| 180 | 16 | La sal del código. |
+| 196 | 32 | La primera mitad de la huella del código. |
+| 228 | 32 | La llave, en XOR con la segunda mitad de la huella del código. |
+| 260 | 252 | Ceros. |
 | 512 | 15.872 | Lo guardado, cifrado. |
 
 La huella son 64 bytes de Argon2id versión 1.3: 19.456 bloques de 1 KiB, 2
@@ -176,3 +180,16 @@ Si se corta entre las dos, la última va con la nueva y la otra con la de antes.
 FalOS mira primero la última, así que la de antes no entra, y la siguiente vez
 que guarde escribe encima de la otra. Hasta entonces, quien toque el pendrive
 desde fuera para que FalOS mire la otra puede entrar con la de antes.
+
+## El código de recuperación
+
+`cerrojo codigo` saca 32 bytes del azar y se queda con los 5 bits bajos de los
+25 primeros: 25 símbolos del alfabeto `0123456789ABCDEFGHJKMNPQRSTVWXYZ`, el de
+Crockford, que no lleva I, L, O ni U para que no se confundan. Se enseñan en
+grupos de 5 con guiones. La huella es Argon2id de esos 25 símbolos en
+mayúsculas y sin guiones, con los mismos números que la contraseña, y va en la
+cabecera de las dos copias como arriba, cubierta por la firma.
+
+Al escribirlo da igual mayúsculas o minúsculas, guiones o espacios, y la O
+vale por 0 y la I o la L por 1. FalOS lo prueba solo si lo escrito no es la
+contraseña y tiene la forma de un código.

@@ -1626,6 +1626,7 @@ O_PENDRIVE es 35
 O_BORRA_PENDRIVE es 36
 O_SELLA_PENDRIVE es 37
 O_COPIA_PENDRIVE es 38
+O_CODIGO_CERROJO es 39
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -1887,6 +1888,17 @@ sello_visto es region con sello_en mas 32 y 32
 sello_letras es region con sello_en mas 64 y 64
 hay_sello es falso
 sello_medido es falso
+TOPE_RESCATE es 84
+MARCA_RESCATE es "REC1"
+LETRAS_CODIGO es "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+LARGO_CODIGO es 25
+rescate_en es pide_pagina
+rescate es region con rescate_en y TOPE_RESCATE
+rescate_viejo es region con rescate_en mas 128 y TOPE_RESCATE
+codigo_texto es region con rescate_en mas 256 y 29
+azar_codigo es region con rescate_en mas 384 y 32
+hay_rescate es falso
+para_codigo es falso
 gpt_ventana es 0
 gpt_entradas es 0
 gpt_cuantas es 0
@@ -1969,6 +1981,8 @@ R_OLVIDASTE_HECHO es 50
 R_FALOS_CAMBIADO es 51
 R_SELLASTE es 52
 R_CAMBIASTE es 53
+R_CODIGO es 54
+R_ENTRASTE_CODIGO es 55
 
 TOPE_LLAVE es 36
 MARCA_LLAVE es "LLA1"
@@ -2648,6 +2662,9 @@ funcion pinta_cerrojo
     fin
     pon_en_vista con 12 y 37 mas clave_mide y (NEGRO por 16 mas CIAN_CLARO) por 256 mas 95
     pon_frase_en_vista con 16 y 18 y "Intro sin escribir nada: entrar como invitado." y (NEGRO por 16 mas MAGENTA_CLARO) por 256
+    si hay_rescate
+        pon_frase_en_vista con 17 y 17 y "Si la olvidaste, vale tu código de recuperación." y (NEGRO por 16 mas GRIS_OSCURO) por 256
+    fin
     si mensaje_cerrojo es NO_ES_ESA
         pon_frase_en_vista con 14 y 37 y "No es esa." y (NEGRO por 16 mas ROJO_CLARO) por 256
         si cuenta_los_fallos y fallos_pen es mayor que 0
@@ -4169,7 +4186,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_COPIA_PENDRIVE o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_CODIGO_CERROJO o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4291,6 +4308,8 @@ funcion haz_la_orden
         sella_pendrive
     si no si codigo es O_COPIA_PENDRIVE
         copia_pendrive
+    si no si codigo es O_CODIGO_CERROJO
+        pide_el_codigo
     fin
     vuelve_la_consola
 fin
@@ -8563,6 +8582,9 @@ funcion escribe_ranura con r
         fin
         copia_region con pen_sobre y 145 y sello_guardado y 1 y 32
     fin
+    si hay_rescate
+        copia_region con pen_sobre y 177 y rescate y 1 y TOPE_RESCATE
+    fin
     copia_region con pen_sobre y MIDE_SOBRE mas 1 y pen_copia y 1 y MIDE_CARGA
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas MIDE_RANURA mas 96 y 12) y pen_sobre y MIDE_SOBRE mas 1 y MIDE_CARGA
@@ -9028,7 +9050,7 @@ funcion vuelca_pendrive
 fin
 
 funcion abre_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate
     van es pen_veces
     buena es 0 menos 1
     para cada vuelta desde 0 hasta 1
@@ -9071,6 +9093,8 @@ funcion abre_pendrive
     si hay_sello
         copia_region con sello_guardado y 1 y pen_lectura y 145 y 32
     fin
+    hay_rescate es lleva_esta con pen_lectura y 177 y MARCA_RESCATE
+    copia_region con rescate y 1 y pen_lectura y 177 y TOPE_RESCATE
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas 2 por MIDE_RANURA mas 96 y 12) y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
     olvida_claves_programa
@@ -9107,7 +9131,7 @@ funcion abre_pendrive
 fin
 
 funcion mira_el_pendrive
-    comparte pen_estado y pen_mejor y pen_validada y hay_cerrojo
+    comparte pen_estado y pen_mejor y pen_validada y hay_cerrojo y hay_rescate
     si no pen_posible
         devuelve nada
     fin
@@ -9146,6 +9170,8 @@ funcion mira_el_pendrive
                 mejor es r
                 mejor_seq es seq
                 copia_region con cerrojo y 1 y hoja y 13 y TOPE_CERROJO
+                copia_region con rescate y 1 y hoja y 177 y TOPE_RESCATE
+                hay_rescate es lleva_esta con hoja y 177 y MARCA_RESCATE
             fin
         fin
     fin
@@ -9558,7 +9584,7 @@ funcion sigue_la_copia
 fin
 
 funcion borra_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate
     si invitado
         pinta_linea con "  En modo invitado no toco el pendrive."
         pinta_linea con ""
@@ -9580,6 +9606,7 @@ funcion borra_pendrive
     pen_seq es 0
     pen_ranura es 1
     hay_sello es falso
+    hay_rescate es falso
     para cada h desde 1 hasta CUPO_HECHOS
         elemento h de hechos_en_disco es 0
     fin
@@ -10465,7 +10492,7 @@ funcion es_tuya con clase
     si clase es R_COPIASTE o clase es R_PEGASTE o clase es R_VACIASTE o clase es R_INVITADO o clase es R_PING o clase es R_DEJASTE_RED o clase es R_NEGASTE_RED
         devuelve verdadero
     fin
-    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o clase es R_CAMBIASTE o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
+    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o clase es R_CAMBIASTE o clase es R_CODIGO o clase es R_ENTRASTE_CODIGO o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
 fin
 
 funcion pinta_de con nombre y tinta
@@ -10708,6 +10735,10 @@ funcion pinta_apunte con k
         pinta con "diste por bueno el FalOS del pendrive"
     si no si clase es R_CAMBIASTE
         pinta con "cambiaste la contraseña"
+    si no si clase es R_CODIGO
+        pinta con "sacaste un código de recuperación"
+    si no si clase es R_ENTRASTE_CODIGO
+        pinta con "entraste con el código de recuperación"
     fin
     si veces es mayor que 1
         pon_color con GRIS_OSCURO y NEGRO
@@ -10977,7 +11008,7 @@ funcion es_la_buena
 fin
 
 funcion pon_cerrojo
-    comparte modo_clave
+    comparte modo_clave y para_codigo
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
         pinta_linea con ""
@@ -10994,6 +11025,7 @@ funcion pon_cerrojo
         pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
         pinta con "  Contraseña de ahora: "
         olvida_lo_escrito
+        para_codigo es falso
         modo_clave es CLAVE_AHORA
         devuelve nada
     fin
@@ -11194,7 +11226,7 @@ funcion acaba_cerrojo_del_pendrive con cambio
     fin
     pon_color con VERDE_CLARO y NEGRO
     pinta_linea con "  Hecho. Lo guardado y lo que guardes va al pendrive, cifrado, y sin esta"
-    pinta_linea con "  contraseña no se abre. Si la olvidas no hay otra forma: ni yo puedo."
+    pinta_linea con "  contraseña no se abre, ni yo puedo. Por si la olvidas: cerrojo codigo"
     pon_color con GRIS y NEGRO
     pinta_linea con "  Quien se lo lleve puede probar contraseñas sin parar: que sea larga."
     pinta_linea con "  Escribe bloquea para bloquear ya, y a los 5 minutos me bloqueo solo."
@@ -11233,7 +11265,7 @@ funcion comprueba_la_clave
 fin
 
 funcion comprueba_la_de_ahora
-    comparte modo_clave y fallos_pen y copia_cortada
+    comparte modo_clave y fallos_pen y copia_cortada y para_codigo
     si clave_mide es 0
         pinta_linea con "  Nada cambia."
         acaba_clave
@@ -11263,6 +11295,12 @@ funcion comprueba_la_de_ahora
         fin
         al_serie con "cerrojo: la de ahora"
         escribe ""
+        si para_codigo
+            para_codigo es falso
+            haz_el_codigo
+            acaba_clave
+            devuelve nada
+        fin
         pinta con "  Contraseña nueva: "
         modo_clave es CLAVE_NUEVA
         devuelve nada
@@ -11305,11 +11343,21 @@ funcion abre_cerrojo
     version es elemento 4 de cerrojo
     nueva es version es mayor o igual que 50
     buena es comprueba_la_clave
+    por_codigo es falso
+    si no buena y hay_rescate y (codigo_escrito)
+        por_codigo es es_el_codigo
+        buena es por_codigo
+    fin
     si buena y cuenta
         pon_en_la_pagina_cero con 0
         fallos_pen es 0
     fin
-    si buena y nueva
+    si por_codigo
+        para cada i desde 1 hasta 32
+            elemento i de llave es o_exclusivo con (elemento 52 mas i de rescate) y (elemento 32 mas i de comprobada)
+        fin
+        hay_llave es verdadero
+    si no si buena y nueva
         para cada i desde 1 hasta 32
             elemento i de llave es o_exclusivo con (elemento 52 mas i de cerrojo) y (elemento 32 mas i de comprobada)
         fin
@@ -11369,8 +11417,186 @@ funcion abre_cerrojo
         pinta_linea con ""
         malas es 0
     fin
+    si por_codigo
+        desactiva_interrupciones
+        apunta con R_ENTRASTE_CODIGO y "FalOS" y BLANCO y 0
+        activa_interrupciones
+        al_serie con "cerrojo: entraste con el codigo"
+        escribe ""
+        pinta_linea con ""
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  Has entrado con el código de recuperación. Pon una contraseña nueva;"
+        pinta_linea con "  el código sigue valiendo. Intro sin escribir nada: sigue la de antes."
+        pon_color con GRIS y NEGRO
+        pinta con "  Contraseña nueva: "
+        olvida_lo_escrito
+        modo_clave es CLAVE_NUEVA
+        ensucia
+        devuelve nada
+    fin
     vuelve_la_consola
     ensucia
+fin
+
+funcion valor_del_simbolo con t
+    si t es mayor o igual que 97 y t es menor o igual que 122
+        t es t menos 32
+    fin
+    si t es 79
+        t es 48
+    si no si t es 73 o t es 76
+        t es 49
+    fin
+    n es 0
+    para cada letra en LETRAS_CODIGO
+        si letra es t
+            devuelve n
+        fin
+        n es n mas 1
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion letra_del_codigo con c
+    n es 0
+    para cada letra en LETRAS_CODIGO
+        si n es c
+            devuelve letra
+        fin
+        n es n mas 1
+    fin
+    devuelve 48
+fin
+
+funcion codigo_escrito
+    comparte clave_mide
+    n es 0
+    para cada i desde 1 hasta clave_mide
+        t es elemento i de clave_escrita
+        c es valor_del_simbolo con t
+        si c es mayor o igual que 0
+            n es n mas 1
+            si n es mayor que LARGO_CODIGO
+                devuelve falso
+            fin
+            elemento n de clave_escrita es letra_del_codigo con c
+        si no si t no es igual a 45 y t no es igual a 32
+            devuelve falso
+        fin
+    fin
+    si n no es igual a LARGO_CODIGO
+        devuelve falso
+    fin
+    para cada i desde LARGO_CODIGO mas 1 hasta 32
+        elemento i de clave_escrita es 0
+    fin
+    clave_mide es LARGO_CODIGO
+    devuelve verdadero
+fin
+
+funcion es_el_codigo
+    huella_de con (region con rescate_en mas 4 y 16) y comprobada y 51
+    distinto es 0
+    para cada i desde 1 hasta 32
+        distinto es distinto mas o_exclusivo con (elemento 20 mas i de rescate) y (elemento i de comprobada)
+    fin
+    devuelve distinto es 0
+fin
+
+funcion pide_el_codigo
+    comparte modo_clave y para_codigo
+    si invitado
+        pinta_linea con "  En modo invitado no se toca la contraseña."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si pen_estado no es igual a PEN_ABIERTO o no hay_llave
+        pinta_linea con "  Solo con el pendrive abierto con tu contraseña. Mira: pendrive"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si memoria_cerrojo es 0
+        pinta_linea con "  No me quedan 2 MB seguidos para Argon2id, así que no puedo."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    pinta_linea con "  Te doy un código que abre el pendrive si olvidas la contraseña. Antes,"
+    pinta_linea con "  la de ahora, para que nadie lo saque con tu pantalla abierta."
+    pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+    pinta con "  Contraseña de ahora: "
+    olvida_lo_escrito
+    para_codigo es verdadero
+    modo_clave es CLAVE_AHORA
+fin
+
+funcion haz_el_codigo
+    comparte hay_rescate y clave_mide
+    copia_region con rescate_viejo y 1 y rescate y 1 y TOPE_RESCATE
+    habia es hay_rescate
+    saca_sal con azar_codigo y 1
+    saca_sal con azar_codigo y 17
+    para cada i desde 1 hasta LARGO_CODIGO
+        elemento i de clave_escrita es letra_del_codigo con ((elemento i de azar_codigo) resto 32)
+    fin
+    para cada i desde 1 hasta 32
+        elemento i de azar_codigo es 0
+    fin
+    clave_mide es LARGO_CODIGO
+    j es 0
+    para cada i desde 1 hasta LARGO_CODIGO
+        si i es mayor que 1 y ((i menos 1) resto 5) es 0
+            j es j mas 1
+            elemento j de codigo_texto es 45
+        fin
+        j es j mas 1
+        elemento j de codigo_texto es elemento i de clave_escrita
+    fin
+    pon_esta con rescate y 1 y MARCA_RESCATE
+    saca_sal con rescate y 5
+    pinta_linea con "  Calculando su huella..."
+    huella_de con (region con rescate_en mas 4 y 16) y comprobada y 51
+    para cada i desde 1 hasta 32
+        elemento 20 mas i de rescate es elemento i de comprobada
+        elemento 52 mas i de rescate es o_exclusivo con (elemento i de llave) y (elemento 32 mas i de comprobada)
+    fin
+    olvida_lo_escrito
+    hay_rescate es verdadero
+    pinta_linea con "  Escribiendo en el pendrive. No lo quites todavía..."
+    hecho es escribe_pendrive con verdadero
+    si hecho es menor que 0
+        copia_region con rescate y 1 y rescate_viejo y 1 y TOPE_RESCATE
+        hay_rescate es habia
+        para cada i desde 1 hasta 29
+            elemento i de codigo_texto es 0
+        fin
+        fallo_de_disco con hecho
+        pinta_linea con "  No lo he guardado, así que no te lo enseño. El de antes, si había"
+        pinta_linea con "  uno, puede seguir valiendo."
+        devuelve nada
+    fin
+    para cada i desde 1 hasta TOPE_RESCATE
+        elemento i de rescate_viejo es 0
+    fin
+    desactiva_interrupciones
+    apunta con R_CODIGO y "FalOS" y BLANCO y 0
+    activa_interrupciones
+    al_serie con "cerrojo: codigo hecho"
+    escribe ""
+    pon_color con VERDE_CLARO y NEGRO
+    pinta_linea con "  Tu código de recuperación:"
+    pinta_linea con ""
+    pon_color con AMARILLO y NEGRO
+    pinta con "      "
+    pinta_linea con codigo_texto
+    pon_color con GRIS y NEGRO
+    pinta_linea con ""
+    pinta_linea con "  Apúntalo en papel y guárdalo lejos del pendrive. En la pantalla"
+    pinta_linea con "  bloqueada abre igual que tu contraseña. No lo guardo ni lo vuelvo a"
+    pinta_linea con "  enseñar: si lo pierdes, haz otro, y el de antes deja de valer."
+    pinta_linea con "  Cuando lo tengas, escribe limpia."
+    para cada i desde 1 hasta 29
+        elemento i de codigo_texto es 0
+    fin
 fin
 
 funcion atiende_clave con tecla
@@ -11501,7 +11727,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 32"
+    pinta con "día 33"
     pon_color con GRIS y NEGRO
 fin
 

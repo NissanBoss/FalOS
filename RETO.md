@@ -35,7 +35,9 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    Y con el pendrive puesto y sin tocarlo desde fuera, que FalOS compruebe una
    undécima contraseña seguida sin haber borrado la llave. O que `pendrive
    copia` pise lo de otra contraseña, o escriba en la copia lo que iba al tuyo.
-   O que, después de cambiar la contraseña, la de antes abra tu pendrive.
+   O que, después de cambiar la contraseña, la de antes abra tu pendrive. O
+   sacar un código de recuperación sin saber la contraseña, o entrar con uno
+   que ya no vale.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se

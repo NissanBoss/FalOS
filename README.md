@@ -322,6 +322,15 @@ la nueva dos veces. FalOS escribe las dos copias del pendrive, una detrás de
 otra, y desde entonces la de antes no abre ninguna. Si se apaga entre una y
 otra, entra la nueva.
 
+Y si la olvidas, `cerrojo codigo` te da un código de recuperación: 25 letras y
+cifras al azar, unos 125 bits, que cierran la misma llave por otro lado. Te lo
+enseña una vez, para que lo apuntes en papel, y no lo guarda en ningún sitio:
+en el pendrive solo queda su huella, hecha con el mismo Argon2id. Para sacarlo
+pide la de ahora, así que nadie lo saca con tu pantalla abierta. En la pantalla
+bloqueada abre igual que la contraseña, cuenta en los mismos diez intentos, y al
+entrar con él FalOS te pide una contraseña nueva. Si sacas otro, el de antes
+deja de valer.
+
 Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
 pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
 guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
@@ -659,7 +668,10 @@ todo y el programa corre. Cambia la contraseña: sin la de ahora no deja, y una
 mala cuenta en los diez. Después, las dos copias del pendrive abren con la nueva
 y ninguna con la de antes, la llave es la misma y el programa sigue dentro. Y
 con el pendrive cortado entre una copia y otra, la de antes no entra y la nueva
-sí.
+sí. Saca un código de recuperación: sin la de ahora no sale, no pasa por el
+puerto serie ni queda escrito en el pendrive, y fuera de FalOS abre la llave. Saca
+otro y el primero ya no entra. Con el segundo, escrito en minúsculas y con
+espacios, entra, pide una contraseña nueva y arrancando de cero sigue abriendo.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -764,6 +776,11 @@ vive en él.
   alguien guardó una copia del tuyo de antes del cambio, ahí la de antes sigue
   valiendo. Si crees que alguien la sabe, lo seguro es `pendrive borra` y
   empezar de cero.
+- **El código de recuperación es otra llave de tu casa.** Quien lo encuentre
+  entra, sin contraseña. Por eso va en papel y lejos del pendrive, y por eso es
+  largo: probar códigos a ciegas, aunque se lleve el pendrive y lo intente fuera
+  de FalOS, no acaba nunca. Las copias en otros pendrives guardan el código que
+  hubiera al hacerlas, y los diez intentos son los mismos para los dos.
 - **El código del teclado nuevo para a un aparato, no a una persona.** Quien está
   delante lo lee en la pantalla igual que tú. El que ya está enchufado al arrancar
   no pasa por ahí, así que un aparato trucado que lleve puesto desde antes

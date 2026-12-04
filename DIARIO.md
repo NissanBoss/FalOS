@@ -2,6 +2,29 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 33: si la olvidas, un código de recuperación
+
+![FalOS enseña un código de recuperación de 25 letras y cifras en grupos de cinco](capturas/dia-33.png)
+
+**Lo que hay.** `cerrojo codigo` te da un código de 25 letras y cifras. Te lo
+enseña una vez, lo apuntas en papel, y si un día olvidas la contraseña lo
+escribes en la pantalla bloqueada y entras. FalOS te pide entonces una
+contraseña nueva, y lo tuyo sigue ahí.
+
+**Lo que se aprende.** Es el mismo truco que ayer. La contraseña no cifra lo
+tuyo, cierra una llave. El código cierra la misma llave por otro lado, como una
+segunda cerradura en la misma puerta. FalOS no guarda el código, solo su
+huella, así que ni mirando el pendrive se puede sacar. Y es largo a propósito:
+una contraseña la eliges tú y puede ser floja; el código sale del azar, y
+probarlos todos no acaba nunca.
+
+**Lo que falló.** Hasta hoy, al ponerle contraseña al pendrive, FalOS decía "Si
+la olvidas no hay otra forma: ni yo puedo". Era verdad, y era la peor frase del
+sistema. Ahora te dice que existe `cerrojo codigo`.
+
+**Lo que queda.** Quien encuentre el papel entra. Y si sacas otro código, el de
+antes deja de valer en tu pendrive, pero no en las copias que hiciste antes.
+
 ## Día 32: cambiar la contraseña sin perder nada
 
 ![FalOS dice que la contraseña está cambiada y que lo guardado y los programas siguen igual](capturas/dia-32.png)
