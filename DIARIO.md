@@ -2,6 +2,31 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 34: te llevas el pendrive y FalOS se bloquea
+
+![La pantalla bloqueada de FalOS dice que te llevaste el pendrive, que borró la llave y que lo pongas para entrar](capturas/dia-34.png)
+
+**Lo que hay.** Quitas el pendrive y, en el acto, FalOS bloquea la pantalla y
+borra de la memoria la llave y lo guardado sin cifrar. Para volver hacen falta
+tu pendrive y tu contraseña. Con otro pendrive, aunque lleve el mismo FalOS, ni
+siquiera mira la contraseña.
+
+**Lo que se aprende.** Para dejarte volver, FalOS tiene que reconocer tu
+pendrive sin la llave, porque la acaba de borrar. Hasta hoy lo reconocía
+comprobando la firma, y para eso hace falta la llave. Ahora se acuerda de la
+firma de la última copia que escribió, 32 bytes que no son secretos, y la
+compara. Otro pendrive no la tiene.
+
+**Lo que falló.** Buscando dónde quedaba la llave en la memoria apareció otro
+sitio: los 19 MB que usa Argon2id para comprobar la contraseña se quedaban como
+estaban, y con ellos se rehace la huella y se abre la llave sin saber la
+contraseña. Desde hoy FalOS los pone a ceros en cuanto termina. Y cambió una
+prueba del día 23, que quitaba el pendrive con la pantalla abierta y seguía
+usando FalOS: ahora eso bloquea.
+
+**Lo que queda.** Lo que tus programas tienen abierto sigue en su memoria. Y
+mientras haces una copia, quitar el pendrive no bloquea, porque es lo que toca.
+
 ## Día 33: si la olvidas, un código de recuperación
 
 ![FalOS enseña un código de recuperación de 25 letras y cifras en grupos de cinco](capturas/dia-33.png)

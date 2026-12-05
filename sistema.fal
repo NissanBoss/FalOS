@@ -1897,6 +1897,9 @@ rescate es region con rescate_en y TOPE_RESCATE
 rescate_viejo es region con rescate_en mas 128 y TOPE_RESCATE
 codigo_texto es region con rescate_en mas 256 y 29
 azar_codigo es region con rescate_en mas 384 y 32
+firma_tuya es region con rescate_en mas 512 y 32
+ceros_en es pide_pagina
+ceros es region con ceros_en y PAGINA
 hay_rescate es falso
 para_codigo es falso
 gpt_ventana es 0
@@ -1983,6 +1986,7 @@ R_SELLASTE es 52
 R_CAMBIASTE es 53
 R_CODIGO es 54
 R_ENTRASTE_CODIGO es 55
+R_TE_LO_LLEVASTE es 56
 
 TOPE_LLAVE es 36
 MARCA_LLAVE es "LLA1"
@@ -2048,10 +2052,12 @@ CLAVE_AHORA es 4
 POR_TI es 1
 POR_QUIETO es 2
 AL_ARRANCAR es 3
+AL_QUITARLO es 4
 NADA_QUE_DECIR es 0
 NO_ES_ESA es 1
 COMPROBANDO es 2
 NO_APUNTO es 3
+SIN_PENDRIVE es 4
 cerrojo_en es pide_pagina
 cerrojo es region con cerrojo_en y TOPE_CERROJO
 clave_en es pide_pagina
@@ -2675,6 +2681,8 @@ funcion pinta_cerrojo
         pon_frase_en_vista con 14 y 7 y "No puedo apuntar el intento en el pendrive, así que no la compruebo." y (NEGRO por 16 mas ROJO_CLARO) por 256
     si no si mensaje_cerrojo es COMPROBANDO
         pon_frase_en_vista con 14 y 37 y "Comprobando..." y fondo
+    si no si mensaje_cerrojo es SIN_PENDRIVE
+        pon_frase_en_vista con 14 y 11 y "Te llevaste el pendrive y borré la llave. Ponlo para entrar." y (NEGRO por 16 mas ROJO_CLARO) por 256
     fin
     si usb_con_codigo
         marca es (AMARILLO por 16 mas NEGRO) por 256
@@ -3429,6 +3437,26 @@ peticion_pen es falso
 pen_listo es falso
 resultado_pen es 0
 
+funcion suelta_el_pendrive
+    comparte pen_estado y pen_mejor y mensaje_cerrojo
+    olvida_llave
+    olvida_claves_programa
+    i es 1
+    mientras i es menor o igual que MIDE_RANURA
+        elemento i de pen_copia es 0
+        elemento i de pen_lectura es 0
+        elemento i de pen_sobre es 0
+        i es i mas 1
+    fin
+    pen_mejor es pen_ranura
+    pen_estado es PEN_CERRADO
+    bloquea_ya con AL_QUITARLO
+    mensaje_cerrojo es SIN_PENDRIVE
+    apunta con R_TE_LO_LLEVASTE y "FalOS" y BLANCO y 0
+    al_serie con "pendrive: quitado, llave borrada"
+    escribe ""
+fin
+
 funcion recibe_pendrive con puerto y enchufado
     comparte pen_presente y pen_veces y pen_puerto y hay_encargos
     si actual no es igual a TAREA_USB
@@ -3438,6 +3466,9 @@ funcion recibe_pendrive con puerto y enchufado
         devuelve rechaza_a_actual
     fin
     pen_presente es enchufado es 1
+    si no pen_presente y pen_estado es PEN_ABIERTO y copia_estado es COPIA_NADA y hay_cerrojo y no invitado
+        suelta_el_pendrive
+    fin
     si pen_presente
         pen_veces es pen_veces mas 1
         pen_puerto es puerto
@@ -8510,6 +8541,14 @@ funcion ranura_buena
     devuelve distinto es 0
 fin
 
+funcion es_tu_firma
+    distinto es 0
+    para cada i desde 1 hasta 32
+        distinto es distinto mas o_exclusivo con (elemento 108 mas i de pen_lectura) y (elemento i de firma_tuya)
+    fin
+    devuelve distinto es 0
+fin
+
 funcion valida_pendrive
     comparte pen_validada
     si no pen_presente
@@ -8540,7 +8579,11 @@ funcion valida_pendrive
         si (lee_ranura con pen_ranura) es menor que 0
             devuelve OTRO_PENDRIVE
         fin
-        si no ranura_buena
+        si hay_llave
+            si no ranura_buena
+                devuelve OTRO_PENDRIVE
+            fin
+        si no si no (lleva_marca con pen_lectura) o no (es_tu_firma)
             devuelve OTRO_PENDRIVE
         fin
         si (le32_de con pen_lectura y 9) no es igual a pen_seq
@@ -8620,6 +8663,7 @@ funcion escribe_ranura con r
         fin
         i es i mas 1
     fin
+    copia_region con firma_tuya y 1 y pen_sobre y 109 y 32
     pen_seq es pen_seq mas 1
     pen_ranura es r
     devuelve 0
@@ -9100,6 +9144,7 @@ funcion abre_pendrive
     olvida_claves_programa
     copia_region con pen_copia y 1 y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
     pen_seq es le32_de con pen_lectura y 9
+    copia_region con firma_tuya y 1 y pen_firma y 1 y 32
     pen_ranura es buena
     pen_validada es van
     pen_estado es PEN_ABIERTO
@@ -10492,7 +10537,7 @@ funcion es_tuya con clase
     si clase es R_COPIASTE o clase es R_PEGASTE o clase es R_VACIASTE o clase es R_INVITADO o clase es R_PING o clase es R_DEJASTE_RED o clase es R_NEGASTE_RED
         devuelve verdadero
     fin
-    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o clase es R_CAMBIASTE o clase es R_CODIGO o clase es R_ENTRASTE_CODIGO o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
+    devuelve clase es R_OLVIDASTE_HECHO o clase es R_SELLASTE o clase es R_CAMBIASTE o clase es R_CODIGO o clase es R_ENTRASTE_CODIGO o clase es R_TE_LO_LLEVASTE o (clase es mayor o igual que R_DEJASTE y clase es menor o igual que R_TECLADO)
 fin
 
 funcion pinta_de con nombre y tinta
@@ -10739,6 +10784,8 @@ funcion pinta_apunte con k
         pinta con "sacaste un código de recuperación"
     si no si clase es R_ENTRASTE_CODIGO
         pinta con "entraste con el código de recuperación"
+    si no si clase es R_TE_LO_LLEVASTE
+        pinta con "quitaste el pendrive: me bloqueé y borré la llave"
     fin
     si veces es mayor que 1
         pon_color con GRIS_OSCURO y NEGRO
@@ -10991,9 +11038,21 @@ funcion huella_de con sal y salida y version
     fin
     si version es 51 y pen_posible
         argon2id con memoria_cerrojo y BLOQUES_PENDRIVE y PASADAS_PENDRIVE y (region con clave_en y clave_mide) y sal y salida
+        borra_argon con BLOQUES_PENDRIVE
         devuelve nada
     fin
     argon2id con memoria_cerrojo y BLOQUES_CERROJO y PASADAS_CERROJO y (region con clave_en y clave_mide) y sal y salida
+    borra_argon con BLOQUES_CERROJO
+fin
+
+funcion borra_argon con bloques
+    para cada i desde 1 hasta PAGINA
+        elemento i de ceros es 0
+    fin
+    zona es region con memoria_cerrojo y bloques por 1024
+    para cada k desde 0 hasta (cociente con bloques y 4) menos 1
+        copia_region con zona y k por PAGINA mas 1 y ceros y 1 y PAGINA
+    fin
 fin
 
 funcion es_la_buena
@@ -11329,6 +11388,14 @@ funcion abre_cerrojo
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
+        devuelve nada
+    fin
+    si pen_estado es PEN_CERRADO y no pen_presente y disco_en_memoria
+        olvida_lo_escrito
+        mensaje_cerrojo es SIN_PENDRIVE
+        al_serie con "cerrojo: sin pendrive"
+        escribe ""
+        ensucia
         devuelve nada
     fin
     cuenta es cuenta_los_fallos
@@ -11727,7 +11794,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 33"
+    pinta con "día 34"
     pon_color con GRIS y NEGRO
 fin
 

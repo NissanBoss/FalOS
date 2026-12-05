@@ -331,6 +331,12 @@ bloqueada abre igual que la contraseña, cuenta en los mismos diez intentos, y a
 entrar con él FalOS te pide una contraseña nueva. Si sacas otro, el de antes
 deja de valer.
 
+Y si te levantas y te llevas el pendrive, FalOS se bloquea en el acto y borra de
+la memoria la llave y lo guardado sin cifrar. Para volver hace falta el mismo
+pendrive y tu contraseña: con otro, aunque lleve el mismo FalOS, ni siquiera la
+comprueba. Mientras haces `pendrive copia`, quitarlo es lo que toca, y ahí no se
+bloquea.
+
 Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
 pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
 guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
@@ -672,6 +678,10 @@ sí. Saca un código de recuperación: sin la de ahora no sale, no pasa por el
 puerto serie ni queda escrito en el pendrive, y fuera de FalOS abre la llave. Saca
 otro y el primero ya no entra. Con el segundo, escrito en minúsculas y con
 espacios, entra, pide una contraseña nueva y arrancando de cero sigue abriendo.
+Quita el pendrive: FalOS se bloquea, y la llave, que la prueba encuentra en la
+memoria antes, ya no está. Sin pendrive no comprueba la contraseña, y con otro
+con el mismo FalOS tampoco, ni escribe en él. Con el tuyo entra, el programa
+corre y vuelve a escribir. Y lo mismo con la pantalla ya bloqueada.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -781,6 +791,10 @@ vive en él.
   largo: probar códigos a ciegas, aunque se lleve el pendrive y lo intente fuera
   de FalOS, no acaba nunca. Las copias en otros pendrives guardan el código que
   hubiera al hacerlas, y los diez intentos son los mismos para los dos.
+- **Quitar el pendrive no borra lo que tienen tus programas.** FalOS borra su
+  llave y lo suyo, pero un programa que tenía abiertas tus notas las sigue
+  teniendo en su memoria. Bloqueado no le llega ninguna tecla ni pinta nada,
+  pero ahí están, y quien lea la memoria del ordenador a tiempo las ve.
 - **El código del teclado nuevo para a un aparato, no a una persona.** Quien está
   delante lo lee en la pantalla igual que tú. El que ya está enchufado al arrancar
   no pasa por ahí, así que un aparato trucado que lleve puesto desde antes

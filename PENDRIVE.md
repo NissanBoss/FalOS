@@ -193,3 +193,17 @@ cabecera de las dos copias como arriba, cubierta por la firma.
 Al escribirlo da igual mayúsculas o minúsculas, guiones o espacios, y la O
 vale por 0 y la I o la L por 1. FalOS lo prueba solo si lo escrito no es la
 contraseña y tiene la forma de un código.
+
+## Al quitarlo
+
+Si quitas el pendrive con él abierto, FalOS borra de la memoria la llave, las
+claves que salen de ella y lo guardado sin cifrar, y se bloquea. Se queda con
+lo que no es secreto: la cabecera cerrada con tu contraseña, el número de copia
+y la firma de la última que escribió. Al volver a ponerlo, antes de apuntar un
+intento en la página 0, lee esa copia y mira que la marca, el número y la firma
+sean esos. Si no lo son, no apunta ni comprueba nada. Con la contraseña buena
+vuelve a sacar la llave y abre el pendrive como al arrancar. Mientras dura
+`pendrive copia`, quitarlo no lo bloquea.
+
+Y la memoria de Argon2id, 19 MB, se pone a ceros en cuanto termina cada huella:
+con ella se rehace la huella, y con la huella se abre la llave.
