@@ -337,6 +337,13 @@ pendrive y tu contraseña: con otro, aunque lleve el mismo FalOS, ni siquiera la
 comprueba. Mientras haces `pendrive copia`, quitarlo es lo que toca, y ahí no se
 bloquea.
 
+Y al volver te cuenta qué pasó mientras no estabas. Cada intento se apunta en el
+pendrive con su fecha y su hora antes de comprobarlo, así que si alguien se lo
+llevó y probó contraseñas en otro ordenador con FalOS, al entrar tú lo ves: "Antes
+de que entraras hubo 3 intentos malos con este pendrive", y a qué horas. Si
+quitaste el pendrive, te dice cuándo salió y cuándo volvió. Y si a la décima se
+borró todo, al arrancar te dice también a qué horas fueron.
+
 Y cada vez que lo abres, FalOS mira que nadie haya cambiado el FalOS del
 pendrive. La primera vez apunta su huella, BLAKE2b de todo el pendrive menos lo
 guardado, y la firma con tu llave. Desde entonces la compara al abrirlo: si
@@ -682,6 +689,11 @@ Quita el pendrive: FalOS se bloquea, y la llave, que la prueba encuentra en la
 memoria antes, ya no está. Sin pendrive no comprueba la contraseña, y con otro
 con el mismo FalOS tampoco, ni escribe en él. Con el tuyo entra, el programa
 corre y vuelve a escribir. Y lo mismo con la pantalla ya bloqueada.
+Falla dos contraseñas: en el pendrive quedan dos horas, las de ahora, y al
+acertar FalOS las enseña y las borra. Quítalo y ponlo: te dice cuándo salió y
+cuándo volvió. Falla tres en otro arranque y apaga de golpe: en el siguiente
+salen las tres. Y en un pendrive ya borrado a la décima, al arrancar salen las
+horas.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -795,6 +807,11 @@ vive en él.
   llave y lo suyo, pero un programa que tenía abiertas tus notas las sigue
   teniendo en su memoria. Bloqueado no le llega ninguna tecla ni pinta nada,
   pero ahí están, y quien lea la memoria del ordenador a tiempo las ve.
+- **Las horas de los intentos son un chivato, no una prueba.** Van sin cifrar ni
+  firmar en el pendrive, porque FalOS las apunta antes de saber la contraseña, y
+  quien lo abra con un editor las borra, igual que la cuenta de los diez. La hora
+  es la del reloj del ordenador donde los probaron, y ese reloj lo pone quien lo
+  tiene delante. Y si alguien probó contraseñas fuera de FalOS, no queda nada.
 - **El código del teclado nuevo para a un aparato, no a una persona.** Quien está
   delante lo lee en la pantalla igual que tú. El que ya está enchufado al arrancar
   no pasa por ahí, así que un aparato trucado que lleve puesto desde antes

@@ -12,7 +12,7 @@ por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
 
 | Desde | Mide | Qué es |
 |---|---|---|
-| 0 | 4.096 | La marca, el contador de contraseñas malas, la marca de copia, y ceros. |
+| 0 | 4.096 | La marca, el contador de contraseñas malas, la marca de copia, las horas de los intentos, y ceros. |
 | 4.096 | 16.384 | Una copia. |
 | 20.480 | 16.384 | La otra. |
 | 36.864 | 950.272 | Lo que haces con fal: 8 huecos de 29 páginas de 4.096. |
@@ -207,3 +207,13 @@ vuelve a sacar la llave y abre el pendrive como al arrancar. Mientras dura
 
 Y la memoria de Argon2id, 19 MB, se pone a ceros en cuanto termina cada huella:
 con ella se rehace la huella, y con la huella se abre la llave.
+
+## Las horas de los intentos
+
+En la página 0, desde el byte 544, `HOR1` y diez huecos de 8 bytes, uno por
+intento seguido. Cada uno lleva el día, el mes y el año en dos cifras, los
+segundos del día en tres bytes, del bajo al alto, un 1, y un cero. Se escribe a
+la vez que la cuenta, antes de comprobar la contraseña, con el reloj del
+ordenador en UTC. Al acertar, FalOS los enseña y los pone a ceros. Tras la
+décima se quedan, junto a `BOR1`, hasta que FalOS arranca y los cuenta. Van sin
+cifrar ni firmar, como la cuenta.

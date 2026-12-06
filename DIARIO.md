@@ -2,6 +2,29 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 35: quién intentó entrar, y a qué hora
+
+![FalOS cuenta al entrar que hubo intentos malos con el pendrive y a qué horas](capturas/dia-35.png)
+
+**Lo que hay.** Al entrar, FalOS te dice qué pasó mientras no estabas: cuántas
+contraseñas malas probaron con tu pendrive y a qué hora cada una, y cuándo salió
+el pendrive y cuándo volvió. Si a la décima se borró todo, al arrancar te dice
+también a qué horas fueron.
+
+**Lo que se aprende.** Para que valga aunque se lleven el pendrive a otro
+ordenador, la hora no puede quedarse en la memoria: va en el propio pendrive, en
+el mismo sitio y en la misma escritura que la cuenta de los diez, antes de mirar
+la contraseña. Apagar de golpe no la borra. Y no puede ir firmada, porque FalOS
+la escribe antes de saber la contraseña, y sin contraseña no hay llave.
+
+**Lo que falló.** Hasta hoy, "Mientras estaba bloqueado, alguien probó 3
+contraseñas" solo contaba lo de este arranque. Si te lo llevaban, lo probaban en
+otro ordenador y lo devolvían, no te enterabas.
+
+**Lo que queda.** Quien sepa, borra las horas desde fuera con un editor, como la
+cuenta. La hora es la del reloj de ese ordenador. Y lo que se pruebe fuera de
+FalOS no deja rastro.
+
 ## Día 34: te llevas el pendrive y FalOS se bloquea
 
 ![La pantalla bloqueada de FalOS dice que te llevaste el pendrive, que borró la llave y que lo pongas para entrar](capturas/dia-34.png)
