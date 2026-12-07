@@ -23,6 +23,7 @@ TECLA_ABAJO es 264
 TECLA_ESCAPE es 265
 TECLA_COPIA es 266
 TECLA_PEGA es 267
+TECLA_TAPA es 270
 
 PAGINA es 4096
 REGISTROS_EN es 857735168
@@ -1463,6 +1464,8 @@ funcion pulsa con d y tecla y modos
             da_tecla con d y TECLA_COPIA
         si no si tecla es 25
             da_tecla con d y TECLA_PEGA
+        si no si tecla es 44
+            da_tecla con d y TECLA_TAPA
         fin
     si no si (del_numerico con tecla) no es igual a 0
         escribe_letra con d y (del_numerico con tecla)

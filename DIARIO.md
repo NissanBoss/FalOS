@@ -2,6 +2,26 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 36: Ctrl+Espacio y la pantalla se tapa
+
+![FalOS con una nota abierta, y la misma pantalla tapada con Ctrl+Espacio](capturas/dia-36.png)
+
+**Lo que hay.** Ctrl+Espacio tapa la pantalla al momento: todo a negro menos la
+barra. Otra vez, y vuelve como estaba, sin contraseña. Mientras, los programas
+siguen, pero no les llega ni una tecla ni un clic.
+
+**Lo que se aprende.** Hace falta justo porque es menos que bloquear. Nadie
+escribe la contraseña cada vez que alguien se sienta al lado, así que si
+esconder la pantalla cuesta eso, no se esconde. Y la tecla tiene que atenderla
+el núcleo, como Ctrl+C: si le llegara a un programa, podría fingirla o
+quedársela.
+
+**Lo que falló.** Hasta hoy, la única forma de esconder la pantalla era
+bloquearla, y para volver había que teclear la contraseña con el otro mirando.
+
+**Lo que queda.** Quien se siente delante la destapa con la misma tecla. Es para
+el que mira de lejos; para el que se sienta, `bloquea`.
+
 ## Día 35: quién intentó entrar, y a qué hora
 
 ![FalOS cuenta al entrar que hubo intentos malos con el pendrive y a qué horas](capturas/dia-35.png)

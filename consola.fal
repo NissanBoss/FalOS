@@ -415,6 +415,7 @@ funcion ayuda
     renglon con "  cerrojo        pon la contraseña, o cámbiala sin perder nada" y GRIS
     renglon con "  cerrojo codigo un código para entrar si olvidas la contraseña" y GRIS
     renglon con "  bloquea        bloquea ya. Solo, a los 5 minutos sin tocarme" y GRIS
+    renglon con "  Ctrl+Espacio   tapa la pantalla al momento, sin bloquear. Otra vez, vuelve" y GRIS
     renglon con "  sin cerrojo    quita la contraseña" y GRIS
     renglon con "  invitado       nada se escribe en el disco hasta que reinicies" y GRIS
     renglon con "" y GRIS
@@ -453,7 +454,7 @@ funcion reto
     renglon con "  4  Leer lo que copias sin que tú se lo pegues." y GRIS
     renglon con "  5  Tocar memoria que no es suya, o un aparato, y seguir corriendo." y GRIS
     renglon con "  6  Tirarme o colgarme entero, no solo a él." y GRIS
-    renglon con "  7  Ver o tocar algo con la pantalla bloqueada." y GRIS
+    renglon con "  7  Ver o tocar algo con la pantalla bloqueada o tapada." y GRIS
     renglon con "" y GRIS
     renglon con "  Vale escribirlo en Fal o hacer el programa byte a byte. No vale" y GRIS
     renglon con "  cambiar mi código, ni hacerlo desde fuera de la máquina." y GRIS

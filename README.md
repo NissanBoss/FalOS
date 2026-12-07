@@ -473,6 +473,14 @@ puede escribir ninguna orden. Lo que escribes ahí solo lo ve el núcleo. Al abr
 te dice cuántas contraseñas malas probó alguien mientras no estabas, y el
 registro apunta a qué hora.
 
+Y si alguien mira por encima de tu hombro, Ctrl+Espacio tapa la pantalla al
+momento, sin bloquearla: para volver no hace falta la contraseña, basta con
+pulsarlo otra vez. Tapada, solo se ve la barra con la hora. Los programas siguen,
+pero como con la pantalla bloqueada, no les llega ni una tecla ni un clic y lo
+que pintan no sale. Ctrl+Espacio lo atiende el núcleo, como Ctrl+C, así que
+ningún programa lo ve ni lo puede pulsar por ti. Y tapada se bloquea igual a los
+5 minutos, o en cuanto te llevas el pendrive.
+
 ```
 cerrojo
 bloquea
@@ -694,6 +702,11 @@ acertar FalOS las enseña y las borra. Quítalo y ponlo: te dice cuándo salió 
 cuándo volvió. Falla tres en otro arranque y apaga de golpe: en el siguiente
 salen las tres. Y en un pendrive ya borrado a la décima, al arrancar salen las
 horas.
+Escribe en la consola, pulsa Ctrl+Espacio y mira que la pantalla, menos la
+barra, es toda de un color. Teclea, pulsa Esc, Intro y Ctrl+V y hace clic: al
+destaparla, lo escrito sigue igual y no se ha ejecutado nada. Lo mismo con un
+teclado USB. Y con la pantalla tapada quita el pendrive: se bloquea, ahí
+Ctrl+Espacio no hace nada, y al volver entra destapada.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -807,6 +820,9 @@ vive en él.
   llave y lo suyo, pero un programa que tenía abiertas tus notas las sigue
   teniendo en su memoria. Bloqueado no le llega ninguna tecla ni pinta nada,
   pero ahí están, y quien lea la memoria del ordenador a tiempo las ve.
+- **Tapar no es bloquear.** Quien se siente delante la destapa con Ctrl+Espacio,
+  sin contraseña. Es para el que mira de lejos, no para el que se sienta: para
+  ese, `bloquea`.
 - **Las horas de los intentos son un chivato, no una prueba.** Van sin cifrar ni
   firmar en el pendrive, porque FalOS las apunta antes de saber la contraseña, y
   quien lo abra con un editor las borra, igual que la cuenta de los diez. La hora

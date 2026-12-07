@@ -22,6 +22,7 @@ TECLA_ABAJO es 264
 TECLA_ESCAPE es 265
 TECLA_COPIA es 266
 TECLA_PEGA es 267
+TECLA_TAPA es 270
 
 mayus es falso
 bloq_mayus es falso
@@ -79,6 +80,8 @@ funcion atiende con codigo
             manda con TECLA_COPIA
         si no si codigo es 47
             manda con TECLA_PEGA
+        si no si codigo es 57
+            manda con TECLA_TAPA
         fin
     si no si altgr
         si codigo es menor que 128

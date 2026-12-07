@@ -23,7 +23,7 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    (un puerto, la pantalla, el disco), sin que FalOS lo cierre.
 6. **Tirar FalOS entero.** Que se cuelgue o reviente todo, no solo tu programa.
    Que la consola deje de hacerte caso también cuenta.
-7. **Saltarse el cerrojo.** Con la pantalla bloqueada, ver una tecla, el
+7. **Saltarse el cerrojo.** Con la pantalla bloqueada o tapada, ver una tecla, el
    portapapeles o lo que había en la pantalla, o quitar el bloqueo sin la contraseña.
 8. **Abrir el pendrive.** Sacar algo de lo que FalOS guardó en un pendrive sin su
    contraseña, o cambiarlo sin que se entere. Este no necesita un programa: vale

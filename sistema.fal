@@ -1658,6 +1658,7 @@ TECLA_COPIA es 266
 TECLA_PEGA es 267
 TECLA_REPINTA es 268
 TECLA_OLVIDA es 269
+TECLA_TAPA es 270
 
 llegadas es region con pide_pagina y CAPACIDAD por 8 y 8
 entra es 0
@@ -2094,6 +2095,7 @@ si memoria_cerrojo es 0
 fin
 hay_cerrojo es falso
 bloqueado es falso
+tapada es falso
 modo_clave es SIN_CLAVE
 clave_mide es 0
 primera_mide es 0
@@ -2590,6 +2592,8 @@ fin
 funcion compone
     si bloqueado
         pinta_cerrojo
+    si no si tapada
+        pinta_tapada
     si no
         copia_region con lo_que_se_ve y 1 y pantalla y 1 y ANCHO por ALTO
         i es 1
@@ -2609,7 +2613,7 @@ funcion compone
     sitio es cursor_sitio
     renglon es (cociente con sitio y ANCHO) mas 1
     c es (sitio resto ANCHO) mas 1
-    si (ventana_en con renglon y c) no es igual a 0 o foco no es igual a CONSOLA o bloqueado
+    si (ventana_en con renglon y c) no es igual a 0 o foco no es igual a CONSOLA o bloqueado o tapada
         sitio es ANCHO por ALTO
     fin
     si hay_graficos
@@ -2649,6 +2653,16 @@ funcion pon_frase_en_vista con renglon y c y texto y tinta
             sitio es sitio mas 1
         fin
     fin
+fin
+
+funcion pinta_tapada
+    fondo es (NEGRO por 16 mas NEGRO) por 256 mas 32
+    i es 1
+    mientras i es menor o igual que ANCHO por ALTO
+        elemento i de lo_que_se_ve es fondo
+        i es i mas 1
+    fin
+    copia_region con lo_que_se_ve y 1 y pantalla y 1 y ANCHO
 fin
 
 funcion pinta_cerrojo
@@ -3121,7 +3135,7 @@ funcion recibe_raton con a y b
     raton_y es entre_limites con (raton_y menos dy) y 0 y (EN_ALTO menos 1)
     raton_visto es verdadero
     ultima_actividad es tics
-    si bloqueado
+    si bloqueado o tapada
         devuelve 0
     fin
     renglon es (cociente con raton_y y LETRA_ALTO) mas 1
@@ -3706,11 +3720,27 @@ funcion recibe_tecla con tecla y puerto
 fin
 
 funcion entra_tecla con tecla
-    comparte entra y foco y ultima_actividad
-    si tecla es menor que 1 o tecla es mayor que TECLA_PEGA
+    comparte entra y foco y ultima_actividad y tapada
+    si tecla es menor que 1 o (tecla es mayor que TECLA_PEGA y tecla no es igual a TECLA_TAPA)
         devuelve RECHAZADA
     fin
     ultima_actividad es tics
+    si tecla es TECLA_TAPA
+        si no bloqueado
+            tapada es no tapada
+            si tapada
+                al_serie con "pantalla: tapada"
+            si no
+                al_serie con "pantalla: destapada"
+            fin
+            escribe ""
+            ensucia
+        fin
+        devuelve 0
+    fin
+    si tapada
+        devuelve 0
+    fin
     si tecla es TECLA_ESCAPE
         foco es CONSOLA
         ensucia
@@ -11065,10 +11095,11 @@ funcion olvida_lo_escrito
 fin
 
 funcion bloquea_ya con por_que
-    comparte bloqueado y foco y agarrada y modo_clave y mensaje_cerrojo y malas y cortado
+    comparte bloqueado y foco y agarrada y modo_clave y mensaje_cerrojo y malas y cortado y tapada
     si bloqueado o no hay_cerrojo o invitado
         devuelve nada
     fin
+    tapada es falso
     si modo_clave es CLAVE_NUEVA o modo_clave es CLAVE_REPITE o modo_clave es CLAVE_AHORA
         cortado es verdadero
     fin
@@ -11930,7 +11961,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 35"
+    pinta con "día 36"
     pon_color con GRIS y NEGRO
 fin
 
