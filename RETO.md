@@ -39,7 +39,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    sacar un código de recuperación sin saber la contraseña, o entrar con uno
    que ya no vale. O, con el pendrive quitado, encontrar la llave en la
    memoria, o entrar poniendo otro pendrive. O probar contraseñas en FalOS
-   sin que al entrar salga la hora.
+   sin que al entrar salga la hora. O sacar algo de lo de antes con la
+   contraseña de pánico, en el pendrive o en la memoria.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se

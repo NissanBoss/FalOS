@@ -63,6 +63,7 @@ O_BORRA_PENDRIVE es 36
 O_SELLA_PENDRIVE es 37
 O_COPIA_PENDRIVE es 38
 O_CODIGO_CERROJO es 39
+O_PANICO_CERROJO es 40
 
 MESA es 807395328
 LARGO_ORDEN es 70
@@ -356,6 +357,8 @@ funcion ejecuta
         pide con O_CERROJO y 0
     si no si es_orden con "cerrojo codigo"
         pide con O_CODIGO_CERROJO y 0
+    si no si es_orden con "cerrojo panico"
+        pide con O_PANICO_CERROJO y 0
     si no si es_orden con "bloquea"
         pide con O_BLOQUEA y 0
     si no si es_orden con "sin cerrojo"
@@ -414,6 +417,7 @@ funcion ayuda
     renglon con "" y GRIS
     renglon con "  cerrojo        pon la contraseña, o cámbiala sin perder nada" y GRIS
     renglon con "  cerrojo codigo un código para entrar si olvidas la contraseña" y GRIS
+    renglon con "  cerrojo panico otra que, si te obligan a abrirlo, lo borra todo" y GRIS
     renglon con "  bloquea        bloquea ya. Solo, a los 5 minutos sin tocarme" y GRIS
     renglon con "  Ctrl+Espacio   tapa la pantalla al momento, sin bloquear. Otra vez, vuelve" y GRIS
     renglon con "  sin cerrojo    quita la contraseña" y GRIS

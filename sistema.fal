@@ -1627,6 +1627,7 @@ O_BORRA_PENDRIVE es 36
 O_SELLA_PENDRIVE es 37
 O_COPIA_PENDRIVE es 38
 O_CODIGO_CERROJO es 39
+O_PANICO_CERROJO es 40
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -1903,6 +1904,17 @@ ceros_en es pide_pagina
 ceros es region con ceros_en y PAGINA
 hay_rescate es falso
 para_codigo es falso
+TOPE_PANICO es 164
+MARCA_PANICO es "PAN1"
+MARCA_PANICO_USADA es "PAN2"
+panico_en es pide_pagina
+panico es region con panico_en y TOPE_PANICO
+panico_viejo es region con panico_en mas 256 y TOPE_PANICO
+clave_de_ahora es region con panico_en mas 512 y 32
+llave_vacia es region con panico_en mas 640 y 32
+ahora_mide es 0
+hay_panico es falso
+para_panico es falso
 gpt_ventana es 0
 gpt_entradas es 0
 gpt_cuantas es 0
@@ -4258,7 +4270,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_CODIGO_CERROJO o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_PANICO_CERROJO o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4382,6 +4394,8 @@ funcion haz_la_orden
         copia_pendrive
     si no si codigo es O_CODIGO_CERROJO
         pide_el_codigo
+    si no si codigo es O_PANICO_CERROJO
+        pide_el_panico
     fin
     vuelve_la_consola
 fin
@@ -8737,6 +8751,9 @@ funcion escribe_ranura con r
     si hay_rescate
         copia_region con pen_sobre y 177 y rescate y 1 y TOPE_RESCATE
     fin
+    si hay_panico
+        copia_region con pen_sobre y 261 y panico y 1 y TOPE_PANICO
+    fin
     copia_region con pen_sobre y MIDE_SOBRE mas 1 y pen_copia y 1 y MIDE_CARGA
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas MIDE_RANURA mas 96 y 12) y pen_sobre y MIDE_SOBRE mas 1 y MIDE_CARGA
@@ -9203,7 +9220,7 @@ funcion vuelca_pendrive
 fin
 
 funcion abre_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico
     van es pen_veces
     buena es 0 menos 1
     para cada vuelta desde 0 hasta 1
@@ -9248,6 +9265,8 @@ funcion abre_pendrive
     fin
     hay_rescate es lleva_esta con pen_lectura y 177 y MARCA_RESCATE
     copia_region con rescate y 1 y pen_lectura y 177 y TOPE_RESCATE
+    hay_panico es lleva_panico con pen_lectura
+    copia_region con panico y 1 y pen_lectura y 261 y TOPE_PANICO
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas 2 por MIDE_RANURA mas 96 y 12) y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
     olvida_claves_programa
@@ -9285,7 +9304,7 @@ funcion abre_pendrive
 fin
 
 funcion mira_el_pendrive
-    comparte pen_estado y pen_mejor y pen_validada y hay_cerrojo y hay_rescate
+    comparte pen_estado y pen_mejor y pen_validada y hay_cerrojo y hay_rescate y hay_panico
     si no pen_posible
         devuelve nada
     fin
@@ -9326,6 +9345,8 @@ funcion mira_el_pendrive
                 copia_region con cerrojo y 1 y hoja y 13 y TOPE_CERROJO
                 copia_region con rescate y 1 y hoja y 177 y TOPE_RESCATE
                 hay_rescate es lleva_esta con hoja y 177 y MARCA_RESCATE
+                copia_region con panico y 1 y hoja y 261 y TOPE_PANICO
+                hay_panico es lleva_panico con hoja
             fin
         fin
     fin
@@ -9742,7 +9763,7 @@ funcion sigue_la_copia
 fin
 
 funcion borra_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico
     si invitado
         pinta_linea con "  En modo invitado no toco el pendrive."
         pinta_linea con ""
@@ -9765,6 +9786,7 @@ funcion borra_pendrive
     pen_ranura es 1
     hay_sello es falso
     hay_rescate es falso
+    hay_panico es falso
     para cada h desde 1 hasta CUPO_HECHOS
         elemento h de hechos_en_disco es 0
     fin
@@ -11100,6 +11122,7 @@ funcion bloquea_ya con por_que
         devuelve nada
     fin
     tapada es falso
+    olvida_la_de_ahora
     si modo_clave es CLAVE_NUEVA o modo_clave es CLAVE_REPITE o modo_clave es CLAVE_AHORA
         cortado es verdadero
     fin
@@ -11181,7 +11204,7 @@ funcion es_la_buena
 fin
 
 funcion pon_cerrojo
-    comparte modo_clave y para_codigo
+    comparte modo_clave y para_codigo y para_panico
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
         pinta_linea con ""
@@ -11199,6 +11222,7 @@ funcion pon_cerrojo
         pinta con "  Contraseña de ahora: "
         olvida_lo_escrito
         para_codigo es falso
+        para_panico es falso
         modo_clave es CLAVE_AHORA
         devuelve nada
     fin
@@ -11277,7 +11301,7 @@ funcion quita_cerrojo
 fin
 
 funcion guarda_cerrojo
-    comparte hay_cerrojo
+    comparte hay_cerrojo y hay_panico
     fichero es region con clave_en mas 256 y TOPE_CERROJO
     i es 1
     para cada letra en MARCA_CERROJO
@@ -11327,6 +11351,13 @@ funcion guarda_cerrojo
         elemento i de fichero es 0
     fin
     hay_cerrojo es verdadero
+    si cambio y hay_panico
+        hay_panico es falso
+        para cada i desde 1 hasta TOPE_PANICO
+            elemento i de panico es 0
+        fin
+        pinta_linea con "  La de pánico iba con la de antes, así que la quito. Para otra: cerrojo panico"
+    fin
     nombre_al_buzon con "llave" y ".sis"
     sobra es pide_al_disco con ORDEN_OLVIDA
     si sobra no es igual a NO_ESTA
@@ -11489,7 +11520,7 @@ funcion comprueba_la_clave
 fin
 
 funcion comprueba_la_de_ahora
-    comparte modo_clave y fallos_pen y copia_cortada y para_codigo
+    comparte modo_clave y fallos_pen y copia_cortada y para_codigo y ahora_mide
     si clave_mide es 0
         pinta_linea con "  Nada cambia."
         acaba_clave
@@ -11505,6 +11536,10 @@ funcion comprueba_la_de_ahora
     fin
     pinta_linea con "  Comprobándola..."
     buena es comprueba_la_clave
+    si buena y para_panico
+        copia_region con clave_de_ahora y 1 y clave_escrita y 1 y 32
+        ahora_mide es clave_mide
+    fin
     olvida_lo_escrito
     si copia_cortada
         pon_color con AMARILLO y NEGRO
@@ -11523,6 +11558,11 @@ funcion comprueba_la_de_ahora
             para_codigo es falso
             haz_el_codigo
             acaba_clave
+            devuelve nada
+        fin
+        si para_panico
+            pinta con "  Contraseña de pánico: "
+            modo_clave es CLAVE_NUEVA
             devuelve nada
         fin
         pinta con "  Contraseña nueva: "
@@ -11576,6 +11616,11 @@ funcion abre_cerrojo
     nueva es version es mayor o igual que 50
     buena es comprueba_la_clave
     por_codigo es falso
+    por_panico es falso
+    si no buena y hay_panico
+        por_panico es es_el_panico
+        buena es por_panico
+    fin
     si no buena y hay_rescate y (codigo_escrito)
         por_codigo es es_el_codigo
         buena es por_codigo
@@ -11585,7 +11630,17 @@ funcion abre_cerrojo
         pon_en_la_pagina_cero con 0
         fallos_pen es 0
     fin
-    si por_codigo
+    si por_panico
+        para cada i desde 1 hasta 32
+            elemento i de llave es o_exclusivo con (elemento 52 mas i de panico) y (elemento 32 mas i de comprobada)
+        fin
+        hay_llave es verdadero
+        si lleva_esta con panico y 1 y MARCA_PANICO
+            olvida_lo_escrito
+            entra_de_cero
+            devuelve nada
+        fin
+    si no si por_codigo
         para cada i desde 1 hasta 32
             elemento i de llave es o_exclusivo con (elemento 52 mas i de rescate) y (elemento 32 mas i de comprobada)
         fin
@@ -11672,6 +11727,212 @@ funcion abre_cerrojo
     ensucia
 fin
 
+funcion lleva_panico con hoja
+    devuelve (lleva_esta con hoja y 261 y MARCA_PANICO) o (lleva_esta con hoja y 261 y MARCA_PANICO_USADA)
+fin
+
+funcion es_el_panico
+    huella_de con (region con panico_en mas 4 y 16) y comprobada y 51
+    distinto es 0
+    para cada i desde 1 hasta 32
+        distinto es distinto mas o_exclusivo con (elemento 20 mas i de panico) y (elemento i de comprobada)
+    fin
+    devuelve distinto es 0
+fin
+
+funcion olvida_la_de_ahora
+    comparte ahora_mide y para_panico
+    para cada i desde 1 hasta 32
+        elemento i de clave_de_ahora es 0
+        elemento i de llave_vacia es 0
+    fin
+    ahora_mide es 0
+    para_panico es falso
+fin
+
+funcion pide_el_panico
+    comparte modo_clave y para_codigo y para_panico
+    si invitado
+        pinta_linea con "  En modo invitado no se toca la contraseña."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si pen_estado no es igual a PEN_ABIERTO o no hay_llave
+        pinta_linea con "  Solo con el pendrive abierto con tu contraseña. Mira: pendrive"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si memoria_cerrojo es 0
+        pinta_linea con "  No me quedan 2 MB seguidos para Argon2id, así que no puedo."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    pinta_linea con "  Una segunda contraseña, para cuando te obliguen a abrirlo. Con ella"
+    pinta_linea con "  parece que entra, y por debajo borro la llave, lo guardado y tus"
+    pinta_linea con "  programas, y cierro lo que tengas abierto. Antes, la de ahora."
+    pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+    pinta con "  Contraseña de ahora: "
+    olvida_lo_escrito
+    para_codigo es falso
+    para_panico es verdadero
+    modo_clave es CLAVE_AHORA
+fin
+
+funcion guarda_panico
+    comparte hay_panico y clave_mide
+    iguales es clave_mide es ahora_mide
+    para cada i desde 1 hasta 32
+        si (elemento i de clave_escrita) no es igual a (elemento i de clave_de_ahora)
+            iguales es falso
+        fin
+    fin
+    si iguales
+        pon_color con ROJO_CLARO y NEGRO
+        pinta_linea con "  Tiene que ser otra, no la tuya. No cambio nada."
+        pon_color con GRIS y NEGRO
+        devuelve nada
+    fin
+    copia_region con panico_viejo y 1 y panico y 1 y TOPE_PANICO
+    habia es hay_panico
+    pinta_linea con "  Calculando las dos huellas..."
+    pon_esta con panico y 1 y MARCA_PANICO
+    saca_sal con panico y 5
+    saca_sal con panico y 85
+    saca_sal con llave_vacia y 1
+    saca_sal con llave_vacia y 17
+    huella_de con (region con panico_en mas 4 y 16) y comprobada y 51
+    para cada i desde 1 hasta 32
+        elemento 20 mas i de panico es elemento i de comprobada
+        elemento 52 mas i de panico es o_exclusivo con (elemento i de llave_vacia) y (elemento 32 mas i de comprobada)
+    fin
+    copia_region con clave_escrita y 1 y clave_de_ahora y 1 y 32
+    clave_mide es ahora_mide
+    huella_de con (region con panico_en mas 84 y 16) y comprobada y 51
+    para cada i desde 1 hasta 32
+        elemento 100 mas i de panico es elemento i de comprobada
+        elemento 132 mas i de panico es o_exclusivo con (elemento i de llave_vacia) y (elemento 32 mas i de comprobada)
+    fin
+    olvida_lo_escrito
+    olvida_la_de_ahora
+    hay_panico es verdadero
+    pinta_linea con "  Escribiendo en el pendrive. No lo quites todavía..."
+    hecho es escribe_pendrive con verdadero
+    si hecho es menor que 0
+        copia_region con panico y 1 y panico_viejo y 1 y TOPE_PANICO
+        hay_panico es habia
+        fallo_de_disco con hecho
+        pinta_linea con "  No la he guardado. La de antes, si había una, puede seguir valiendo."
+        devuelve nada
+    fin
+    para cada i desde 1 hasta TOPE_PANICO
+        elemento i de panico_viejo es 0
+    fin
+    al_serie con "cerrojo: panico puesta"
+    escribe ""
+    pon_color con VERDE_CLARO y NEGRO
+    pinta_linea con "  Hecha. Si te obligan a abrirlo, escribe esta en vez de la tuya."
+    pon_color con GRIS y NEGRO
+    pinta_linea con "  Entra como si nada, pero en un FalOS de cero: lo tuyo ya no existe, ni"
+    pinta_linea con "  aquí ni en el pendrive. Desde entonces las dos abren ese FalOS vacío."
+    pinta_linea con "  Si cambias tu contraseña, esta se quita, y hay que ponerla otra vez."
+fin
+
+funcion olvida_lo_del_pen
+    comparte pen_restaurando
+    pen_restaurando es verdadero
+    para cada e desde 0 hasta ENTRADAS_PENDRIVE menos 1
+        base es e por MIDE_ENTRADA
+        si (elemento base mas 1 de pen_copia) no es igual a 0
+            recoge_tareas con falso
+            buzon es region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON
+            copia_region con buzon y 1 y pen_copia y base mas 1 y 32
+            elemento 33 de buzon es 0
+            borrado es pide_al_disco con ORDEN_OLVIDA
+        fin
+    fin
+    pen_restaurando es falso
+    i es 1
+    mientras i es menor o igual que MIDE_CARGA
+        elemento i de pen_copia es 0
+        i es i mas 1
+    fin
+fin
+
+funcion entra_de_cero
+    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada
+    para cada i desde 5 hasta TOPE_CERROJO
+        elemento i de cerrojo es elemento 80 mas i de panico
+    fin
+    pon_esta con panico y 1 y MARCA_PANICO_USADA
+    para cada i desde 85 hasta TOPE_PANICO
+        elemento i de panico es 0
+    fin
+    hay_rescate es falso
+    para cada i desde 1 hasta TOPE_RESCATE
+        elemento i de rescate es 0
+    fin
+    desactiva_interrupciones
+    para cada t desde 1 hasta MAX_TAREAS
+        estado es elemento t de estados_tarea
+        si estado no es igual a SIN_USAR y estado no es igual a CERRADA
+            cierra_tarea con t y LA_PARARON
+        fin
+        si (elemento t de ventana_de) no es igual a SIN_VENTANA
+            quita_ventana con t
+        fin
+    fin
+    olvida_seleccion
+    vacia_portapapeles con AL_BLOQUEAR
+    olvida_los_hechos
+    activa_interrupciones
+    recoge_tareas con falso
+    olvida_lo_del_pen
+    hecho es vacia_el_pendrive
+    si hecho es 0
+        pen_seq es 0
+        pen_ranura es 1
+        pen_estado es PEN_ABIERTO
+        hecho es escribe_pendrive con verdadero
+    fin
+    si hecho es menor que 0
+        pen_estado es PEN_ROTO
+    fin
+    para cada h desde 1 hasta CUPO_HECHOS
+        elemento h de hechos_en_disco es 0
+    fin
+    al_serie con "cerrojo: panico, "
+    escribe hecho
+    desactiva_interrupciones
+    para cada i desde 1 hasta 512
+        elemento i de apuntes es 0
+    fin
+    i es 1
+    mientras i es menor o igual que 4096
+        elemento i de apuntes_nombres es 0
+        i es i mas 1
+    fin
+    apuntados es 0
+    bloqueado es falso
+    modo_clave es SIN_CLAVE
+    mensaje_cerrojo es NADA_QUE_DECIR
+    foco es CONSOLA
+    agarrada es 0
+    malas es 0
+    cortado es falso
+    copia_cortada es falso
+    intentos_vistos es 0
+    salio_a es 0 menos 1
+    volvio_a es 0 menos 1
+    ultima_actividad es tics
+    apunta con R_ABRISTE y "FalOS" y BLANCO y 0
+    activa_interrupciones
+    lee_siempre
+    consola_olvida es verdadero
+    portada
+    vuelve_la_consola
+    ensucia
+fin
+
 funcion valor_del_simbolo con t
     si t es mayor o igual que 97 y t es menor o igual que 122
         t es t menos 32
@@ -11738,7 +11999,7 @@ funcion es_el_codigo
 fin
 
 funcion pide_el_codigo
-    comparte modo_clave y para_codigo
+    comparte modo_clave y para_codigo y para_panico
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
         pinta_linea con ""
@@ -11760,6 +12021,7 @@ funcion pide_el_codigo
     pinta con "  Contraseña de ahora: "
     olvida_lo_escrito
     para_codigo es verdadero
+    para_panico es falso
     modo_clave es CLAVE_AHORA
 fin
 
@@ -11893,7 +12155,9 @@ funcion termina_clave
             iguales es falso
         fin
     fin
-    si iguales y clave_mide es mayor que 0
+    si iguales y clave_mide es mayor que 0 y para_panico
+        guarda_panico
+    si no si iguales y clave_mide es mayor que 0
         pinta_linea con "  Calculando la huella..."
         guarda_cerrojo
     si no
@@ -11907,6 +12171,7 @@ fin
 funcion acaba_clave
     comparte modo_clave
     olvida_lo_escrito
+    olvida_la_de_ahora
     modo_clave es SIN_CLAVE
     pinta_linea con ""
     vuelve_la_consola
@@ -11961,7 +12226,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 36"
+    pinta con "día 37"
     pon_color con GRIS y NEGRO
 fin
 

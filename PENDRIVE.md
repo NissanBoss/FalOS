@@ -38,7 +38,14 @@ Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 | 180 | 16 | La sal del código. |
 | 196 | 32 | La primera mitad de la huella del código. |
 | 228 | 32 | La llave, en XOR con la segunda mitad de la huella del código. |
-| 260 | 252 | Ceros. |
+| 260 | 4 | `PAN1`, si tiene contraseña de pánico, o `PAN2` si ya se usó. Si no, ceros. |
+| 264 | 16 | La sal de la de pánico. |
+| 280 | 32 | La primera mitad de la huella de la de pánico. |
+| 312 | 32 | La llave del FalOS vacío, en XOR con la segunda mitad de esa huella. |
+| 344 | 16 | Otra sal, para tu contraseña. |
+| 360 | 32 | La primera mitad de la huella de tu contraseña con esa sal. |
+| 392 | 32 | La llave del FalOS vacío, en XOR con la segunda mitad de esa huella. |
+| 424 | 88 | Ceros. |
 | 512 | 15.872 | Lo guardado, cifrado. |
 
 La huella son 64 bytes de Argon2id versión 1.3: 19.456 bloques de 1 KiB, 2
@@ -130,6 +137,17 @@ A la décima, FalOS llena de ceros las dos copias y los programas, escribe
 `BOR1` en el mismo sitio y reinicia. Al arrancar, si lo ve, lo dice en rojo una
 vez y deja los ocho ceros. La cuenta no va firmada: quien tenga el pendrive en
 la mano la pone a cero con un editor. No es para él; para él está Argon2id.
+
+## La contraseña de pánico
+
+La llave del FalOS vacío sale del azar al poner la de pánico, y no se parece en
+nada a la de verdad. Va cerrada dos veces: con la de pánico, y con tu
+contraseña y otra sal, para que mezclando las dos no salga la de verdad. Al
+entrar con la de pánico, FalOS copia la sal, la huella y la llave de tu
+contraseña de los bytes 344 a 423 a su sitio, del 12 al 95, deja esos bytes a
+cero, escribe `PAN2`, borra el código de recuperación, llena de ceros las dos
+copias y los programas, y escribe dos copias nuevas, vacías, con la llave del
+FalOS vacío. Con `PAN2`, la de pánico solo abre.
 
 ## La copia
 

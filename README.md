@@ -331,6 +331,16 @@ bloqueada abre igual que la contraseña, cuenta en los mismos diez intentos, y a
 entrar con él FalOS te pide una contraseña nueva. Si sacas otro, el de antes
 deja de valer.
 
+Y si te obligan a abrirlo, `cerrojo panico` te deja poner una segunda
+contraseña. Escrita en la pantalla bloqueada, parece que entra, pero por debajo
+FalOS cierra tus programas, borra de la memoria lo que hiciste y del pendrive la
+llave, lo guardado, tus programas y el código de recuperación, y sigue en un
+FalOS de cero. Desde entonces, tu contraseña y la de pánico abren ese FalOS
+vacío. Su llave se prepara al ponerla: va cerrada con la de pánico y, con otra
+sal, con la tuya, y no tiene nada que ver con la de verdad, así que con la de
+pánico no se saca nada de lo tuyo, ni antes ni después. Si cambias tu
+contraseña, la de pánico se quita.
+
 Y si te levantas y te llevas el pendrive, FalOS se bloquea en el acto y borra de
 la memoria la llave y lo guardado sin cifrar. Para volver hace falta el mismo
 pendrive y tu contraseña: con otro, aunque lleve el mismo FalOS, ni siquiera la
@@ -707,6 +717,13 @@ barra, es toda de un color. Teclea, pulsa Esc, Intro y Ctrl+V y hace clic: al
 destaparla, lo escrito sigue igual y no se ha ejecutado nada. Lo mismo con un
 teclado USB. Y con la pantalla tapada quita el pendrive: se bloquea, ahí
 Ctrl+Espacio no hace nada, y al volver entra destapada.
+Con un programa hecho dentro, sus permisos y un código de recuperación, pon una
+de pánico igual que la tuya: no la acepta. Pon otra, y desde fuera mira que la
+llave del FalOS vacío no es la de verdad. Bloquea y entra con ella: no queda el
+programa, ni los permisos, ni el código, ni el registro, ni las órdenes de
+antes, y en el pendrive solo quedan ceros, cifrados con la llave del vacío.
+Arranca otra vez: tu contraseña y la de pánico abren el FalOS vacío. Pon otra
+de pánico y úsala nada más arrancar: borra y entra igual.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -823,6 +840,11 @@ vive en él.
 - **Tapar no es bloquear.** Quien se siente delante la destapa con Ctrl+Espacio,
   sin contraseña. Es para el que mira de lejos, no para el que se sienta: para
   ese, `bloquea`.
+- **La contraseña de pánico no es invisible.** Quien mire los bytes del pendrive
+  ve que lleva una, y quien conozca FalOS sabe que existe. Sirve contra quien te
+  obliga delante de la pantalla, no contra quien copió el pendrive antes: esa
+  copia sigue abriéndose con tu contraseña, como la que hiciste con `pendrive
+  copia`.
 - **Las horas de los intentos son un chivato, no una prueba.** Van sin cifrar ni
   firmar en el pendrive, porque FalOS las apunta antes de saber la contraseña, y
   quien lo abra con un editor las borra, igual que la cuenta de los diez. La hora

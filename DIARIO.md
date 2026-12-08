@@ -2,6 +2,30 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 37: la contraseña de pánico
+
+![FalOS pone una contraseña de pánico con cerrojo panico](capturas/dia-37.png)
+
+**Lo que hay.** `cerrojo panico` pone una segunda contraseña. Si te obligan a
+abrirlo, escribes esa: parece que entra, pero FalOS cierra tus programas, borra
+de la memoria y del pendrive todo lo tuyo, y sigue como un FalOS de cero. Desde
+entonces, la tuya y la de pánico abren ese FalOS vacío.
+
+**Lo que se aprende.** Lo difícil es que la de pánico no pueda abrir lo de
+verdad, ni antes de usarla ni después. Por eso el FalOS vacío tiene su propia
+llave, sacada del azar al ponerla, y va cerrada dos veces: con la de pánico y,
+con otra sal, con la tuya. Con la misma sal que la de verdad, juntando las dos
+saldría la diferencia entre llaves, y con la de pánico, la de verdad.
+
+**Lo que falló.** La primera versión se olvidaba de cuánto mide tu contraseña
+entre una pregunta y otra. Aceptaba una de pánico igual que la tuya, y cerraba
+la llave vacía para tu contraseña con una vacía. La prueba lo vio: a una igual
+que la tuya no contestaba "Tiene que ser otra".
+
+**Lo que queda.** No es invisible: quien mire el pendrive ve que lleva una. Y
+contra quien lo copió antes no sirve, porque esa copia sigue abriéndose con la
+tuya.
+
 ## Día 36: Ctrl+Espacio y la pantalla se tapa
 
 ![FalOS con una nota abierta, y la misma pantalla tapada con Ctrl+Espacio](capturas/dia-36.png)
