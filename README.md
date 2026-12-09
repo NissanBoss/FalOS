@@ -304,7 +304,10 @@ tampoco tú. La cuenta se apunta en el pendrive antes de mirar la contraseña:
 apagar de golpe a mitad no la salta, y si no la puede apuntar, porque lo has
 quitado o es de solo lectura, no la mira. Acertar la pone a cero. Así, quien
 encuentre tu pendrive puesto en un ordenador con FalOS tiene diez intentos, no
-diez por segundo.
+diez por segundo. Y tampoco seguidos: tras cada mala, la siguiente espera el
+doble, 1 s, 2, 4..., y antes de la décima son 4 minutos y 16 s. La espera sale
+de la misma cuenta del pendrive, así que apagar y volver a arrancar no la
+salta, y la pantalla bloqueada cuenta los segundos que faltan.
 
 Si diez fallos lo borran todo, conviene tener copia. `pendrive copia` lee lo
 guardado y tus programas tal cual están, cifrados, y te pide que cambies de
@@ -724,6 +727,9 @@ programa, ni los permisos, ni el código, ni el registro, ni las órdenes de
 antes, y en el pendrive solo quedan ceros, cifrados con la llave del vacío.
 Arranca otra vez: tu contraseña y la de pánico abren el FalOS vacío. Pon otra
 de pánico y úsala nada más arrancar: borra y entra igual.
+Con seis malas apuntadas, arranca y escribe otra al momento: FalOS espera sus
+32 s antes de apuntarla y de mirarla. Tras la séptima, la buena espera 64 s y
+entra. Y al acertar, la siguiente mala solo espera 1 s.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -818,6 +824,11 @@ vive en él.
   chip que guarde la llave y cuente él, como el de un iPhone o un TPM, y FalOS
   aún no usa ninguno. Además, diez malas de alguien que te gasta una broma
   borran lo tuyo: para eso está `pendrive copia`.
+- **La espera también es para ti.** Si alguien falla nueve, tu contraseña
+  buena espera sus 4 minutos y 16 s como cualquier otra. Y arrancando desde el
+  disco no hay pendrive donde apuntar las malas: van en la memoria, y apagar
+  las pone a cero. Ahí la espera crece hasta una hora, pero solo hasta que
+  apagues.
 - **La copia es de ese momento.** Lo que guardes después solo va al tuyo, hasta
   que repitas `pendrive copia`. Y la copia lleva la misma llave y la misma
   contraseña, con su propia cuenta de diez: quien se lleve los dos tiene veinte

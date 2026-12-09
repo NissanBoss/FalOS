@@ -2,6 +2,30 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 38: esperas que crecen
+
+![FalOS bloqueado, con la cuenta atrás hasta la siguiente contraseña](capturas/dia-38.png)
+
+**Lo que hay.** Tras cada contraseña mala, la siguiente espera el doble: 1 s,
+2, 4, 8... La pantalla bloqueada cuenta los segundos que faltan. Si escribes
+antes, FalOS te dice cuándo la mirará y la deja en la cola. Al acertar, vuelve
+a 1 s.
+
+**Lo que se aprende.** La espera sale de la cuenta que ya iba en el pendrive,
+no de un reloj en la memoria. Así, apagar y volver a arrancar no la salta: al
+arrancar con seis malas apuntadas, la séptima ya espera 32 s. Y el intento se
+apunta al acabar la espera, no al pulsar Intro, para que apagar mientras tanto
+no cuente uno de más.
+
+**Lo que falló.** Fal no distingue mayúsculas, así que la constante
+`ESPERANDO` y la variable `esperando`, que ya existía, eran el mismo nombre.
+Fal se negó a compilar y lo dijo. Pasó igual con `cifras_de`: era una variable
+dentro de otra función.
+
+**Lo que queda.** Quien copie el pendrive prueba en su ordenador sin esperar.
+Y arrancando desde el disco no hay pendrive donde apuntar: la cuenta va en la
+memoria y apagar la pone a cero.
+
 ## Día 37: la contraseña de pánico
 
 ![FalOS pone una contraseña de pánico con cerrojo panico](capturas/dia-37.png)

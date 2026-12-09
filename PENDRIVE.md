@@ -131,7 +131,9 @@ En la página 0, desde el byte 512, FalOS cuenta las contraseñas malas seguidas
 asienta en el pendrive antes de comprobar la contraseña, así que quitarlo o
 apagar a mitad de Argon2id no la salta. Si no puede escribirla, porque el
 pendrive no está o es de solo lectura, no comprueba la contraseña. Al acertar
-vuelve a ceros, y la página 0 queda como venía en la imagen.
+vuelve a ceros, y la página 0 queda como venía en la imagen. La misma cuenta
+dice cuánto espera la siguiente: con n malas, 2 elevado a n menos 1 segundos,
+también al arrancar.
 
 A la décima, FalOS llena de ceros las dos copias y los programas, escribe
 `BOR1` en el mismo sitio y reinicia. Al arrancar, si lo ve, lo dice en rojo una

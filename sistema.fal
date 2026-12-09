@@ -2071,6 +2071,8 @@ NO_ES_ESA es 1
 COMPROBANDO es 2
 NO_APUNTO es 3
 SIN_PENDRIVE es 4
+HACE_COLA es 5
+TOPE_ESPERA es 3600
 cerrojo_en es pide_pagina
 cerrojo es region con cerrojo_en y TOPE_CERROJO
 clave_en es pide_pagina
@@ -2115,6 +2117,8 @@ mensaje_cerrojo es NADA_QUE_DECIR
 ultima_actividad es 0
 malas es 0
 cortado es falso
+espera_hasta es 0
+seguidas es 0
 
 actual es CONSOLA
 foco es CONSOLA
@@ -2677,6 +2681,42 @@ funcion pinta_tapada
     copia_region con lo_que_se_ve y 1 y pantalla y 1 y ANCHO
 fin
 
+funcion segundos_de_espera
+    si tics es mayor o igual que espera_hasta
+        devuelve 0
+    fin
+    devuelve cociente con (espera_hasta menos tics mas TICS_POR_SEGUNDO menos 1) y TICS_POR_SEGUNDO
+fin
+
+funcion cuantas_cifras con n
+    van es 1
+    mientras n es mayor o igual que 10
+        n es cociente con n y 10
+        van es van mas 1
+    fin
+    devuelve van
+fin
+
+funcion pon_numero_en_vista con renglon y c y n y tinta
+    van es cuantas_cifras con n
+    sitio es c mas van menos 1
+    mientras van es mayor que 0
+        pon_en_vista con renglon y sitio y tinta mas 48 mas (n resto 10)
+        n es cociente con n y 10
+        sitio es sitio menos 1
+        van es van menos 1
+    fin
+fin
+
+funcion pinta_la_espera con delante y quedan
+    tinta es (NEGRO por 16 mas ROJO_CLARO) por 256
+    mide es largo de delante mas (cuantas_cifras con quedan) mas 3
+    sitio es 41 menos (cociente con mide y 2)
+    pon_frase_en_vista con 14 y sitio y delante y tinta
+    pon_numero_en_vista con 14 y sitio mas largo de delante y quedan y tinta
+    pon_frase_en_vista con 14 y sitio mas mide menos 3 y " s." y tinta
+fin
+
 funcion pinta_cerrojo
     fondo es (NEGRO por 16 mas GRIS) por 256
     i es 1
@@ -2697,18 +2737,25 @@ funcion pinta_cerrojo
     si hay_rescate
         pon_frase_en_vista con 17 y 17 y "Si la olvidaste, vale tu código de recuperación." y (NEGRO por 16 mas GRIS_OSCURO) por 256
     fin
-    si mensaje_cerrojo es NO_ES_ESA
-        pon_frase_en_vista con 14 y 37 y "No es esa." y (NEGRO por 16 mas ROJO_CLARO) por 256
-        si cuenta_los_fallos y fallos_pen es mayor que 0
-            pon_frase_en_vista con 15 y 9 y "Van   de 10 seguidas. A la décima, borro la llave del pendrive." y (NEGRO por 16 mas ROJO_CLARO) por 256
-            pon_en_vista con 15 y 13 y (NEGRO por 16 mas ROJO_CLARO) por 256 mas 48 mas fallos_pen
-        fin
-    si no si mensaje_cerrojo es NO_APUNTO
+    quedan es segundos_de_espera
+    si mensaje_cerrojo es NO_APUNTO
         pon_frase_en_vista con 14 y 7 y "No puedo apuntar el intento en el pendrive, así que no la compruebo." y (NEGRO por 16 mas ROJO_CLARO) por 256
     si no si mensaje_cerrojo es COMPROBANDO
         pon_frase_en_vista con 14 y 37 y "Comprobando..." y fondo
     si no si mensaje_cerrojo es SIN_PENDRIVE
         pon_frase_en_vista con 14 y 11 y "Te llevaste el pendrive y borré la llave. Ponlo para entrar." y (NEGRO por 16 mas ROJO_CLARO) por 256
+    si no si mensaje_cerrojo es HACE_COLA y quedan es mayor que 0
+        pinta_la_espera con "La compruebo en " y quedan
+    si no si mensaje_cerrojo es NO_ES_ESA y quedan es mayor que 0
+        pinta_la_espera con "No es esa. Puedes probar otra en " y quedan
+    si no si quedan es mayor que 0
+        pinta_la_espera con "Puedes probar otra en " y quedan
+    si no si mensaje_cerrojo es NO_ES_ESA
+        pon_frase_en_vista con 14 y 37 y "No es esa." y (NEGRO por 16 mas ROJO_CLARO) por 256
+    fin
+    si mensaje_cerrojo es NO_ES_ESA y cuenta_los_fallos y fallos_pen es mayor que 0
+        pon_frase_en_vista con 15 y 9 y "Van   de 10 seguidas. A la décima, borro la llave del pendrive." y (NEGRO por 16 mas ROJO_CLARO) por 256
+        pon_en_vista con 15 y 13 y (NEGRO por 16 mas ROJO_CLARO) por 256 mas 48 mas fallos_pen
     fin
     si usb_con_codigo
         marca es (AMARILLO por 16 mas NEGRO) por 256
@@ -4128,7 +4175,7 @@ funcion tic_del_usb
 fin
 
 funcion al_tic
-    comparte tics y tics_dormido y pantalla_sucia y aviso_disco_hasta y aviso_pegado_hasta y aviso_red_hasta
+    comparte tics y tics_dormido y pantalla_sucia y aviso_disco_hasta y aviso_pegado_hasta y aviso_red_hasta y espera_hasta
     tics es tics mas 1
     si (tics resto TICS_POR_SEGUNDO) es 0
         mira_el_reloj
@@ -4149,6 +4196,14 @@ funcion al_tic
         si tics es mayor o igual que borra_portapapeles_en
             vacia_portapapeles con POR_TIEMPO
         si no si (tics resto TICS_POR_SEGUNDO) es 0
+            pantalla_sucia es verdadero
+        fin
+    fin
+    si espera_hasta no es igual a 0
+        si tics es mayor o igual que espera_hasta
+            espera_hasta es 0
+            pantalla_sucia es verdadero
+        si no si bloqueado y (tics resto TICS_POR_SEGUNDO) es 0
             pantalla_sucia es verdadero
         fin
     fin
@@ -9376,6 +9431,10 @@ funcion mira_el_pendrive
     hay_cerrojo es verdadero
     al_serie con "pendrive: cerrado, copia "
     escribe mejor_seq
+    antes es lo_de_la_pagina_cero
+    si antes es mayor que 0 y antes es menor que TOPE_FALLOS
+        pon_la_espera con antes
+    fin
     desactiva_interrupciones
     bloquea_ya con AL_ARRANCAR
     activa_interrupciones
@@ -11509,6 +11568,39 @@ funcion apunta_el_intento
     devuelve verdadero
 fin
 
+funcion pon_la_espera con n
+    comparte espera_hasta
+    segundos es 1
+    mientras n es mayor que 1 y segundos es menor que TOPE_ESPERA
+        segundos es segundos por 2
+        n es n menos 1
+    fin
+    si segundos es mayor que TOPE_ESPERA
+        segundos es TOPE_ESPERA
+    fin
+    espera_hasta es tics mas segundos por TICS_POR_SEGUNDO
+    al_serie con "cerrojo: siguiente en "
+    escribe segundos
+fin
+
+funcion espera_su_turno
+    quedan es segundos_de_espera
+    al_serie con "cerrojo: espera "
+    escribe quedan
+    mientras tics es menor que espera_hasta
+        espera_interrupcion
+    fin
+fin
+
+funcion una_mala_mas con cuenta
+    comparte seguidas
+    seguidas es seguidas mas 1
+    si cuenta
+        seguidas es fallos_pen
+    fin
+    pon_la_espera con seguidas
+fin
+
 funcion comprueba_la_clave
     version es elemento 4 de cerrojo
     si version es mayor o igual que 50
@@ -11520,11 +11612,20 @@ funcion comprueba_la_clave
 fin
 
 funcion comprueba_la_de_ahora
-    comparte modo_clave y fallos_pen y copia_cortada y para_codigo y ahora_mide
+    comparte modo_clave y fallos_pen y copia_cortada y para_codigo y ahora_mide y seguidas y espera_hasta
     si clave_mide es 0
         pinta_linea con "  Nada cambia."
         acaba_clave
         devuelve nada
+    fin
+    si tics es menor que espera_hasta
+        pinta con "  Hubo contraseñas malas: la compruebo en "
+        pinta_numero con (segundos_de_espera)
+        pinta_linea con " s."
+        espera_su_turno
+        si modo_clave no es igual a CLAVE_AHORA
+            devuelve nada
+        fin
     fin
     cuenta es cuenta_los_fallos
     si no apunta_el_intento
@@ -11552,6 +11653,8 @@ funcion comprueba_la_de_ahora
             pon_en_la_pagina_cero con 0
             fallos_pen es 0
         fin
+        seguidas es 0
+        espera_hasta es 0
         al_serie con "cerrojo: la de ahora"
         escribe ""
         si para_codigo
@@ -11581,6 +11684,10 @@ funcion comprueba_la_de_ahora
         pinta_numero con fallos_pen
         pinta_linea con " de 10 seguidas. A la décima, borro la llave del pendrive."
     fin
+    una_mala_mas con cuenta
+    pinta con "  La siguiente, dentro de "
+    pinta_numero con (segundos_de_espera)
+    pinta_linea con " s."
     pon_color con GRIS y NEGRO
     si cuenta y fallos_pen es mayor o igual que TOPE_FALLOS
         arrasa_el_pendrive
@@ -11589,11 +11696,16 @@ funcion comprueba_la_de_ahora
 fin
 
 funcion abre_cerrojo
-    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada
+    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
         devuelve nada
+    fin
+    si tics es menor que espera_hasta
+        mensaje_cerrojo es HACE_COLA
+        ensucia
+        espera_su_turno
     fin
     si pen_estado es PEN_CERRADO y no pen_presente y disco_en_memoria
         olvida_lo_escrito
@@ -11630,6 +11742,10 @@ funcion abre_cerrojo
         pon_en_la_pagina_cero con 0
         fallos_pen es 0
     fin
+    si buena
+        seguidas es 0
+        espera_hasta es 0
+    fin
     si por_panico
         para cada i desde 1 hasta 32
             elemento i de llave es o_exclusivo con (elemento 52 mas i de panico) y (elemento 32 mas i de comprobada)
@@ -11660,6 +11776,7 @@ funcion abre_cerrojo
         activa_interrupciones
         al_serie con "cerrojo: mala "
         escribe fallos_pen
+        una_mala_mas con cuenta
         si cuenta y fallos_pen es mayor o igual que TOPE_FALLOS
             arrasa_el_pendrive
         fin
@@ -12226,7 +12343,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 37"
+    pinta con "día 38"
     pon_color con GRIS y NEGRO
 fin
 
