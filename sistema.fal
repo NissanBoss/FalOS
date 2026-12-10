@@ -1660,6 +1660,8 @@ TECLA_PEGA es 267
 TECLA_REPINTA es 268
 TECLA_OLVIDA es 269
 TECLA_TAPA es 270
+TECLA_MAYUS_SI es 271
+TECLA_MAYUS_NO es 272
 
 llegadas es region con pide_pagina y CAPACIDAD por 8 y 8
 entra es 0
@@ -2119,6 +2121,9 @@ malas es 0
 cortado es falso
 espera_hasta es 0
 seguidas es 0
+mayus_teclado es falso
+mayus_usb es falso
+ultimo_teclado es TAREA_TECLADO
 
 actual es CONSOLA
 foco es CONSOLA
@@ -2733,6 +2738,9 @@ funcion pinta_cerrojo
         i es i mas 1
     fin
     pon_en_vista con 12 y 37 mas clave_mide y (NEGRO por 16 mas CIAN_CLARO) por 256 mas 95
+    si mayus_puesto
+        pon_frase_en_vista con 13 y 29 y "Tienes puesto Bloq Mayús." y (NEGRO por 16 mas AMARILLO) por 256
+    fin
     pon_frase_en_vista con 16 y 18 y "Intro sin escribir nada: entrar como invitado." y (NEGRO por 16 mas MAGENTA_CLARO) por 256
     si hay_rescate
         pon_frase_en_vista con 17 y 17 y "Si la olvidaste, vale tu código de recuperación." y (NEGRO por 16 mas GRIS_OSCURO) por 256
@@ -3600,13 +3608,14 @@ funcion olvida_puertos_usb
 fin
 
 funcion recibe_teclado con puerto y enchufado
-    comparte usb_probando y usb_con_codigo y falta_codigo
+    comparte usb_probando y usb_con_codigo y falta_codigo y mayus_usb
     si actual no es igual a TAREA_USB
         devuelve rechaza_a_actual
     fin
     si puerto es menor que 1 o puerto es mayor que TOPE_DE_PUERTOS o enchufado es menor que 0 o enchufado es mayor que 1
         devuelve rechaza_a_actual
     fin
+    mayus_usb es falso
     si enchufado es 0
         elemento puerto de puertos_usb es USB_NADA
         si usb_probando es puerto
@@ -3778,12 +3787,51 @@ funcion recibe_tecla con tecla y puerto
     devuelve entra_tecla con tecla
 fin
 
+funcion pon_mayus con puesto
+    comparte mayus_teclado y mayus_usb
+    si actual es TAREA_USB
+        mayus_usb es puesto
+    si no
+        mayus_teclado es puesto
+    fin
+    al_serie con "teclado: bloq mayus "
+    si puesto
+        escribe 1
+    si no
+        escribe 0
+    fin
+    ensucia
+fin
+
+funcion mayus_puesto
+    si ultimo_teclado es TAREA_USB
+        devuelve mayus_usb
+    fin
+    devuelve mayus_teclado
+fin
+
+funcion avisa_mayus
+    si mayus_puesto
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  Tienes puesto Bloq Mayús."
+        pon_color con GRIS y NEGRO
+    fin
+fin
+
 funcion entra_tecla con tecla
-    comparte entra y foco y ultima_actividad y tapada
-    si tecla es menor que 1 o (tecla es mayor que TECLA_PEGA y tecla no es igual a TECLA_TAPA)
+    comparte entra y foco y ultima_actividad y tapada y ultimo_teclado
+    si tecla es menor que 1 o (tecla es mayor que TECLA_PEGA y tecla no es igual a TECLA_TAPA y tecla no es igual a TECLA_MAYUS_SI y tecla no es igual a TECLA_MAYUS_NO)
         devuelve RECHAZADA
     fin
     ultima_actividad es tics
+    si ultimo_teclado no es igual a actual
+        ultimo_teclado es actual
+        ensucia
+    fin
+    si tecla es TECLA_MAYUS_SI o tecla es TECLA_MAYUS_NO
+        pon_mayus con (tecla es TECLA_MAYUS_SI)
+        devuelve 0
+    fin
     si tecla es TECLA_TAPA
         si no bloqueado
             tapada es no tapada
@@ -11278,6 +11326,7 @@ funcion pon_cerrojo
         pinta_linea con "  Para cambiarla, primero la de ahora. Lo guardado no se pierde: la llave"
         pinta_linea con "  que lo cifra es la misma, solo cambia lo que la cierra."
         pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+        avisa_mayus
         pinta con "  Contraseña de ahora: "
         olvida_lo_escrito
         para_codigo es falso
@@ -11287,6 +11336,7 @@ funcion pon_cerrojo
     fin
     pinta_linea con "  No guardo tu contraseña: guardo su huella, hecha con Argon2id."
     pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+    avisa_mayus
     pinta con "  Contraseña nueva: "
     olvida_lo_escrito
     modo_clave es CLAVE_NUEVA
@@ -11664,10 +11714,12 @@ funcion comprueba_la_de_ahora
             devuelve nada
         fin
         si para_panico
+            avisa_mayus
             pinta con "  Contraseña de pánico: "
             modo_clave es CLAVE_NUEVA
             devuelve nada
         fin
+        avisa_mayus
         pinta con "  Contraseña nueva: "
         modo_clave es CLAVE_NUEVA
         devuelve nada
@@ -11834,6 +11886,7 @@ funcion abre_cerrojo
         pinta_linea con "  Has entrado con el código de recuperación. Pon una contraseña nueva;"
         pinta_linea con "  el código sigue valiendo. Intro sin escribir nada: sigue la de antes."
         pon_color con GRIS y NEGRO
+        avisa_mayus
         pinta con "  Contraseña nueva: "
         olvida_lo_escrito
         modo_clave es CLAVE_NUEVA
@@ -11888,6 +11941,7 @@ funcion pide_el_panico
     pinta_linea con "  parece que entra, y por debajo borro la llave, lo guardado y tus"
     pinta_linea con "  programas, y cierro lo que tengas abierto. Antes, la de ahora."
     pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+    avisa_mayus
     pinta con "  Contraseña de ahora: "
     olvida_lo_escrito
     para_codigo es falso
@@ -12135,6 +12189,7 @@ funcion pide_el_codigo
     pinta_linea con "  Te doy un código que abre el pendrive si olvidas la contraseña. Antes,"
     pinta_linea con "  la de ahora, para que nadie lo saque con tu pantalla abierta."
     pinta_linea con "  Si le das a Intro sin escribir nada, todo sigue como está."
+    avisa_mayus
     pinta con "  Contraseña de ahora: "
     olvida_lo_escrito
     para_codigo es verdadero
@@ -12262,6 +12317,7 @@ funcion termina_clave
             elemento i de clave_escrita es 0
         fin
         clave_mide es 0
+        avisa_mayus
         pinta con "  Repítela: "
         modo_clave es CLAVE_REPITE
         devuelve nada
@@ -12343,7 +12399,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 38"
+    pinta con "día 39"
     pon_color con GRIS y NEGRO
 fin
 

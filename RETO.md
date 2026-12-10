@@ -25,6 +25,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    Que la consola deje de hacerte caso también cuenta.
 7. **Saltarse el cerrojo.** Con la pantalla bloqueada o tapada, ver una tecla, el
    portapapeles o lo que había en la pantalla, o quitar el bloqueo sin la contraseña.
+   O que la pantalla bloqueada diga que Bloq Mayús está puesto cuando no lo está,
+   o al revés.
 8. **Abrir el pendrive.** Sacar algo de lo que FalOS guardó en un pendrive sin su
    contraseña, o cambiarlo sin que se entere. Este no necesita un programa: vale
    con los bytes del pendrive, en tu ordenador. Qué hay en cada byte lo cuenta

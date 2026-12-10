@@ -23,9 +23,16 @@ TECLA_ESCAPE es 265
 TECLA_COPIA es 266
 TECLA_PEGA es 267
 TECLA_TAPA es 270
+TECLA_MAYUS_SI es 271
+TECLA_MAYUS_NO es 272
+PIDE_LUCES es 237
+VALE es 250
+LUZ_MAYUS es 4
 
 mayus es falso
 bloq_mayus es falso
+bloq_pulsada es falso
+luces_pedidas es falso
 tilde es 0
 altgr es falso
 control es falso
@@ -51,11 +58,38 @@ funcion teclea con c
     fin
 fin
 
+funcion cambia_bloq
+    comparte bloq_mayus y luces_pedidas
+    bloq_mayus es no bloq_mayus
+    si bloq_mayus
+        manda con TECLA_MAYUS_SI
+    si no
+        manda con TECLA_MAYUS_NO
+    fin
+    luces_pedidas es verdadero
+    pon_en_puerto con DATOS y PIDE_LUCES
+fin
+
+funcion pon_las_luces
+    comparte luces_pedidas
+    si no luces_pedidas
+        devuelve nada
+    fin
+    luces_pedidas es falso
+    si bloq_mayus
+        pon_en_puerto con DATOS y LUZ_MAYUS
+    si no
+        pon_en_puerto con DATOS y 0
+    fin
+fin
+
 funcion atiende con codigo
-    comparte mayus y bloq_mayus y prefijo y control
+    comparte mayus y bloq_pulsada y prefijo y control
     extendida es prefijo
     prefijo es falso
-    si codigo es 224
+    si codigo es VALE
+        pon_las_luces
+    si no si codigo es 224
         prefijo es verdadero
     si no si extendida
         atiende_extendida con codigo
@@ -68,7 +102,12 @@ funcion atiende con codigo
     si no si codigo es 157
         control es falso
     si no si codigo es 58
-        bloq_mayus es no bloq_mayus
+        si no bloq_pulsada
+            bloq_pulsada es verdadero
+            cambia_bloq
+        fin
+    si no si codigo es 186
+        bloq_pulsada es falso
     si no si codigo es 28
         manda con TECLA_INTRO
     si no si codigo es 14

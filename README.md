@@ -484,7 +484,9 @@ toques el teclado ni el ratón. Bloqueado, los programas siguen corriendo, pero 
 les llega ni una tecla ni un clic, lo que pintan no sale en la pantalla y no se
 puede escribir ninguna orden. Lo que escribes ahí solo lo ve el núcleo. Al abrir,
 te dice cuántas contraseñas malas probó alguien mientras no estabas, y el
-registro apunta a qué hora.
+registro apunta a qué hora. Si tienes puesto Bloq Mayús, la pantalla bloqueada
+te lo dice antes de que gastes un intento, y la consola también, antes de
+pedirte una contraseña.
 
 Y si alguien mira por encima de tu hombro, Ctrl+Espacio tapa la pantalla al
 momento, sin bloquearla: para volver no hace falta la contraseña, basta con
@@ -730,6 +732,10 @@ de pánico y úsala nada más arrancar: borra y entra igual.
 Con seis malas apuntadas, arranca y escribe otra al momento: FalOS espera sus
 32 s antes de apuntarla y de mirarla. Tras la séptima, la buena espera 64 s y
 entra. Y al acertar, la siguiente mala solo espera 1 s.
+Pulsa Bloq Mayús: la luz del teclado se enciende y se apaga. Con él puesto,
+pon una contraseña: la consola avisa antes de pedirla. Bloquea: sin Bloq Mayús
+no hay aviso, con él sí, y tu contraseña escrita así no entra. Quítalo: el
+aviso se va y entra. Y lo mismo con un teclado USB.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -824,6 +830,9 @@ vive en él.
   chip que guarde la llave y cuente él, como el de un iPhone o un TPM, y FalOS
   aún no usa ninguno. Además, diez malas de alguien que te gasta una broma
   borran lo tuyo: para eso está `pendrive copia`.
+- **En un teclado USB, la luz de Bloq Mayús no se enciende.** El aviso sale
+  igual en la pantalla, pero la luz de un USB se manda por otro camino que
+  FalOS aún no usa.
 - **La espera también es para ti.** Si alguien falla nueve, tu contraseña
   buena espera sus 4 minutos y 16 s como cualquier otra. Y arrancando desde el
   disco no hay pendrive donde apuntar las malas: van en la memoria, y apagar

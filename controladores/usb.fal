@@ -24,6 +24,8 @@ TECLA_ESCAPE es 265
 TECLA_COPIA es 266
 TECLA_PEGA es 267
 TECLA_TAPA es 270
+TECLA_MAYUS_SI es 271
+TECLA_MAYUS_NO es 272
 
 PAGINA es 4096
 REGISTROS_EN es 857735168
@@ -1457,6 +1459,11 @@ funcion pulsa con d y tecla y modos
     codigo es codigo_de con tecla
     si tecla es 57
         en_aparato con d y A_BLOQ y 1 menos (de_aparato con d y A_BLOQ)
+        si bloq
+            da_tecla con d y TECLA_MAYUS_NO
+        si no
+            da_tecla con d y TECLA_MAYUS_SI
+        fin
     si no si (especial con tecla) no es igual a 0
         da_tecla con d y (especial con tecla)
     si no si control_puesto

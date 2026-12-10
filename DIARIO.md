@@ -2,6 +2,28 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 39: aviso de Bloq Mayús
+
+![FalOS bloqueado, avisando de que Bloq Mayús está puesto](capturas/dia-39.png)
+
+**Lo que hay.** Con Bloq Mayús puesto, la pantalla bloqueada lo dice debajo de
+la contraseña, y se quita al momento cuando lo quitas. En la consola, antes de
+pedirte una contraseña, avisa igual. Y la luz del teclado se enciende.
+
+**Lo que se aprende.** Desde el día 30, diez malas borran la llave, y desde
+ayer cada una hace esperar el doble. Gastar dos por tener las mayúsculas
+puestas ya cuesta algo. El aviso dice lo que FalOS va a escribir, no lo que
+marca la luz: el controlador del teclado se lo cuenta al núcleo cada vez que
+cambia, desde el teclado de siempre y desde uno USB.
+
+**Lo que falló.** Mirando el teclado vi que FalOS nunca encendía la luz de
+Bloq Mayús. En un teclado de los de siempre no la enciende el teclado, sino el
+ordenador, con una orden que FalOS no mandaba. Y al dejar la tecla pulsada,
+cada repetición la cambiaba otra vez.
+
+**Lo que queda.** En un teclado USB la luz sigue sin encenderse: allí hay que
+mandarla por otro camino. El aviso sale igual.
+
 ## Día 38: esperas que crecen
 
 ![FalOS bloqueado, con la cuenta atrás hasta la siguiente contraseña](capturas/dia-38.png)
