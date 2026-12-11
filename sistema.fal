@@ -2121,6 +2121,11 @@ malas es 0
 cortado es falso
 espera_hasta es 0
 seguidas es 0
+COMUNES es "123456 123456789 12345678 12345 1234567 1234567890 1234 111111 000000 123123 654321 666666 121212 112233 123321 159753 147258369 987654321 1q2w3e4r 1qaz2wsx 1q2w3e qwerty qwerty123 qwertyuiop asdfgh asdfghjkl zxcvbnm password password1 passw0rd p@ssw0rd admin admin123 root letmein welcome iloveyou iloveu monkey dragon master sunshine princess football baseball shadow superman batman trustno1 abc123 abcdef abcd1234 aaaaaa 11111111 88888888 777777 555555 contrasena clave teamo tequiero hola hola123 holahola amor amorcito corazon mariposa princesa estrella futbol barcelona realmadrid madrid espana mexico argentina colombia chile peru venezuela jesus dios familia maria jose juan carlos daniel alejandro sebastian valentina gabriela andrea pokemon minecraft naruto roblox fortnite goku secreto usuario internet computadora falos"
+FILAS es "qwertyuiop asdfghjkl zxcvbnm 1234567890"
+GOLPES_POR_SEGUNDO es 100000
+TOPE_GOLPES es 1000000000000000000
+UN_ANO es 31536000
 mayus_teclado es falso
 mayus_usb es falso
 ultimo_teclado es TAREA_TECLADO
@@ -12294,6 +12299,274 @@ funcion atiende_clave con tecla
     fin
 fin
 
+funcion pliega con c
+    si c es mayor o igual que 65 y c es menor o igual que 90
+        devuelve c mas 32
+    si no si c es 164 o c es 165
+        devuelve 110
+    si no si c es 160 o c es 64 o c es 52
+        devuelve 97
+    si no si c es 130 o c es 144 o c es 51
+        devuelve 101
+    si no si c es 161 o c es 49
+        devuelve 105
+    si no si c es 162 o c es 48
+        devuelve 111
+    si no si c es 163 o c es 129 o c es 154
+        devuelve 117
+    si no si c es 135 o c es 128
+        devuelve 99
+    si no si c es 36 o c es 53
+        devuelve 115
+    si no si c es 55
+        devuelve 116
+    fin
+    devuelve c
+fin
+
+funcion rango_comun con clave y mide
+    rango es 1
+    i es 1
+    total es largo de COMUNES
+    mientras i es menor o igual que total
+        j es i
+        mientras j es menor o igual que total y (elemento j de COMUNES) no es igual a 32
+            j es j mas 1
+        fin
+        si j menos i es mide
+            casa es verdadero
+            k es 0
+            mientras casa y k es menor que mide
+                si (pliega con (elemento i mas k de COMUNES)) no es igual a (pliega con (elemento k mas 1 de clave))
+                    casa es falso
+                fin
+                k es k mas 1
+            fin
+            si casa
+                devuelve rango
+            fin
+        fin
+        rango es rango mas 1
+        i es j mas 1
+    fin
+    devuelve 0
+fin
+
+funcion va_detras con a y b
+    i es 1
+    mientras i es menor que largo de FILAS
+        si (elemento i de FILAS) es a y (elemento i mas 1 de FILAS) es b
+            devuelve verdadero
+        fin
+        i es i mas 1
+    fin
+    devuelve falso
+fin
+
+funcion sin_sorpresa con a y b y c
+    si b menos a es c menos b y (b menos a es 0 o b menos a es 1 o a menos b es 1)
+        devuelve verdadero
+    fin
+    devuelve (va_detras con a y b) y (va_detras con b y c)
+fin
+
+funcion por_tope con a y b
+    si b es 0 o a es mayor que (cociente con TOPE_GOLPES y b)
+        devuelve TOPE_GOLPES
+    fin
+    devuelve a por b
+fin
+
+funcion intentos_por_letras con clave y mide
+    minusculas es falso
+    mayusculas es falso
+    numeros es falso
+    signos es falso
+    otras es falso
+    para cada i desde 1 hasta mide
+        c es elemento i de clave
+        si c es mayor o igual que 97 y c es menor o igual que 122
+            minusculas es verdadero
+        si no si c es mayor o igual que 65 y c es menor o igual que 90
+            mayusculas es verdadero
+        si no si c es mayor o igual que 48 y c es menor o igual que 57
+            numeros es verdadero
+        si no si c es menor que 128
+            signos es verdadero
+        si no
+            otras es verdadero
+        fin
+    fin
+    juego es 0
+    si minusculas
+        juego es juego mas 26
+    fin
+    si mayusculas
+        juego es juego mas 26
+    fin
+    si numeros
+        juego es juego mas 10
+    fin
+    si signos
+        juego es juego mas 33
+    fin
+    si otras
+        juego es juego mas 20
+    fin
+    golpes es 1
+    para cada i desde 1 hasta mide
+        cuenta_esta es verdadero
+        si i es mayor que 2
+            cuenta_esta es no (sin_sorpresa con (pliega con (elemento i menos 2 de clave)) y (pliega con (elemento i menos 1 de clave)) y (pliega con (elemento i de clave)))
+        fin
+        si cuenta_esta
+            golpes es por_tope con golpes y juego
+        fin
+    fin
+    devuelve golpes
+fin
+
+funcion de_palabra con c
+    si c es mayor o igual que 128
+        devuelve (pliega con c) no es igual a c
+    fin
+    devuelve (c es mayor o igual que 65 y c es menor o igual que 90) o (c es mayor o igual que 97 y c es menor o igual que 122)
+fin
+
+funcion todo_de_palabra con clave y mide
+    para cada i desde 1 hasta mide
+        si no (de_palabra con (elemento i de clave))
+            devuelve falso
+        fin
+    fin
+    devuelve mide es mayor que 0
+fin
+
+funcion intentos_por_palabras con clave y mide
+    golpes es 2
+    larga es 0
+    blancos es 0
+    para cada i desde 1 hasta mide mas 1
+        c es 32
+        si i es menor o igual que mide
+            c es elemento i de clave
+        fin
+        si c es 32
+            si larga es mayor o igual que 4
+                golpes es por_tope con golpes y 20000
+            si no si larga es mayor que 0
+                golpes es por_tope con golpes y 200
+            fin
+            larga es 0
+            blancos es blancos mas 1
+        si no si de_palabra con c
+            larga es larga mas 1
+        si no
+            devuelve TOPE_GOLPES
+        fin
+    fin
+    si blancos es menor que 2
+        devuelve TOPE_GOLPES
+    fin
+    devuelve golpes
+fin
+
+funcion intentos_para con clave y mide
+    rango es rango_comun con clave y mide
+    si rango es mayor que 0
+        devuelve rango por 2
+    fin
+    detras es 0
+    mientras detras es menor que mide y (elemento mide menos detras de clave) es mayor o igual que 48 y (elemento mide menos detras de clave) es menor o igual que 57
+        detras es detras mas 1
+    fin
+    si detras es mayor que 0 y detras es menor o igual que 4 y detras es menor que mide
+        rango es rango_comun con clave y mide menos detras
+        si rango es mayor que 0
+            golpes es rango por 2
+            para cada i desde 1 hasta detras
+                golpes es golpes por 10
+            fin
+            devuelve golpes
+        fin
+    fin
+    golpes es intentos_por_letras con clave y mide
+    palabras es intentos_por_palabras con clave y mide
+    si palabras es menor que golpes
+        golpes es palabras
+    fin
+    letras es mide menos detras
+    si detras es menor o igual que 4 y (todo_de_palabra con clave y letras)
+        palabra es 2
+        para cada i desde 1 hasta letras
+            palabra es por_tope con palabra y 26
+        fin
+        para cada i desde 1 hasta detras
+            palabra es por_tope con palabra y 10
+        fin
+        si palabra es menor que golpes
+            golpes es palabra
+        fin
+    fin
+    devuelve golpes
+fin
+
+funcion pinta_cuanto con n y una y varias
+    si n es 1
+        pinta con una
+    si no
+        pinta_numero con n
+        pinta con " "
+        pinta con varias
+    fin
+fin
+
+funcion pinta_lo_que_tardan con segundos
+    si segundos es menor que 1
+        pinta con "menos de un segundo"
+    si no si segundos es menor que 60
+        pinta_cuanto con segundos y "un segundo" y "segundos"
+    si no si segundos es menor que 3600
+        pinta_cuanto con (cociente con segundos y 60) y "un minuto" y "minutos"
+    si no si segundos es menor que 86400
+        pinta_cuanto con (cociente con segundos y 3600) y "una hora" y "horas"
+    si no si segundos es menor que UN_ANO
+        pinta_cuanto con (cociente con segundos y 86400) y "un día" y "días"
+    si no si segundos es menor que UN_ANO por 1000
+        pinta_cuanto con (cociente con segundos y UN_ANO) y "un año" y "años"
+    si no
+        pinta con "más de mil años"
+    fin
+fin
+
+funcion juzga_la_clave con clave y mide
+    golpes es intentos_para con clave y mide
+    segundos es cociente con golpes y (2 por GOLPES_POR_SEGUNDO)
+    comun es (rango_comun con clave y mide) es mayor que 0
+    si comun
+        pon_color con ROJO_CLARO y NEGRO
+        pinta_linea con "  Es de las más usadas: de las primeras que se prueban."
+    si no si segundos es menor que 86400
+        pon_color con ROJO_CLARO y NEGRO
+        pinta con "  Floja"
+    si no si segundos es menor que UN_ANO por 100
+        pon_color con AMARILLO y NEGRO
+        pinta con "  Regular"
+    si no
+        pon_color con VERDE_CLARO y NEGRO
+        pinta con "  Buena"
+    fin
+    si no comun
+        pinta con ": probando desde fuera, la sacarían en "
+        pinta_lo_que_tardan con segundos
+        pinta_linea con "."
+    fin
+    si segundos es menor que UN_ANO por 100
+        pinta_linea con "  Mejor más larga: tres o cuatro palabras que no vayan juntas."
+    fin
+    pon_color con GRIS y NEGRO
+fin
+
 funcion termina_clave
     comparte modo_clave y primera_mide y clave_mide
     si modo_clave es CLAVE_ABRE
@@ -12317,9 +12590,16 @@ funcion termina_clave
             elemento i de clave_escrita es 0
         fin
         clave_mide es 0
+        juzga_la_clave con clave_primera y primera_mide
+        pinta_linea con "  Si prefieres otra, Intro sin escribir nada y no cambio nada."
         avisa_mayus
         pinta con "  Repítela: "
         modo_clave es CLAVE_REPITE
+        devuelve nada
+    fin
+    si clave_mide es 0
+        pinta_linea con "  Nada cambia."
+        acaba_clave
         devuelve nada
     fin
     iguales es clave_mide es primera_mide
@@ -12399,7 +12679,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 39"
+    pinta con "día 40"
     pon_color con GRIS y NEGRO
 fin
 

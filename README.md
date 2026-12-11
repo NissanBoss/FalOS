@@ -488,6 +488,18 @@ registro apunta a qué hora. Si tienes puesto Bloq Mayús, la pantalla bloqueada
 te lo dice antes de que gastes un intento, y la consola también, antes de
 pedirte una contraseña.
 
+Al ponerla o cambiarla, FalOS mide la contraseña: te dice si es de las más
+usadas, y si no, si es floja, regular o buena y cuánto tardaría en sacarla
+alguien que copie lo cifrado y pruebe desde fuera. Cuenta con 100.000 intentos
+por segundo, una docena de RTX 4090: hashcat 7 hace 1703 por segundo con
+Argon2id de 64 MiB en una
+([notas de hashcat 7.0.0](https://github.com/hashcat/hashcat/blob/master/docs/releases_notes_v7.0.0.md)),
+y con los 19 MiB y dos pasadas de FalOS cuesta unas cinco veces menos. Mira la
+lista de las más usadas, las secuencias como `abc`, `123` o `qwerty`, las
+palabras con mayúscula delante y cifras detrás, y las frases con espacios, que
+cuenta por palabras y no por letras. No te obliga a nada, y lo que dice no sale
+por el puerto serie.
+
 Y si alguien mira por encima de tu hombro, Ctrl+Espacio tapa la pantalla al
 momento, sin bloquearla: para volver no hace falta la contraseña, basta con
 pulsarlo otra vez. Tapada, solo se ve la barra con la hora. Los programas siguen,
@@ -736,6 +748,10 @@ Pulsa Bloq Mayús: la luz del teclado se enciende y se apaga. Con él puesto,
 pon una contraseña: la consola avisa antes de pedirla. Bloquea: sin Bloq Mayús
 no hay aviso, con él sí, y tu contraseña escrita así no entra. Quítalo: el
 aviso se va y entra. Y lo mismo con un teclado USB.
+Pon de contraseña `123456`, `Contraseña2024`, `Elefante7` y `perro gato casa`:
+FalOS dice de cada una lo mismo que una copia del cálculo en Python, y con Intro
+sin nada al repetirla no pone ninguna. Pon `tR7.kq2-`: dice buena, y es la que
+abre el pendrive desde fuera. Nada de lo que dice sale por el puerto serie.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -824,6 +840,10 @@ vive en él.
 - **Si olvidas la contraseña, se acabó.** No hay otra forma de abrirlo. Y quien se
   lo lleve puede probar contraseñas sin parar, en otro ordenador más rápido:
   Argon2id lo hace caro, pero una corta cae.
+- **El medidor no tiene diccionario.** Una palabra corriente sin espacios, o
+  dos pegadas, le parecen mejores de lo que son: no sabe que existen. Y los
+  tiempos son de hoy y de una docena de tarjetas: con más dinero, o dentro de
+  unos años, salen menos.
 - **Las diez contraseñas solo cuentan dentro de FalOS.** Quien copie el pendrive
   prueba las que quiera en su ordenador, sin FalOS y sin contador, y la cuenta va
   sin firmar en la página 0: se pone a cero con un editor. Lo que para eso es un

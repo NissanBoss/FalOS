@@ -2,6 +2,33 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 40: el medidor de contraseña
+
+![FalOS mide una contraseña nueva y dice cuánto tardarían en sacarla](capturas/dia-40.png)
+
+**Lo que hay.** Al poner o cambiar la contraseña, FalOS te dice si es floja,
+regular o buena, y cuánto tardaría en sacarla alguien que copie lo cifrado y
+pruebe desde fuera. Si es de las más usadas, te lo dice. Y si prefieres otra,
+Intro sin nada al repetirla y no cambia nada.
+
+**Lo que se aprende.** El tiempo sale de un número real: hashcat 7 prueba 1703
+contraseñas por segundo con Argon2id de 64 MiB en una RTX 4090. Con los 19 MiB
+y dos pasadas de FalOS cuesta unas cinco veces menos, y FalOS cuenta con
+100.000 por segundo, una docena de tarjetas así. Y no basta con la longitud:
+doce letras iguales salen en nada, y tres palabras con espacios se adivinan por
+palabras, no por letras.
+
+**Lo que falló.** El medidor tiene una copia en Python, y la prueba comprueba
+que los dos dicen lo mismo. Al pasarle una lista a la copia salieron tres
+fallos: una palabra al azar en minúsculas salía al instante, las cifras
+contaban como letras, y "Elefante7" le parecía buena por la mayúscula y la
+cifra. Ahora una palabra con mayúscula delante y cifras detrás se cuenta como
+lo que es.
+
+**Lo que queda.** No tiene diccionario: una palabra corriente sin espacios, o
+dos pegadas, le parecen mejores de lo que son. Y no te obliga: si quieres una
+floja, la pones.
+
 ## Día 39: aviso de Bloq Mayús
 
 ![FalOS bloqueado, avisando de que Bloq Mayús está puesto](capturas/dia-39.png)

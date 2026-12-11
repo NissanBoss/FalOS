@@ -44,6 +44,7 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    sin que al entrar salga la hora. O sacar algo de lo de antes con la
    contraseña de pánico, en el pendrive o en la memoria. O que compruebe una
    contraseña antes de que acabe su espera, también apagando y arrancando.
+   O sacar del puerto serie algo de lo que el medidor dice de tu contraseña.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se
