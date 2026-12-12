@@ -2,6 +2,31 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 41: un mensaje en la pantalla bloqueada
+
+![FalOS bloqueado, con un mensaje para quien lo encuentre](capturas/dia-41.png)
+
+**Lo que hay.** Como en los móviles: `cerrojo mensaje` y una línea tuya, y la
+pantalla bloqueada la enseña encima del candado, también al arrancar, antes de
+la contraseña. Para quien se encuentre el ordenador. `cerrojo mensaje` sin nada
+lo quita, y la contraseña de pánico lo borra con lo demás.
+
+**Lo que se aprende.** Lo que se enseña antes de la contraseña no puede ir
+cifrado, porque la llave sale de la contraseña. Pero sí puede ir firmado: el
+mensaje está en la cabecera de la copia, dentro de lo que cubre la firma. Antes
+de entrar FalOS no la puede comprobar y enseña lo que hay. Al entrar, compara lo
+que enseñó con la copia que cuadra, y si alguien lo había cambiado, lo dice.
+
+**Lo que falló.** Para quitar los espacios del final recorría la orden con
+`para cada i desde 1 hasta escritas`. Con `cerrojo mensaje` sin nada,
+`escritas` es 0, y en Fal ese bucle no se salta: cuenta hacia atrás, 1 y 0. El
+núcleo fue a mirar la letra 0 de la orden y se paró. La prueba lo pilló en el
+primer arranque; ahora es un `mientras`, que con 0 no entra.
+
+**Lo que queda.** Quien cambie los bytes del pendrive consigue que, hasta que
+entres, la pantalla diga lo que él quiera. Y el mensaje lo lee cualquiera que
+tenga el pendrive, sin encenderlo.
+
 ## Día 40: el medidor de contraseña
 
 ![FalOS mide una contraseña nueva y dice cuánto tardarían en sacarla](capturas/dia-40.png)

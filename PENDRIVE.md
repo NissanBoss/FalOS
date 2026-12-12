@@ -45,7 +45,10 @@ Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 | 344 | 16 | Otra sal, para tu contraseña. |
 | 360 | 32 | La primera mitad de la huella de tu contraseña con esa sal. |
 | 392 | 32 | La llave del FalOS vacío, en XOR con la segunda mitad de esa huella. |
-| 424 | 88 | Ceros. |
+| 424 | 4 | `MEN1`, si tiene mensaje para la pantalla bloqueada. Si no, ceros. |
+| 428 | 1 | Cuántos bytes tiene, de 1 a 80. |
+| 429 | 80 | El mensaje, en la página de códigos 437, sin cifrar, y ceros detrás. |
+| 509 | 3 | Ceros. |
 | 512 | 15.872 | Lo guardado, cifrado. |
 
 La huella son 64 bytes de Argon2id versión 1.3: 19.456 bloques de 1 KiB, 2
@@ -57,6 +60,11 @@ texto `pendrive:`. Los 32 primeros bytes cifran con ChaCha20 (RFC 8439, empezand
 a contar en 1), y los 32 últimos firman. La firma es BLAKE2b de 32 bytes de los
 16.384 de la copia, con el hueco de la firma a cero, así que cubre también la
 cabecera.
+
+El mensaje va sin cifrar porque FalOS lo enseña antes de saber la contraseña.
+Al arrancar lo saca de la copia con el número mayor, sin mirar la firma, que
+pide la llave. Al entrar, compara el que enseñó con el de la copia que cuadra,
+y si no es el mismo lo dice.
 
 ## Lo guardado, ya sin cifrar
 

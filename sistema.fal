@@ -1628,6 +1628,7 @@ O_SELLA_PENDRIVE es 37
 O_COPIA_PENDRIVE es 38
 O_CODIGO_CERROJO es 39
 O_PANICO_CERROJO es 40
+O_MENSAJE_CERROJO es 41
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -1917,6 +1918,13 @@ llave_vacia es region con panico_en mas 640 y 32
 ahora_mide es 0
 hay_panico es falso
 para_panico es falso
+TOPE_LETRERO es 85
+LARGO_LETRERO es 80
+MARCA_LETRERO es "MEN1"
+letrero_en es pide_pagina
+letrero es region con letrero_en y TOPE_LETRERO
+letrero_visto es region con letrero_en mas 128 y TOPE_LETRERO
+hay_letrero es falso
 gpt_ventana es 0
 gpt_entradas es 0
 gpt_cuantas es 0
@@ -2736,6 +2744,13 @@ funcion pinta_cerrojo
     fin
     copia_region con lo_que_se_ve y 1 y pantalla y 1 y ANCHO
     pon_frase_en_vista con 9 y 31 y "FalOS está bloqueado" y (NEGRO por 16 mas BLANCO) por 256
+    si hay_letrero
+        largo es elemento 5 de letrero
+        sangria es cociente con (ANCHO menos largo) y 2
+        para cada i desde 1 hasta largo
+            pon_en_vista con 6 y sangria mas i y (NEGRO por 16 mas CIAN_CLARO) por 256 mas (elemento 5 mas i de letrero)
+        fin
+    fin
     pon_frase_en_vista con 12 y 25 y "Contraseña:" y fondo
     i es 1
     mientras i es menor o igual que clave_mide
@@ -4378,7 +4393,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_PANICO_CERROJO o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_MENSAJE_CERROJO o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4504,6 +4519,8 @@ funcion haz_la_orden
         pide_el_codigo
     si no si codigo es O_PANICO_CERROJO
         pide_el_panico
+    si no si codigo es O_MENSAJE_CERROJO
+        pon_el_letrero
     fin
     vuelve_la_consola
 fin
@@ -8862,6 +8879,9 @@ funcion escribe_ranura con r
     si hay_panico
         copia_region con pen_sobre y 261 y panico y 1 y TOPE_PANICO
     fin
+    si hay_letrero
+        copia_region con pen_sobre y 425 y letrero y 1 y TOPE_LETRERO
+    fin
     copia_region con pen_sobre y MIDE_SOBRE mas 1 y pen_copia y 1 y MIDE_CARGA
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas MIDE_RANURA mas 96 y 12) y pen_sobre y MIDE_SOBRE mas 1 y MIDE_CARGA
@@ -9375,6 +9395,14 @@ funcion abre_pendrive
     copia_region con rescate y 1 y pen_lectura y 177 y TOPE_RESCATE
     hay_panico es lleva_panico con pen_lectura
     copia_region con panico y 1 y pen_lectura y 261 y TOPE_PANICO
+    copia_region con letrero_visto y 1 y letrero y 1 y TOPE_LETRERO
+    lee_letrero con pen_lectura
+    otro_letrero es falso
+    para cada i desde 1 hasta TOPE_LETRERO
+        si (elemento i de letrero_visto) no es igual a (elemento i de letrero)
+            otro_letrero es verdadero
+        fin
+    fin
     claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas 2 por MIDE_RANURA mas 96 y 12) y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
     olvida_claves_programa
@@ -9395,6 +9423,18 @@ funcion abre_pendrive
         pon_color con GRIS y NEGRO
         pinta_linea con ""
     fin
+    si otro_letrero
+        si buena es igual a pen_mejor
+            pinta_linea con ""
+        fin
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  El mensaje de la pantalla bloqueada no era el que pusiste: alguien lo ha"
+        pinta_linea con "  cambiado en el pendrive o se ha estropeado. Ya está otra vez el tuyo."
+        pon_color con GRIS y NEGRO
+        pinta_linea con ""
+        al_serie con "cerrojo: mensaje cambiado"
+        escribe ""
+    fin
     malos es vuelca_pendrive
     si malos es mayor que 0
         pon_color con AMARILLO y NEGRO
@@ -9409,6 +9449,83 @@ funcion abre_pendrive
     escribe pen_seq
     lee_siempre
     comprueba_el_falos
+fin
+
+funcion lee_letrero con hoja
+    comparte hay_letrero
+    copia_region con letrero y 1 y hoja y 425 y TOPE_LETRERO
+    largo es elemento 5 de letrero
+    hay_letrero es falso
+    si (lleva_esta con letrero y 1 y MARCA_LETRERO) y largo es mayor que 0 y largo es menor o igual que LARGO_LETRERO
+        hay_letrero es verdadero
+        para cada i desde 6 hasta 5 mas largo
+            si (elemento i de letrero) es menor que 32
+                hay_letrero es falso
+            fin
+        fin
+    fin
+    si no hay_letrero
+        para cada i desde 1 hasta TOPE_LETRERO
+            elemento i de letrero es 0
+        fin
+    fin
+fin
+
+funcion pon_el_letrero
+    comparte hay_letrero
+    si invitado
+        pinta_linea con "  En modo invitado no se toca el mensaje."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si pen_estado no es igual a PEN_ABIERTO o no hay_llave
+        pinta_linea con "  Solo con el pendrive abierto con tu contraseña. Mira: pendrive"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    largo es 0
+    i es 1
+    mientras i es menor o igual que escritas
+        si (elemento i de orden) no es igual a 32
+            largo es i
+        fin
+        i es i mas 1
+    fin
+    si largo es 0 y no hay_letrero
+        pinta_linea con "  No hay mensaje que quitar. Para poner uno, por ejemplo:"
+        pinta_linea con "  cerrojo mensaje Si lo encuentras, llama al 600 000 000"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    copia_region con letrero_visto y 1 y letrero y 1 y TOPE_LETRERO
+    habia es hay_letrero
+    para cada i desde 1 hasta TOPE_LETRERO
+        elemento i de letrero es 0
+    fin
+    hay_letrero es largo es mayor que 0
+    si hay_letrero
+        pon_esta con letrero y 1 y MARCA_LETRERO
+        elemento 5 de letrero es largo
+        copia_region con letrero y 6 y orden y 1 y largo
+    fin
+    hecho es escribe_pendrive con verdadero
+    si hecho es menor que 0
+        copia_region con letrero y 1 y letrero_visto y 1 y TOPE_LETRERO
+        hay_letrero es habia
+        fallo_de_disco con hecho
+        pinta_linea con "  No lo he guardado, así que todo sigue como estaba."
+        devuelve nada
+    fin
+    al_serie con "cerrojo: mensaje "
+    escribe largo
+    si hay_letrero
+        pinta_linea con "  Puesto. Sale en la pantalla bloqueada, también al arrancar, antes de"
+        pinta_linea con "  la contraseña. No va cifrado: lo lee cualquiera que tenga el pendrive."
+        pinta_linea con "  Para quitarlo: cerrojo mensaje"
+    si no
+        pinta_linea con "  Quitado: la pantalla bloqueada ya no dice nada tuyo."
+    fin
+    pinta_linea con ""
 fin
 
 funcion mira_el_pendrive
@@ -9455,6 +9572,7 @@ funcion mira_el_pendrive
                 hay_rescate es lleva_esta con hoja y 177 y MARCA_RESCATE
                 copia_region con panico y 1 y hoja y 261 y TOPE_PANICO
                 hay_panico es lleva_panico con hoja
+                lee_letrero con hoja
             fin
         fin
     fin
@@ -9875,7 +9993,7 @@ funcion sigue_la_copia
 fin
 
 funcion borra_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico y hay_letrero
     si invitado
         pinta_linea con "  En modo invitado no toco el pendrive."
         pinta_linea con ""
@@ -9899,6 +10017,10 @@ funcion borra_pendrive
     hay_sello es falso
     hay_rescate es falso
     hay_panico es falso
+    hay_letrero es falso
+    para cada i desde 1 hasta TOPE_LETRERO
+        elemento i de letrero es 0
+    fin
     para cada h desde 1 hasta CUPO_HECHOS
         elemento h de hechos_en_disco es 0
     fin
@@ -12035,7 +12157,7 @@ funcion olvida_lo_del_pen
 fin
 
 funcion entra_de_cero
-    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada
+    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero
     para cada i desde 5 hasta TOPE_CERROJO
         elemento i de cerrojo es elemento 80 mas i de panico
     fin
@@ -12046,6 +12168,10 @@ funcion entra_de_cero
     hay_rescate es falso
     para cada i desde 1 hasta TOPE_RESCATE
         elemento i de rescate es 0
+    fin
+    hay_letrero es falso
+    para cada i desde 1 hasta TOPE_LETRERO
+        elemento i de letrero es 0
     fin
     desactiva_interrupciones
     para cada t desde 1 hasta MAX_TAREAS
@@ -12679,7 +12805,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 40"
+    pinta con "día 41"
     pon_color con GRIS y NEGRO
 fin
 

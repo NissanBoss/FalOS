@@ -500,6 +500,16 @@ palabras con mayúscula delante y cifras detrás, y las frases con espacios, que
 cuenta por palabras y no por letras. No te obliga a nada, y lo que dice no sale
 por el puerto serie.
 
+Como en los móviles, la pantalla bloqueada puede llevar una línea tuya, para
+quien se encuentre el ordenador: `cerrojo mensaje Si lo encuentras, llama al
+600 000 000`. Sale encima del candado, también al arrancar, antes de pedir la
+contraseña, y `cerrojo mensaje` sin nada lo quita. Va en la cabecera de las dos
+copias del pendrive, sin cifrar, porque hay que enseñarlo antes de tener la
+llave; pero entra en la firma, así que al abrirlo FalOS compara el que enseñó
+con el de la copia que cuadra y, si alguien lo cambió en el pendrive, te lo dice
+y vuelve a poner el tuyo. No sale por el puerto serie, solo cuántas letras
+tiene, y la contraseña de pánico lo borra con lo demás.
+
 Y si alguien mira por encima de tu hombro, Ctrl+Espacio tapa la pantalla al
 momento, sin bloquearla: para volver no hace falta la contraseña, basta con
 pulsarlo otra vez. Tapada, solo se ve la barra con la hora. Los programas siguen,
@@ -752,6 +762,11 @@ Pon de contraseña `123456`, `Contraseña2024`, `Elefante7` y `perro gato casa`:
 FalOS dice de cada una lo mismo que una copia del cálculo en Python, y con Intro
 sin nada al repetirla no pone ninguna. Pon `tR7.kq2-`: dice buena, y es la que
 abre el pendrive desde fuera. Nada de lo que dice sale por el puerto serie.
+Pon un mensaje: va igual en las dos copias y sale al bloquear y al arrancar,
+antes de la contraseña, en su color. Cambia `600` por `699` en la copia buena
+con un editor: al arrancar se ve el falso, y al entrar FalOS dice que no era el
+tuyo y vuelve el de verdad. `cerrojo mensaje` sin nada lo quita de las dos, y la
+de pánico también.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -880,6 +895,11 @@ vive en él.
 - **Tapar no es bloquear.** Quien se siente delante la destapa con Ctrl+Espacio,
   sin contraseña. Es para el que mira de lejos, no para el que se sienta: para
   ese, `bloquea`.
+- **El mensaje lo lee cualquiera, y antes de entrar puede ser falso.** Va sin
+  cifrar en el pendrive, así que no pongas nada que no enseñarías: quien lo
+  coja lo lee sin encenderlo. Y FalOS solo lo puede comprobar con la llave:
+  quien cambie los bytes consigue que la pantalla bloqueada diga otra cosa
+  hasta que entres. Al entrar te enteras, pero quien lo encontró ya lo ha leído.
 - **La contraseña de pánico no es invisible.** Quien mire los bytes del pendrive
   ve que lleva una, y quien conozca FalOS sabe que existe. Sirve contra quien te
   obliga delante de la pantalla, no contra quien copió el pendrive antes: esa
