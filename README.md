@@ -557,8 +557,14 @@ la enciende. Con `rompe red`, el controlador le pide a la tarjeta que mande el
 núcleo por el cable, y no sale.
 
 FalOS no envía nada al arrancar: ni DHCP, ni anuncios, ni una sola trama. La
-dirección de fábrica de la Intel no la usa nunca: se inventa una en cada arranque, y
-otra si mueves el cable. Cuando haces `ping`, o dejas a un programa conectarse, le
+dirección de fábrica de la tarjeta no la usa nunca, ni la de la Intel ni la de la
+NE2000, que su controlador ya ni lee: se inventa una en cada arranque, y otra si
+mueves el cable. Y si quieres ser otro sin reiniciar, `red nueva` se inventa otra
+al momento y olvida la IP que te dieron, sin mandar nada: la próxima vez que
+salgas, la red ve un ordenador que no ha visto nunca, y te da otra. La NE2000 de
+QEMU deja pasar solo lo que va a su dirección de fábrica, aunque le pongas otra,
+así que esa tarjeta lo coge todo y es el núcleo quien tira lo que no va a la
+suya. Cuando haces `ping`, o dejas a un programa conectarse, le
 pide una dirección a la red por DHCP diciendo lo mínimo, sin nombre ni marca
 ([RFC 7844](https://www.rfc-editor.org/rfc/rfc7844)), y desconfía de lo que le
 contesten. [Tails](https://tails.net/contribute/design/MAC_address/) y
@@ -593,6 +599,8 @@ ping
 ping 10.0.2.99
 lanza escucha
 red
+red nueva
+ping
 registro
 ```
 
@@ -663,6 +671,9 @@ UDP, a 10.0.2.3, con las sumas de control bien, y que hacia los servidores de
 `chivato` no ha salido ni una pregunta ARP. Con la Intel hace lo mismo, y además
 mira que la dirección de fábrica no aparece en ninguna trama, que quitar el cable
 le cambia la cara, que sin IOMMU no se enciende y que `rompe red` no saca el núcleo.
+Con `red nueva`, en la Intel y en la NE2000, mira que no sale ninguna trama al
+cambiar, que después todas llevan la cara nueva y ninguna la de antes, y que la
+red le da otra IP.
 Y le pone delante una red falsa que le miente de 39 maneras. Le da archivos que mienten sobre lo que son, y le conecta discos
 hechos para romperlo. Abre cuatro ventanas, mira que cada una lleva su color y
 cierra dos con el ratón. Juega a la serpiente con `disfraz` abierto al lado, y
@@ -905,6 +916,12 @@ vive en él.
   obliga delante de la pantalla, no contra quien copió el pendrive antes: esa
   copia sigue abriéndose con tu contraseña, como la que hiciste con `pendrive
   copia`.
+- **Otra dirección no te hace otro.** `red nueva` cambia lo que la red usa para
+  reconocer al ordenador, pero no lo que dice que es FalOS: el `ping` lleva su
+  nombre dentro, el DHCP pregunta siempre lo mismo y la dirección inventada se
+  nota que lo es, como la de los móviles. En una red con un solo FalOS, sigue
+  siendo el mismo. Y lo que se ve desde fuera, la IP pública del router, no
+  cambia.
 - **Las horas de los intentos son un chivato, no una prueba.** Van sin cifrar ni
   firmar en el pendrive, porque FalOS las apunta antes de saber la contraseña, y
   quien lo abra con un editor las borra, igual que la cuenta de los diez. La hora

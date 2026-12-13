@@ -100,12 +100,6 @@ funcion arranca
     pon con SUCESOS y 255
     pon con RECIBE_QUE y 32
     pon con ENVIA_COMO y 2
-    copia_desde con 0 y 12 y LEYENDO
-    para cada i desde 1 hasta 6
-        elemento 2 mas i de buzon es mira con DATOS
-        mira con DATOS
-    fin
-    espera_suceso con COPIA_HECHA
     pon con PAGINA_ENVIO y ENVIO
     pon con EMPIEZA_ANILLO y PRIMERA
     pon con ACABA_ANILLO y ULTIMA
@@ -121,7 +115,7 @@ funcion arranca
     pon con MANDO y EN_MARCHA
     pon con SUCESOS y 255
     pon con ENVIA_COMO y 0
-    pon con RECIBE_QUE y 4
+    pon con RECIBE_QUE y 20
     devuelve 6
 fin
 

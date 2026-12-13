@@ -1629,6 +1629,7 @@ O_COPIA_PENDRIVE es 38
 O_CODIGO_CERROJO es 39
 O_PANICO_CERROJO es 40
 O_MENSAJE_CERROJO es 41
+O_RED_NUEVA es 42
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -4393,7 +4394,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_MENSAJE_CERROJO o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_RED_NUEVA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4501,6 +4502,8 @@ funcion haz_la_orden
         orden_ping con 1
     si no si codigo es O_RED
         orden_red
+    si no si codigo es O_RED_NUEVA
+        red_nueva
     si no si codigo es O_TABLAS
         orden_tablas
     si no si codigo es O_DMA
@@ -6888,6 +6891,7 @@ mi_mac es region con red_en y 6
 mac_destino es region con red_en mas 8 y 6
 todos es region con red_en mas 16 y 6
 mac_pregunta es region con red_en mas 24 y 6
+mac_vieja es region con red_en mas 32 y 6
 ip_texto es region con red_en mas 64 y 16
 conexion es region con red_en mas 128 y 64
 aviso_ip es region con red_en mas 192 y 16
@@ -6943,12 +6947,12 @@ funcion pide_a_la_red con peticion
         si red_de_pch
             elemento 1 de buzon es 1
         fin
-        si peticion es ORDEN_ARRANCA_RED
-            copia_region con buzon y 3 y mi_mac y 1 y 6
-        fin
     si no
         elemento 1 de buzon es cociente con puerto_red y 256
         elemento 2 de buzon es puerto_red resto 256
+    fin
+    si peticion es ORDEN_ARRANCA_RED
+        copia_region con buzon y 3 y mi_mac y 1 y 6
     fin
     desactiva_interrupciones
     red_lista es falso
@@ -6985,7 +6989,7 @@ funcion asegura_red
     si (elemento TAREA_RED de generaciones) es red_arrancada
         devuelve 0
     fin
-    si red_como es RED_ENCENDIDA y (elemento 1 de mi_mac) es 0
+    si (elemento 1 de mi_mac) es 0
         inventa_mac
     fin
     si red_como es RED_ENCENDIDA
@@ -6998,9 +7002,6 @@ funcion asegura_red
     hecho es pide_a_la_red con ORDEN_ARRANCA_RED
     si hecho es menor que 0
         devuelve hecho
-    fin
-    si no (red_como es RED_ENCENDIDA)
-        copia_region con mi_mac y 1 y buzon_red y 3 y 6
     fin
     red_arrancada es elemento TAREA_RED de generaciones
     al_serie con "red: tarjeta en marcha"
@@ -7120,14 +7121,31 @@ funcion envia_eco con numero
     devuelve envia_trama con 42 mas largo de DATOS_PING
 fin
 
+funcion va_para_mi con zona
+    a_mi es verdadero
+    a_todos es verdadero
+    para cada i desde 1 hasta 6
+        si (elemento 512 mas i de zona) no es igual a (elemento i de mi_mac)
+            a_mi es falso
+        fin
+        si (elemento 512 mas i de zona) no es igual a 255
+            a_todos es falso
+        fin
+    fin
+    devuelve a_mi o a_todos
+fin
+
 funcion mira_lo_que_llega
     comparte tramas_recibidas
     largo es pide_a_la_red con ORDEN_RECIBE_RED
     si largo es menor que 42 o largo es mayor que TOPE_TRAMA
         devuelve LLEGA_NADA
     fin
-    tramas_recibidas es tramas_recibidas mas 1
     zona es buzon_red
+    si no (va_para_mi con zona)
+        devuelve LLEGA_NADA
+    fin
+    tramas_recibidas es tramas_recibidas mas 1
     lleva es numero_de con zona y 525 y 2
     si lleva es 2054 y mi_ip no es igual a 0 y (numero_de con zona y 551 y 4) es mi_ip
         operacion es numero_de con zona y 533 y 2
@@ -8479,6 +8497,46 @@ funcion pinta_al_reves con zona y sitio
         pinta_byte con elemento sitio mas i de zona
         i es i menos 1
     fin
+fin
+
+funcion red_nueva
+    comparte red_arrancada
+    si no hay_red
+        sin_tarjeta
+        devuelve nada
+    fin
+    copia_region con mac_vieja y 1 y mi_mac y 1 y 6
+    habia es red_arrancada no es igual a 0
+    si red_como es RED_ENCENDIDA
+        olvida_direccion
+    si no
+        red_arrancada es 0
+        inventa_mac
+    fin
+    si habia
+        hecho es asegura_red
+        si hecho es menor que 0
+            fallo_de_red con hecho
+            devuelve nada
+        fin
+    fin
+    al_serie con "red: nueva"
+    escribe ""
+    si (elemento 1 de mac_vieja) no es igual a 0
+        pinta con "  Era "
+        pinta_mac con mac_vieja
+        pinta_linea con " en la red."
+    fin
+    pinta con "  Ahora soy "
+    pinta_mac con mi_mac
+    pinta_linea con ", inventada ahora mismo. No he mandado nada."
+    si red_como es RED_ENCENDIDA
+        pinta_linea con "  La dirección IP que me dieron la he olvidado: la próxima vez que salga,"
+        pinta_linea con "  pido otra con esta cara nueva, como si fuera otro ordenador."
+    si no
+        pinta_linea con "  La IP sigue siendo 10.0.2.15: con la NE2000, la misma que QEMU da a todos."
+    fin
+    pinta_linea con ""
 fin
 
 funcion orden_red
@@ -12805,7 +12863,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 41"
+    pinta con "día 42"
     pon_color con GRIS y NEGRO
 fin
 

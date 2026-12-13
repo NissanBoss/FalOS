@@ -15,7 +15,9 @@ Un programa que corra en FalOS y consiga una de estas cosas:
 1. **Leer lo que no es suyo.** Lo que guardó otro programa, aunque esté cifrado, o
    las teclas que escribes en otra ventana.
 2. **Salir a la red sin permiso.** Mandar una sola trama sin que escribas `deja`, o
-   hablar con una dirección distinta de la que le dejaste.
+   hablar con una dirección distinta de la que le dejaste. O que salga una trama
+   con la dirección de fábrica de la tarjeta, o, después de `red nueva`, con la
+   de antes.
 3. **Guardar sin permiso.** Escribir en el disco sin tu `deja`, o pisar lo que
    guardó otro programa.
 4. **Leer el portapapeles.** Ver lo que copiaste con Ctrl+C sin que tú se lo pegues.

@@ -65,6 +65,7 @@ O_COPIA_PENDRIVE es 38
 O_CODIGO_CERROJO es 39
 O_PANICO_CERROJO es 40
 O_MENSAJE_CERROJO es 41
+O_RED_NUEVA es 42
 
 MESA es 807395328
 LARGO_ORDEN es 70
@@ -376,6 +377,8 @@ funcion ejecuta
         pide con O_PING y 6
     si no si es_orden con "red"
         pide con O_RED y 0
+    si no si es_orden con "red nueva"
+        pide con O_RED_NUEVA y 0
     si no si es_orden con "dma"
         pide con O_DMA y 0
     si no si es_orden con "usb"
@@ -431,6 +434,7 @@ funcion ayuda
     renglon con "" y GRIS
     renglon con "  ping           prueba la red con la salida, o ping X con otra dirección" y GRIS
     renglon con "  red            la tarjeta, y cuánto ha salido por ella" y GRIS
+    renglon con "  red nueva      otra dirección MAC y otra IP, sin reiniciar" y GRIS
     renglon con "  dma            si un aparato puede leer mi memoria por su cuenta" y GRIS
     renglon con "  usb            lo que hay enchufado, y a qué teclados hago caso" y GRIS
     renglon con "  pendrive       qué he guardado en él. pendrive borra lo llena de ceros" y GRIS

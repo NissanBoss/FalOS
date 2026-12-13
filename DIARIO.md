@@ -2,6 +2,34 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 42: otra cara en la red, sin reiniciar
+
+![FalOS cambia de dirección MAC con red nueva](capturas/dia-42.png)
+
+**Lo que hay.** Prometí para hoy una dirección MAC al azar en cada arranque, y
+al ir a hacerla vi que la Intel ya se la inventaba desde el día 24. Así que hoy
+va lo que faltaba: `red nueva` se inventa otra al momento y olvida la IP que te
+dio la red, sin mandar ni una trama. La próxima vez que salgas, la red ve un
+ordenador que no ha visto nunca. Y la NE2000 tampoco usa ya la de fábrica: su
+controlador ni la lee.
+
+**Lo que se aprende.** La dirección MAC es lo que usa una red para reconocerte:
+el router de casa, el de la biblioteca o el del bar apuntan qué dirección vino
+y cuándo. Si es la de fábrica, es la misma toda la vida de la tarjeta. Los
+móviles se inventan una por red desde hace años; un ordenador, casi nunca.
+
+**Lo que falló.** Con la NE2000 y la dirección nueva, el ping dejó de
+contestar. La captura lo decía claro: QEMU respondía a la dirección inventada y
+la tarjeta lo tiraba. La NE2000 de QEMU solo deja pasar lo que va a su dirección
+de fábrica, aunque en sus registros le pongas otra. Ahora esa tarjeta lo coge
+todo y es el núcleo quien tira lo que no va a la suya. Y las pruebas de la red
+de hace 27 días reconocían a FalOS por esa dirección de fábrica: ahora lo
+reconocen por no ser QEMU.
+
+**Lo que queda.** Otra dirección no te hace otro: el `ping` lleva el nombre de
+FalOS dentro, y la dirección inventada se nota que lo es. Y la IP pública del
+router no cambia.
+
 ## Día 41: un mensaje en la pantalla bloqueada
 
 ![FalOS bloqueado, con un mensaje para quien lo encuentre](capturas/dia-41.png)
