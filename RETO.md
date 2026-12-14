@@ -48,7 +48,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    contraseña antes de que acabe su espera, también apagando y arrancando.
    O sacar del puerto serie algo de lo que el medidor dice de tu contraseña.
    O cambiar el mensaje de la pantalla bloqueada en el pendrive sin que, al
-   entrar, FalOS lo diga.
+   entrar, FalOS lo diga. O, después de `apaga` o `reinicia`, encontrar en la
+   memoria del ordenador la llave o algo de lo que escribiste.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se

@@ -725,6 +725,12 @@ BIT_26 es 67108864
 BIT_25 es 33554432
 BIT_24 es 16777216
 TOPE_ACPI es 64 por MEGA
+apagar_puerto es 0
+apagar_valor es 0
+apagar_smi es 0
+apagar_activa es 0
+despedida es ""
+QUEDA_PARADO es 65535
 
 funcion por_ventana con hueco y fisica
     entradas es region con directorio_nucleo y 512 y 8
@@ -1243,6 +1249,7 @@ funcion prepara_iommu
 fin
 
 prepara_iommu
+como_se_apaga
 
 CLASE_XHCI es 787248
 CLASE_EHCI es 787232
@@ -1630,6 +1637,7 @@ O_CODIGO_CERROJO es 39
 O_PANICO_CERROJO es 40
 O_MENSAJE_CERROJO es 41
 O_RED_NUEVA es 42
+O_APAGA es 43
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -2625,7 +2633,9 @@ funcion ventana_en con renglon y c
 fin
 
 funcion compone
-    si bloqueado
+    si largo de despedida es mayor que 0
+        pinta_despedida
+    si no si bloqueado
         pinta_cerrojo
     si no si tapada
         pinta_tapada
@@ -4394,7 +4404,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_RED_NUEVA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_APAGA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4487,7 +4497,9 @@ funcion haz_la_orden
     si no si codigo es O_ROMPE
         estropea con 1 y AVISO_ROMPE
     si no si codigo es O_REINICIA
-        reinicia
+        reinicia con falso
+    si no si codigo es O_APAGA
+        reinicia con verdadero
     si no si codigo es O_CERROJO
         pon_cerrojo
     si no si codigo es O_BLOQUEA
@@ -4786,41 +4798,261 @@ fin
 
 avisado_de_reiniciar es falso
 
-funcion reinicia
+funcion reinicia con apagar
     comparte avisado_de_reiniciar
     si pen_debe y no avisado_de_reiniciar
         avisado_de_reiniciar es verdadero
         pon_color con AMARILLO y NEGRO
-        pinta_linea con "  Lo último no ha llegado al pendrive, y si reinicio se pierde. Enchúfalo,"
-        pinta_linea con "  o repite reinicia si te da igual."
+        si apagar
+            pinta_linea con "  Lo último no ha llegado al pendrive, y si apago se pierde. Enchúfalo,"
+            pinta_linea con "  o repite apaga si te da igual."
+        si no
+            pinta_linea con "  Lo último no ha llegado al pendrive, y si reinicio se pierde. Enchúfalo,"
+            pinta_linea con "  o repite reinicia si te da igual."
+        fin
         pon_color con GRIS y NEGRO
         pinta_linea con ""
         devuelve nada
     fin
+    si apagar
+        apaga_ya
+    fin
     reinicia_ya
 fin
 
+funcion como_se_apaga
+    comparte apagar_puerto y apagar_valor y apagar_smi y apagar_activa
+    rsdp es busca_rsdp
+    si rsdp es 0
+        escribe "apagar: sin ACPI"
+        devuelve nada
+    fin
+    facp es busca_tabla_acpi con rsdp y "FACP"
+    si facp es 0
+        escribe "apagar: sin FACP"
+        devuelve nada
+    fin
+    cabeza es region con (mira_acpi con facp) y 36
+    total es numero_en con cabeza y 5 y 4
+    si total es menor que 116 o total es mayor que PAGINA
+        escribe "apagar: FACP rara"
+        devuelve nada
+    fin
+    f es region con (mira_acpi con facp) y total
+    dsdt es numero_en con f y 41 y 4
+    si total es mayor o igual que 148
+        extendida es numero_en con f y 141 y 8
+        si extendida no es igual a 0
+            dsdt es extendida
+        fin
+    fin
+    puerto es numero_en con f y 65 y 4
+    smi es numero_en con f y 49 y 4
+    activa es elemento 53 de f
+    si puerto es 0 o puerto es mayor o igual que QUEDA_PARADO o dsdt es 0
+        escribe "apagar: sin PM1a"
+        devuelve nada
+    fin
+    dormir es tipo_de_s5 con dsdt
+    si dormir es menor que 0
+        escribe "apagar: sin _S5"
+        devuelve nada
+    fin
+    apagar_puerto es puerto
+    apagar_valor es dormir por 1024 mas 8192
+    si smi es mayor que 0 y smi es menor que 65536
+        apagar_smi es smi
+        apagar_activa es activa
+    fin
+    escribe "apagar: puerto " sin salto
+    escribe apagar_puerto
+    escribe "apagar: valor " sin salto
+    escribe apagar_valor
+fin
+
+funcion tipo_de_s5 con dsdt
+    cabeza es region con (mira_acpi con dsdt) y 36
+    total es numero_en con cabeza y 5 y 4
+    cabe es DOS_MEGAS menos dsdt resto DOS_MEGAS mas DOS_MEGAS
+    si total es menor que 40
+        devuelve 0 menos 1
+    fin
+    si total es mayor que cabe
+        total es cabe
+    fin
+    aml es region con (mira_acpi con dsdt) y total
+    i es 37
+    mientras i mas 10 es menor o igual que total
+        si (elemento i de aml) es 95 y firma_en con aml y i y "_S5_"
+            delante es elemento i menos 1 de aml
+            si (delante es 8 o (delante es 92 y (elemento i menos 2 de aml) es 8)) y (elemento i mas 4 de aml) es 18
+                j es i mas 5
+                j es j mas 1 mas cociente con (elemento j de aml) y 64
+                j es j mas 1
+                valor es elemento j de aml
+                si valor es 10
+                    valor es elemento j mas 1 de aml
+                fin
+                si valor es menor que 8
+                    devuelve valor
+                fin
+            fin
+        fin
+        i es i mas 1
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion apaga_ya
+    si apagar_puerto es 0
+        borra_y_sal con "No sé apagar este ordenador: borro la memoria y me paro." y QUEDA_PARADO y 0
+    fin
+    borra_y_sal con "Borro la memoria antes de apagar." y apagar_puerto y apagar_valor
+fin
+
 funcion reinicia_ya
+    borra_y_sal con "Borro la memoria antes de reiniciar." y 0 y 0
+fin
+
+funcion letras_de con texto
+    n es 0
+    para cada i desde 1 hasta largo de texto
+        si (elemento i de texto) es menor que 128 o (elemento i de texto) es mayor o igual que 192
+            n es n mas 1
+        fin
+    fin
+    devuelve n
+fin
+
+funcion pinta_despedida
+    fondo es (NEGRO por 16 mas NEGRO) por 256 mas 32
+    i es 1
+    mientras i es menor o igual que ANCHO por ALTO
+        elemento i de lo_que_se_ve es fondo
+        i es i mas 1
+    fin
+    copia_region con lo_que_se_ve y 1 y pantalla y 1 y ANCHO
+    pon_frase_en_vista con 11 y 41 menos (cociente con (letras_de con despedida) y 2) y despedida y (NEGRO por 16 mas BLANCO) por 256
+    detalle es "Programas, llaves, lo que escribiste y esta pantalla: todo a cero."
+    pon_frase_en_vista con 13 y 41 menos (cociente con (letras_de con detalle) y 2) y detalle y (NEGRO por 16 mas GRIS) por 256
+fin
+
+funcion para_el_dma
+    para cada bus desde 0 hasta 255
+        para cada ranura desde 0 hasta 31
+            si (lee_pci_en con bus y ranura y 0 y 0) resto 65536 no es igual a 65535
+                partes es 1
+                si ((cociente con (lee_pci_en con bus y ranura y 0 y 12) y 8388608) resto 2) es 1
+                    partes es 8
+                fin
+                parte es 0
+                mientras parte es menor que partes
+                    si (lee_pci_en con bus y ranura y parte y 0) resto 65536 no es igual a 65535
+                        orden es lee_pci_en con bus y ranura y parte y 4
+                        si ((cociente con orden y 4) resto 2) es 1
+                            pon_doble con PCI_DATOS y (orden resto 65536) menos 4
+                        fin
+                    fin
+                    parte es parte mas 1
+                fin
+            fin
+        fin
+    fin
+fin
+
+funcion apaga_la_pantalla
+    si memoria_de_video es 0
+        devuelve nada
+    fin
+    desde es memoria_de_video mas elemento VIDEO_INICIO de control
+    queda es (elemento VIDEO_PASO de control) por 4 por (elemento VIDEO_FILAS de control)
+    mientras queda es mayor que 0
+        trozo es DOS_MEGAS menos desde resto DOS_MEGAS
+        si trozo es mayor que queda
+            trozo es queda
+        fin
+        puntos es region con (por_ventana con HUECO_ACPI y desde) y (cociente con trozo y 4) y 4
+        i es 1
+        mientras i es menor o igual que largo de puntos
+            elemento i de puntos es 0
+            i es i mas 1
+        fin
+        desde es desde mas trozo
+        queda es queda menos trozo
+    fin
+fin
+
+funcion pon_a_cero con desde y bytes
+    hoja es region con desde y (cociente con bytes y 8) y 8
+    i es 1
+    mientras i es menor o igual que largo de hoja
+        elemento i de hoja es 0
+        i es i mas 1
+    fin
+fin
+
+funcion es_de_alguien con p
+    estado es elemento p de estados
+    devuelve estado es LIBRE o estado es PRESTADA
+fin
+
+funcion borra_y_sal con frase y puerto y valor
+    comparte despedida y foco
+    despedida es frase
+    foco es CONSOLA
+    escribe "memoria: borro"
+    compone
+    para cada vuelta desde 1 hasta TICS_POR_SEGUNDO
+        espera_un_tic
+    fin
     desactiva_interrupciones
-    vacia_memoria_invitado
-    olvida_llave
-    vueltas es 0
-    mientras (lee_puerto de 100) resto 4 es mayor o igual que 2 y vueltas es menor que 100000
-        vueltas es vueltas mas 1
+    si puerto no es igual a 0 y puerto no es igual a QUEDA_PARADO y apagar_smi no es igual a 0 y ((lee_palabra de puerto) resto 2) es 0
+        pon_en_puerto con apagar_smi y apagar_activa
+        vueltas es 0
+        mientras ((lee_palabra de puerto) resto 2) es 0 y vueltas es menor que 3000000
+            vueltas es vueltas mas 1
+        fin
     fin
-    pon_en_puerto con 100 y 254
-    para cada i desde 1 hasta 20000
-        basura es lee_puerto de 128
+    para_el_dma
+    apaga_la_pantalla
+    primera es (cociente con MEGA y PAGINA) mas 1
+    paginas es 0
+    p es primera
+    mientras p es menor o igual que total_paginas
+        si es_de_alguien con p
+            q es p
+            mientras q es menor que total_paginas y (es_de_alguien con q mas 1)
+                q es q mas 1
+            fin
+            escribe "memoria: paginas " sin salto
+            escribe (p menos 1) por PAGINA
+            escribe "memoria: hasta " sin salto
+            escribe q por PAGINA
+            paginas es paginas mas q menos p mas 1
+            p es q
+        fin
+        p es p mas 1
     fin
-    pon_en_puerto con 3321 y 2
-    para cada i desde 1 hasta 2000
-        basura es lee_puerto de 128
+    escribe "memoria: tras el nucleo " sin salto
+    escribe final_del_nucleo
+    escribe "memoria: hasta " sin salto
+    escribe libre_desde
+    escribe "memoria: nucleo " sin salto
+    escribe final_de_los_descriptores
+    escribe "memoria: hasta " sin salto
+    escribe final_del_nucleo
+    escribe "memoria: megas " sin salto
+    escribe cociente con paginas y 256
+    usa_tablas con final_del_codigo
+    p es primera
+    mientras p es menor o igual que total_paginas
+        si es_de_alguien con p
+            pon_a_cero con (p menos 1) por PAGINA y PAGINA
+        fin
+        p es p mas 1
     fin
-    pon_en_puerto con 3321 y 14
-    para cada i desde 1 hasta 20000
-        basura es lee_puerto de 128
-    fin
-    congela
+    pon_a_cero con final_del_nucleo y libre_desde menos final_del_nucleo
+    borra_el_nucleo_y_sal con puerto y valor
 fin
 
 funcion programas
@@ -12863,7 +13095,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 42"
+    pinta con "día 43"
     pon_color con GRIS y NEGRO
 fin
 

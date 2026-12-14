@@ -66,6 +66,7 @@ O_CODIGO_CERROJO es 39
 O_PANICO_CERROJO es 40
 O_MENSAJE_CERROJO es 41
 O_RED_NUEVA es 42
+O_APAGA es 43
 
 MESA es 807395328
 LARGO_ORDEN es 70
@@ -355,6 +356,8 @@ funcion ejecuta
         pide con O_ROMPE y 7
     si no si es_orden con "reinicia"
         pide con O_REINICIA y 0
+    si no si es_orden con "apaga"
+        pide con O_APAGA y 0
     si no si es_orden con "cerrojo"
         pide con O_CERROJO y 0
     si no si es_orden con "cerrojo codigo"
@@ -402,7 +405,7 @@ funcion ejecuta
 fin
 
 funcion ayuda
-    renglon con "  ayuda  limpia  hora  colores  encendido  memoria  reinicia" y GRIS
+    renglon con "  ayuda  limpia  hora  colores  encendido  memoria  reinicia  apaga" y GRIS
     renglon con "" y GRIS
     renglon con "  programas      los programas que hay en el disco" y GRIS
     renglon con "  lanza X        los carga del disco y los pone a correr" y GRIS
@@ -431,6 +434,7 @@ funcion ayuda
     renglon con "  Ctrl+Espacio   tapa la pantalla al momento, sin bloquear. Otra vez, vuelve" y GRIS
     renglon con "  sin cerrojo    quita la contraseña" y GRIS
     renglon con "  invitado       nada se escribe en el disco hasta que reinicies" y GRIS
+    renglon con "  apaga          llena la memoria de ceros y apaga. reinicia también la borra" y GRIS
     renglon con "" y GRIS
     renglon con "  ping           prueba la red con la salida, o ping X con otra dirección" y GRIS
     renglon con "  red            la tarjeta, y cuánto ha salido por ella" y GRIS

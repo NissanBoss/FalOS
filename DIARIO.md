@@ -2,6 +2,35 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 43: borrar la memoria al apagar
+
+![FalOS se despide antes de borrar la memoria](capturas/dia-43.png)
+
+**Lo que hay.** Como Tails: al apagar o reiniciar, FalOS llena de ceros la
+memoria antes de irse. `apaga` es una orden nueva, y `reinicia` y la décima
+contraseña mala también pasan por ahí. Primero una despedida, luego
+para los aparatos que escriben en la memoria por su cuenta, borra la imagen de
+la pantalla y cada página que ha usado alguien, y lo último, las pilas y las
+variables del núcleo. En QEMU con 256 MiB son 246 a cero; el resto es el código
+de FalOS y lo de la BIOS.
+
+**Lo que se aprende.** La memoria no se borra al cortar la luz: se va apagando
+en segundos, y fría aguanta minutos. Es el ataque de arranque en frío: sacarla
+y leerla en otro ordenador. Y el núcleo no puede borrar su propia pila con un
+bucle que vive en ella. Así que Fal tiene una instrucción nueva,
+`borra_el_nucleo_y_sal`, que lo hace sin pila ni variables y después apaga por
+ACPI, con el número que FalOS saca al arrancar de las tablas de la placa.
+
+**Lo que falló.** El primer arranque se paró: "compara numeros, y esto no lo
+es". Las variables de apagar estaban escritas junto a sus funciones, en la línea
+4800, pero FalOS las usa al arrancar, en la 1245, y en Fal una variable de fuera
+vale lo que diga su línea cuando se llega a ella. Ahora van arriba, con las de
+ACPI.
+
+**Lo que queda.** Si cortas la luz o FalOS se cuelga, no hay tiempo de borrar
+nada. Y quitar el pendrive bloquea, pero no borra. Mañana: quitarlo, como en
+Tails, borra la memoria y apaga en el acto.
+
 ## Día 42: otra cara en la red, sin reiniciar
 
 ![FalOS cambia de dirección MAC con red nueva](capturas/dia-42.png)

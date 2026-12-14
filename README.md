@@ -118,7 +118,7 @@ colores y tildes, lee el teclado español con AltGr y entiende unas pocas
 órdenes: `ayuda`, `limpia`, `hora`, `colores`, `encendido`, `memoria`,
 `programas`, `lanza`, `tareas`, `para`, `teclado`, `tablas`, `permisos`, `permite`, `prohibe`,
 `disco`, `lee`, `deja`, `niega`, `olvida`, `registro`, `cerrojo`, `bloquea`,
-`sin cerrojo`, `portapapeles`, `ping`, `red`, `dma`, `usb`, `pendrive`, `cuelga`, `rompe`, `reto` y `reinicia`. Lo que escribes se corrige
+`sin cerrojo`, `portapapeles`, `ping`, `red`, `dma`, `usb`, `pendrive`, `cuelga`, `rompe`, `reto`, `reinicia` y `apaga`. Lo que escribes se corrige
 con las flechas, y las de arriba y abajo traen las órdenes de antes.
 
 Sabe cuánta memoria tiene y la reparte en páginas de 4 KB, que entrega
@@ -261,6 +261,18 @@ vive en la memoria del núcleo hasta que reinicies, y al reiniciar se llena de
 ceros. Lo tuyo sigue en el disco, cifrado, y sin la contraseña no se abre. La
 prueba automática compara el disco byte a byte antes y después de una sesión de
 invitado: es idéntico.
+
+Y al apagar o reiniciar, FalOS llena de ceros la memoria entera antes de irse,
+como hace [Tails](https://tails.net/contribute/design/memory_erasure/). La
+memoria no se borra sola al cortar la luz: tarda segundos, y si alguien la enfría,
+minutos, lo justo para sacarla y leerla en otro ordenador. Así que `apaga` y
+`reinicia` enseñan una despedida, paran todos los aparatos que escriben en la
+memoria por su cuenta, ponen a cero la imagen de la pantalla, que en un portátil
+vive en la memoria, y cada página que ha usado un programa o el núcleo. Lo último,
+las pilas y las variables del propio núcleo, lo borra una instrucción que no
+necesita ninguna de las dos, y que después apaga por ACPI o reinicia. Lo que
+queda es lo que no tiene nada tuyo: el código de FalOS, las tablas con las que
+arrancó y lo de la BIOS, por debajo del primer mega.
 
 ```
 invitado
@@ -778,6 +790,9 @@ antes de la contraseña, en su color. Cambia `600` por `699` en la copia buena
 con un editor: al arrancar se ve el falso, y al entrar FalOS dice que no era el
 tuyo y vuelve el de verdad. `cerrojo mensaje` sin nada lo quita de las dos, y la
 de pánico también.
+Escribe en la consola y mira que está en la memoria. Escribe `apaga`: el
+ordenador se apaga, en toda la memoria ya no está, y lo que FalOS dice haber
+borrado, 246 de los 256 MiB, son ceros. Lo mismo con `reinicia`.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -1003,6 +1018,11 @@ vive en él.
   a propósito: así no queda nada a medias. Si en vez de `reinicia` cortas la luz,
   lo que guardaron sus programas no se llena de ceros: se queda en la memoria
   hasta que se borre sola.
+- **Borrar al apagar solo sirve si apagas tú.** Si cortas la luz, se acaba la
+  batería o FalOS se cuelga, no hay tiempo de nada y la memoria se queda como
+  estaba. Por encima de 768 MiB FalOS no usa la memoria y tampoco la borra: lo
+  que dejara ahí el sistema de antes, sigue. Y quitar el pendrive bloquea, pero
+  no borra ni apaga.
 - **Entre intento e intento solo espera Argon2.** No hay un tope de intentos ni
   una espera que crezca. En QEMU son unos segundos por intento; en un ordenador de
   verdad, mucho menos.
