@@ -731,6 +731,7 @@ apagar_smi es 0
 apagar_activa es 0
 despedida es ""
 QUEDA_PARADO es 65535
+CEROS_DE_UNA_VEZ es 32768
 
 funcion por_ventana con hueco y fisica
     entradas es region con directorio_nucleo y 512 y 8
@@ -1638,6 +1639,8 @@ O_PANICO_CERROJO es 40
 O_MENSAJE_CERROJO es 41
 O_RED_NUEVA es 42
 O_APAGA es 43
+O_QUITARLO_APAGA es 44
+O_QUITARLO_BLOQUEA es 45
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -3551,6 +3554,7 @@ pen_ranura es 1
 pen_mejor es 0
 pen_restaurando es falso
 pen_debe es falso
+al_quitarlo_apaga es verdadero
 peticion_pen es falso
 pen_listo es falso
 resultado_pen es 0
@@ -3577,6 +3581,20 @@ funcion suelta_el_pendrive
     escribe ""
 fin
 
+funcion elige_al_quitarlo con apagar
+    comparte al_quitarlo_apaga
+    al_quitarlo_apaga es apagar
+    si apagar
+        pinta_linea con "  Si quitas el pendrive, borro la memoria y apago al momento."
+        escribe "pendrive: al quitarlo apaga"
+    si no
+        pinta_linea con "  Si quitas el pendrive, me bloqueo y borro la llave, pero lo demás sigue"
+        pinta_linea con "  en la memoria. Hasta que reinicies; luego vuelvo a apagar."
+        escribe "pendrive: al quitarlo bloquea"
+    fin
+    pinta_linea con ""
+fin
+
 funcion recibe_pendrive con puerto y enchufado
     comparte pen_presente y pen_veces y pen_puerto y hay_encargos y volvio_a
     si actual no es igual a TAREA_USB
@@ -3586,6 +3604,10 @@ funcion recibe_pendrive con puerto y enchufado
         devuelve rechaza_a_actual
     fin
     pen_presente es enchufado es 1
+    si no pen_presente y al_quitarlo_apaga y copia_estado es COPIA_NADA y (pen_estado es PEN_ABIERTO o invitado)
+        escribe "pendrive: quitado, borro y apago"
+        apaga_de_golpe
+    fin
     si no pen_presente y pen_estado es PEN_ABIERTO y copia_estado es COPIA_NADA y hay_cerrojo y no invitado
         suelta_el_pendrive
     fin
@@ -4404,7 +4426,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_APAGA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_QUITARLO_BLOQUEA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4500,6 +4522,10 @@ funcion haz_la_orden
         reinicia con falso
     si no si codigo es O_APAGA
         reinicia con verdadero
+    si no si codigo es O_QUITARLO_APAGA
+        elige_al_quitarlo con verdadero
+    si no si codigo es O_QUITARLO_BLOQUEA
+        elige_al_quitarlo con falso
     si no si codigo es O_CERROJO
         pon_cerrojo
     si no si codigo es O_BLOQUEA
@@ -4903,6 +4929,13 @@ funcion tipo_de_s5 con dsdt
     devuelve 0 menos 1
 fin
 
+funcion apaga_de_golpe
+    si apagar_puerto es 0
+        borra_y_sal con "" y QUEDA_PARADO y 0
+    fin
+    borra_y_sal con "" y apagar_puerto y apagar_valor
+fin
+
 funcion apaga_ya
     si apagar_puerto es 0
         borra_y_sal con "No sé apagar este ordenador: borro la memoria y me paro." y QUEDA_PARADO y 0
@@ -4984,10 +5017,21 @@ fin
 
 funcion pon_a_cero con desde y bytes
     hoja es region con desde y (cociente con bytes y 8) y 8
-    i es 1
-    mientras i es menor o igual que largo de hoja
-        elemento i de hoja es 0
-        i es i mas 1
+    van es 0
+    mientras van es menor que largo de hoja y van es menor que 512
+        van es van mas 1
+        elemento van de hoja es 0
+    fin
+    mientras van es menor que largo de hoja
+        trozo es largo de hoja menos van
+        si trozo es mayor que van
+            trozo es van
+        fin
+        si trozo es mayor que CEROS_DE_UNA_VEZ
+            trozo es CEROS_DE_UNA_VEZ
+        fin
+        copia_region con hoja y van mas 1 y hoja y 1 y trozo
+        van es van mas trozo
     fin
 fin
 
@@ -4998,12 +5042,14 @@ fin
 
 funcion borra_y_sal con frase y puerto y valor
     comparte despedida y foco
-    despedida es frase
-    foco es CONSOLA
     escribe "memoria: borro"
-    compone
-    para cada vuelta desde 1 hasta TICS_POR_SEGUNDO
-        espera_un_tic
+    si largo de frase es mayor que 0
+        despedida es frase
+        foco es CONSOLA
+        compone
+        para cada vuelta desde 1 hasta TICS_POR_SEGUNDO
+            espera_un_tic
+        fin
     fin
     desactiva_interrupciones
     si puerto no es igual a 0 y puerto no es igual a QUEDA_PARADO y apagar_smi no es igual a 0 y ((lee_palabra de puerto) resto 2) es 0
@@ -5047,7 +5093,12 @@ funcion borra_y_sal con frase y puerto y valor
     p es primera
     mientras p es menor o igual que total_paginas
         si es_de_alguien con p
-            pon_a_cero con (p menos 1) por PAGINA y PAGINA
+            q es p
+            mientras q es menor que total_paginas y (es_de_alguien con q mas 1)
+                q es q mas 1
+            fin
+            pon_a_cero con (p menos 1) por PAGINA y (q menos p mas 1) por PAGINA
+            p es q
         fin
         p es p mas 1
     fin
@@ -9932,6 +9983,11 @@ funcion orden_pendrive
     si no si pen_estado es PEN_OTRO
         pinta_linea con "  El que hay puesto no es el que usé para arrancar, y no lo toco."
     si no
+        si al_quitarlo_apaga
+            pinta_linea con "  Si lo quitas, borro la memoria y apago al momento."
+        si no
+            pinta_linea con "  Si lo quitas, me bloqueo y borro la llave."
+        fin
         pinta con "  Lo que guardas va al pendrive, cifrado con tu contraseña. Archivos: "
         pinta_numero con cuantos_en_el_pen
         pinta_linea con "."
@@ -13095,7 +13151,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 43"
+    pinta con "día 44"
     pon_color con GRIS y NEGRO
 fin
 

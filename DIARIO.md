@@ -2,6 +2,30 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 44: tirar del pendrive apaga
+
+![FalOS dice que si quitas el pendrive borra la memoria y apaga](capturas/dia-44.png)
+
+**Lo que hay.** Tiras del pendrive y FalOS llena de ceros la memoria y apaga, como
+Tails. Sin escribir nada, sin contraseña, también con la pantalla bloqueada o
+tapada. Hasta ayer se bloqueaba y borraba solo la llave. Si prefieres eso,
+`pendrive al quitarlo bloquea` lo deja así hasta que reinicies.
+
+**Lo que se aprende.** Quien tiene que apagar deprisa no tiene tiempo de escribir
+una orden, y un pendrive se quita de un tirón. Por eso aquí no hay despedida ni
+pregunta: el controlador del USB avisa al núcleo de que el puerto está vacío, y
+el núcleo ya no hace otra cosa.
+
+**Lo que falló.** Funcionaba, pero del tirón al apagado pasaban 20 segundos en
+QEMU: el borrado de ayer iba número a número por 758 MiB, comprobando cada uno.
+Con un segundo de despedida delante, ayer ni me fijé. Ahora pone a cero 4 KB a
+mano y los copia con `copia_region`, que es una sola instrucción del procesador
+para el trozo entero: segundo y medio. Y cinco pruebas de días anteriores
+quitaban el pendrive y seguían usando FalOS; ahora piden antes el modo de ayer.
+
+**Lo que queda.** Si el núcleo o el controlador del USB se han colgado, no se
+enteran. Y un cable flojo también apaga.
+
 ## Día 43: borrar la memoria al apagar
 
 ![FalOS se despide antes de borrar la memoria](capturas/dia-43.png)

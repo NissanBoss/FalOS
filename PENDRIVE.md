@@ -224,14 +224,16 @@ contraseña y tiene la forma de un código.
 
 ## Al quitarlo
 
-Si quitas el pendrive con él abierto, FalOS borra de la memoria la llave, las
-claves que salen de ella y lo guardado sin cifrar, y se bloquea. Se queda con
+Si quitas el pendrive con él abierto, FalOS borra la memoria y apaga, y en el
+pendrive queda la última copia que estuviera entera. Con `pendrive al quitarlo
+bloquea`, borra de la memoria la llave, las claves que salen de ella y lo
+guardado sin cifrar, y se bloquea. Se queda con
 lo que no es secreto: la cabecera cerrada con tu contraseña, el número de copia
 y la firma de la última que escribió. Al volver a ponerlo, antes de apuntar un
 intento en la página 0, lee esa copia y mira que la marca, el número y la firma
 sean esos. Si no lo son, no apunta ni comprueba nada. Con la contraseña buena
 vuelve a sacar la llave y abre el pendrive como al arrancar. Mientras dura
-`pendrive copia`, quitarlo no lo bloquea.
+`pendrive copia`, quitarlo no hace ninguna de las dos cosas.
 
 Y la memoria de Argon2id, 19 MB, se pone a ceros en cuanto termina cada huella:
 con ella se rehace la huella, y con la huella se abre la llave.

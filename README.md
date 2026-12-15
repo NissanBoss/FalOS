@@ -299,9 +299,9 @@ abre la otra y te lo dice. Si ninguna cuadra, no abre nada ni escribe encima.
 Byte a byte está en [PENDRIVE.md](PENDRIVE.md).
 
 Solo usa el pendrive del que arrancó. A cualquier otro que enchufes no le pide
-más que mirar si es el suyo. Si lo quitas, lo siguiente que guardes se queda en la
-memoria y se escribe cuando vuelva. Y si el que vuelve es una copia vieja del
-tuyo, no la toca. El invitado no escribe en él.
+más que mirar si es el suyo. Si al quitarlo FalOS no se apaga, lo siguiente que
+guardes se queda en la memoria y se escribe cuando vuelva. Y si el que vuelve es
+una copia vieja del tuyo, no la toca. El invitado no escribe en él.
 
 Lo que haces con `fal` también se queda en él. Al lado de las dos copias hay
 sitio para 8 programas hechos dentro, cada uno con su código. Al compilar, FalOS
@@ -356,11 +356,18 @@ sal, con la tuya, y no tiene nada que ver con la de verdad, así que con la de
 pánico no se saca nada de lo tuyo, ni antes ni después. Si cambias tu
 contraseña, la de pánico se quita.
 
-Y si te levantas y te llevas el pendrive, FalOS se bloquea en el acto y borra de
-la memoria la llave y lo guardado sin cifrar. Para volver hace falta el mismo
-pendrive y tu contraseña: con otro, aunque lleve el mismo FalOS, ni siquiera la
-comprueba. Mientras haces `pendrive copia`, quitarlo es lo que toca, y ahí no se
-bloquea.
+Y si tiras del pendrive con él abierto, o de invitado, FalOS llena de ceros la
+memoria y apaga, como [Tails](https://tails.net/contribute/design/memory_erasure/):
+sin despedida y sin preguntar, porque quien tira de él no siempre tiene tiempo de
+escribir `apaga`. No hace falta contraseña, ni tocar el teclado, ni que la
+pantalla esté desbloqueada. Lo que no habías guardado se pierde. Mientras haces
+`pendrive copia`, quitarlo es lo que toca, y ahí no se apaga.
+
+Si prefieres levantarte con él y volver, `pendrive al quitarlo bloquea`: FalOS se
+bloquea en el acto y borra de la memoria la llave y lo guardado sin cifrar, pero
+lo demás sigue en ella. Para volver hace falta el mismo pendrive y tu contraseña:
+con otro, aunque lleve el mismo FalOS, ni siquiera la comprueba. Vale hasta que
+reinicies; después, quitarlo vuelve a apagar.
 
 Y al volver te cuenta qué pasó mientras no estabas. Cada intento se apunta en el
 pendrive con su fecha y su hora antes de comprobarlo, así que si alguien se lo
@@ -528,7 +535,7 @@ pulsarlo otra vez. Tapada, solo se ve la barra con la hora. Los programas siguen
 pero como con la pantalla bloqueada, no les llega ni una tecla ni un clic y lo
 que pintan no sale. Ctrl+Espacio lo atiende el núcleo, como Ctrl+C, así que
 ningún programa lo ve ni lo puede pulsar por ti. Y tapada se bloquea igual a los
-5 minutos, o en cuanto te llevas el pendrive.
+5 minutos, y si te llevas el pendrive, se apaga igual.
 
 ```
 cerrojo
@@ -753,8 +760,8 @@ sí. Saca un código de recuperación: sin la de ahora no sale, no pasa por el
 puerto serie ni queda escrito en el pendrive, y fuera de FalOS abre la llave. Saca
 otro y el primero ya no entra. Con el segundo, escrito en minúsculas y con
 espacios, entra, pide una contraseña nueva y arrancando de cero sigue abriendo.
-Quita el pendrive: FalOS se bloquea, y la llave, que la prueba encuentra en la
-memoria antes, ya no está. Sin pendrive no comprueba la contraseña, y con otro
+Con `pendrive al quitarlo bloquea`, quita el pendrive: FalOS se bloquea, y la
+llave, que la prueba encuentra en la memoria antes, ya no está. Sin pendrive no comprueba la contraseña, y con otro
 con el mismo FalOS tampoco, ni escribe en él. Con el tuyo entra, el programa
 corre y vuelve a escribir. Y lo mismo con la pantalla ya bloqueada.
 Falla dos contraseñas: en el pendrive quedan dos horas, las de ahora, y al
@@ -793,6 +800,9 @@ de pánico también.
 Escribe en la consola y mira que está en la memoria. Escribe `apaga`: el
 ordenador se apaga, en toda la memoria ya no está, y lo que FalOS dice haber
 borrado, 246 de los 256 MiB, son ceros. Lo mismo con `reinicia`.
+Con contraseña, el pendrive abierto y algo escrito, encuentra en la memoria la
+llave y lo escrito. Quita el pendrive: QEMU se apaga solo, y en los 768 MiB que
+usa FalOS no queda ninguna de las dos cosas.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -914,10 +924,16 @@ vive en él.
   largo: probar códigos a ciegas, aunque se lleve el pendrive y lo intente fuera
   de FalOS, no acaba nunca. Las copias en otros pendrives guardan el código que
   hubiera al hacerlas, y los diez intentos son los mismos para los dos.
-- **Quitar el pendrive no borra lo que tienen tus programas.** FalOS borra su
-  llave y lo suyo, pero un programa que tenía abiertas tus notas las sigue
-  teniendo en su memoria. Bloqueado no le llega ninguna tecla ni pinta nada,
-  pero ahí están, y quien lea la memoria del ordenador a tiempo las ve.
+- **Con `pendrive al quitarlo bloquea`, quitar el pendrive no borra lo que tienen
+  tus programas.** FalOS borra su llave y lo suyo, pero un programa que tenía
+  abiertas tus notas las sigue teniendo en su memoria. Bloqueado no le llega
+  ninguna tecla ni pinta nada, pero ahí están, y quien lea la memoria del
+  ordenador a tiempo las ve. Por eso, si no dices nada, quitarlo apaga.
+- **Quitar el pendrive apaga también si fue sin querer.** Un golpe en el cable o
+  un puerto flojo, y se pierde lo que no habías guardado. Lo que ya estaba en el
+  pendrive sigue ahí: cada copia se escribe entera antes de borrar la de antes.
+  Y para enterarse FalOS tiene que estar vivo: si se ha colgado el núcleo o el
+  controlador del USB, no pasa nada al quitarlo.
 - **Tapar no es bloquear.** Quien se siente delante la destapa con Ctrl+Espacio,
   sin contraseña. Es para el que mira de lejos, no para el que se sienta: para
   ese, `bloquea`.
@@ -1021,8 +1037,7 @@ vive en él.
 - **Borrar al apagar solo sirve si apagas tú.** Si cortas la luz, se acaba la
   batería o FalOS se cuelga, no hay tiempo de nada y la memoria se queda como
   estaba. Por encima de 768 MiB FalOS no usa la memoria y tampoco la borra: lo
-  que dejara ahí el sistema de antes, sigue. Y quitar el pendrive bloquea, pero
-  no borra ni apaga.
+  que dejara ahí el sistema de antes, sigue.
 - **Entre intento e intento solo espera Argon2.** No hay un tope de intentos ni
   una espera que crezca. En QEMU son unos segundos por intento; en un ordenador de
   verdad, mucho menos.
