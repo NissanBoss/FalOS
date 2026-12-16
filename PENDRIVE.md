@@ -68,7 +68,11 @@ y si no es el mismo lo dice.
 
 ## Lo guardado, ya sin cifrar
 
-28 huecos de 552 bytes, y ceros hasta el final. En cada uno:
+28 huecos de 552 bytes. Detrás, en el 15.456, dos bytes, del bajo al alto: los
+minutos que FalOS aguanta bloqueado antes de apagarse solo. Un 0 es no haberlo
+tocado, que son 30, y 65.535, nunca. Van aquí y no en la cabecera para que no los
+lea quien tenga el pendrive sin la contraseña. Y ceros hasta el final. En cada
+hueco:
 
 | Desde | Mide | Qué es |
 |---|---|---|

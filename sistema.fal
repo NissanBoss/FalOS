@@ -1641,6 +1641,7 @@ O_RED_NUEVA es 42
 O_APAGA es 43
 O_QUITARLO_APAGA es 44
 O_QUITARLO_BLOQUEA es 45
+O_CERROJO_APAGA es 46
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -2079,6 +2080,11 @@ BLOQUES_PENDRIVE es 19456
 PASADAS_PENDRIVE es 2
 DOBLES_PENDRIVE es 10
 PLAZO_BLOQUEO es 30000
+TICS_POR_MINUTO es 6000
+MINUTOS_DE_SERIE es 30
+TOPE_MINUTOS es 4320
+NUNCA_SE_APAGA es 65535
+SITIO_MINUTOS es 15457
 SIN_CLAVE es 0
 CLAVE_NUEVA es 1
 CLAVE_REPITE es 2
@@ -2131,6 +2137,8 @@ si memoria_cerrojo es 0
 fin
 hay_cerrojo es falso
 bloqueado es falso
+minutos_solo es MINUTOS_DE_SERIE
+se_apaga_en es 0
 tapada es falso
 modo_clave es SIN_CLAVE
 clave_mide es 0
@@ -2749,6 +2757,13 @@ funcion pinta_la_espera con delante y quedan
     pon_frase_en_vista con 14 y sitio mas mide menos 3 y " s." y tinta
 fin
 
+funcion pinta_cuanto_queda con segundos
+    tinta es (NEGRO por 16 mas AMARILLO) por 256
+    pon_frase_en_vista con 10 y 25 y "Si nadie entra, me apago en " y tinta
+    pon_numero_en_vista con 10 y 53 y segundos y tinta
+    pon_frase_en_vista con 10 y 53 mas (cuantas_cifras con segundos) y " s." y tinta
+fin
+
 funcion pinta_cerrojo
     fondo es (NEGRO por 16 mas GRIS) por 256
     i es 1
@@ -2758,6 +2773,9 @@ funcion pinta_cerrojo
     fin
     copia_region con lo_que_se_ve y 1 y pantalla y 1 y ANCHO
     pon_frase_en_vista con 9 y 31 y "FalOS está bloqueado" y (NEGRO por 16 mas BLANCO) por 256
+    si se_apaga_en es mayor que tics y se_apaga_en menos tics es menor o igual que TICS_POR_MINUTO
+        pinta_cuanto_queda con cociente con (se_apaga_en menos tics mas TICS_POR_SEGUNDO menos 1) y TICS_POR_SEGUNDO
+    fin
     si hay_letrero
         largo es elemento 5 de letrero
         sangria es cociente con (ANCHO menos largo) y 2
@@ -2835,6 +2853,13 @@ funcion pinta_invitado
         devuelve nada
     fin
     pon_texto_en_vista con 1 y 50 y " invitado " y (MAGENTA_CLARO por 16 mas NEGRO) por 256
+    si se_apaga_en es mayor que tics y se_apaga_en menos tics es menor o igual que TICS_POR_MINUTO
+        marca es (AMARILLO por 16 mas NEGRO) por 256
+        segundos es cociente con (se_apaga_en menos tics mas TICS_POR_SEGUNDO menos 1) y TICS_POR_SEGUNDO
+        pon_texto_en_vista con 1 y 24 y " me apago en " y marca
+        pon_numero_en_vista con 1 y 37 y segundos y marca
+        pon_texto_en_vista con 1 y 37 mas (cuantas_cifras con segundos) y " s " y marca
+    fin
 fin
 
 funcion pinta_codigo_usb
@@ -4275,6 +4300,18 @@ funcion tic_del_usb
     fin
 fin
 
+funcion mira_si_nadie_entra
+    comparte pantalla_sucia
+    si tics es mayor o igual que se_apaga_en
+        si mensaje_cerrojo no es igual a COMPROBANDO
+            escribe "cerrojo: no ha entrado nadie, borro y apago"
+            apaga_de_golpe
+        fin
+    si no si se_apaga_en menos tics es menor o igual que TICS_POR_MINUTO y (tics resto TICS_POR_SEGUNDO) es 0
+        pantalla_sucia es verdadero
+    fin
+fin
+
 funcion al_tic
     comparte tics y tics_dormido y pantalla_sucia y aviso_disco_hasta y aviso_pegado_hasta y aviso_red_hasta y espera_hasta
     tics es tics mas 1
@@ -4314,6 +4351,9 @@ funcion al_tic
     fin
     si hay_cerrojo y no bloqueado y tics menos ultima_actividad es mayor o igual que PLAZO_BLOQUEO
         bloquea_ya con POR_QUIETO
+    fin
+    si (bloqueado o invitado) y se_apaga_en no es igual a 0
+        mira_si_nadie_entra
     fin
     pon_en_puerto con CONTROLADOR y YA_ESTA
     vigila con TAREA_TECLADO
@@ -4426,7 +4466,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_QUITARLO_BLOQUEA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_CERROJO_APAGA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4526,6 +4566,8 @@ funcion haz_la_orden
         elige_al_quitarlo con verdadero
     si no si codigo es O_QUITARLO_BLOQUEA
         elige_al_quitarlo con falso
+    si no si codigo es O_CERROJO_APAGA
+        elige_cuando_se_apaga
     si no si codigo es O_CERROJO
         pon_cerrojo
     si no si codigo es O_BLOQUEA
@@ -9748,6 +9790,7 @@ funcion abre_pendrive
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas 2 por MIDE_RANURA mas 96 y 12) y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
     olvida_claves_programa
     copia_region con pen_copia y 1 y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
+    lee_los_minutos
     pen_seq es le32_de con pen_lectura y 9
     copia_region con firma_tuya y 1 y pen_firma y 1 y 32
     pen_ranura es buena
@@ -9790,6 +9833,79 @@ funcion abre_pendrive
     escribe pen_seq
     lee_siempre
     comprueba_el_falos
+fin
+
+funcion lee_los_minutos
+    comparte minutos_solo
+    minutos_solo es numero_en con pen_copia y SITIO_MINUTOS y 2
+    si minutos_solo es 0
+        minutos_solo es MINUTOS_DE_SERIE
+    fin
+fin
+
+funcion di_los_minutos
+    si minutos_solo es NUNCA_SE_APAGA
+        pinta_linea con "  Bloqueado no me apago solo: la memoria sigue ahí hasta que entres."
+        devuelve nada
+    fin
+    pinta con "  Si me quedo bloqueado "
+    pinta_numero con minutos_solo
+    si minutos_solo es 1
+        pinta con " minuto"
+    si no
+        pinta con " minutos"
+    fin
+    pinta_linea con " y nadie entra, borro la memoria y apago."
+fin
+
+funcion elige_cuando_se_apaga
+    comparte minutos_solo
+    si invitado o no hay_cerrojo
+        pinta_linea con "  Sin contraseña no me bloqueo, así que no hay plazo. Pónsela con cerrojo."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    si escritas es 0
+        di_los_minutos
+        pinta_linea con "  Para cambiarlo: cerrojo apaga 10, o los minutos que quieras hasta 4320,"
+        pinta_linea con "  que son tres días. Y cerrojo apaga nunca lo quita."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    pide_estos es numero_entre con 1 y escritas
+    si resto_es con 1 y "nunca"
+        pide_estos es NUNCA_SE_APAGA
+    si no si pide_estos es menor que 1 o pide_estos es mayor que TOPE_MINUTOS
+        pinta_linea con "  Tienen que ser minutos, de 1 a 4320, o nunca: cerrojo apaga 10"
+        pinta_linea con ""
+        devuelve nada
+    fin
+    antes es minutos_solo
+    minutos_solo es pide_estos
+    guardado es falso
+    si pen_estado es PEN_ABIERTO y hay_llave
+        elemento SITIO_MINUTOS de pen_copia es minutos_solo resto 256
+        elemento SITIO_MINUTOS mas 1 de pen_copia es cociente con minutos_solo y 256
+        hecho es escribe_pendrive con verdadero
+        si hecho es menor que 0
+            minutos_solo es antes
+            elemento SITIO_MINUTOS de pen_copia es minutos_solo resto 256
+            elemento SITIO_MINUTOS mas 1 de pen_copia es cociente con minutos_solo y 256
+            fallo_de_disco con hecho
+            pinta_linea con "  No lo he guardado, así que todo sigue como estaba."
+            devuelve nada
+        fin
+        guardado es verdadero
+    fin
+    escribe "cerrojo: se apaga a los " sin salto
+    escribe minutos_solo
+    di_los_minutos
+    si guardado
+        pinta_linea con "  Guardado en el pendrive, cifrado."
+    si no
+        pinta_linea con "  Vale hasta que apagues."
+    fin
+    pinta_linea con ""
 fin
 
 funcion lee_letrero con hoja
@@ -10844,6 +10960,11 @@ funcion entra_invitado
     pinta_linea con "  memoria, y al reiniciar no queda nada. Lo de antes sigue cifrado,"
     pinta_linea con "  y sin la contraseña no hay forma de abrirlo."
     pinta_linea con "  Para volver a lo tuyo, reinicia."
+    si se_apaga_en no es igual a 0
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  Al acabar el plazo de quien bloqueó la pantalla, me apago igual."
+        pon_color con GRIS y NEGRO
+    fin
     pinta_linea con ""
     escribe "modo invitado"
     ensucia
@@ -11697,9 +11818,13 @@ funcion olvida_lo_escrito
 fin
 
 funcion bloquea_ya con por_que
-    comparte bloqueado y foco y agarrada y modo_clave y mensaje_cerrojo y malas y cortado y tapada
+    comparte bloqueado y foco y agarrada y modo_clave y mensaje_cerrojo y malas y cortado y tapada y se_apaga_en
     si bloqueado o no hay_cerrojo o invitado
         devuelve nada
+    fin
+    se_apaga_en es 0
+    si por_que no es igual a AL_ARRANCAR y minutos_solo no es igual a NUNCA_SE_APAGA
+        se_apaga_en es tics mas minutos_solo por TICS_POR_MINUTO
     fin
     tapada es falso
     olvida_la_de_ahora
@@ -12016,6 +12141,7 @@ funcion acaba_cerrojo_del_pendrive con cambio
     pon_color con GRIS y NEGRO
     pinta_linea con "  Quien se lo lleve puede probar contraseñas sin parar: que sea larga."
     pinta_linea con "  Escribe bloquea para bloquear ya, y a los 5 minutos me bloqueo solo."
+    di_los_minutos
 fin
 
 funcion guarda_las_horas
@@ -12221,7 +12347,7 @@ funcion comprueba_la_de_ahora
 fin
 
 funcion abre_cerrojo
-    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta
+    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
@@ -12310,6 +12436,7 @@ funcion abre_cerrojo
     fin
     desactiva_interrupciones
     bloqueado es falso
+    se_apaga_en es 0
     modo_clave es SIN_CLAVE
     mensaje_cerrojo es NADA_QUE_DECIR
     ultima_actividad es tics
@@ -12482,7 +12609,8 @@ funcion guarda_panico
 fin
 
 funcion olvida_lo_del_pen
-    comparte pen_restaurando
+    comparte pen_restaurando y minutos_solo
+    minutos_solo es MINUTOS_DE_SERIE
     pen_restaurando es verdadero
     para cada e desde 0 hasta ENTRADAS_PENDRIVE menos 1
         base es e por MIDE_ENTRADA
@@ -12503,7 +12631,7 @@ funcion olvida_lo_del_pen
 fin
 
 funcion entra_de_cero
-    comparte bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero
+    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero
     para cada i desde 5 hasta TOPE_CERROJO
         elemento i de cerrojo es elemento 80 mas i de panico
     fin
@@ -12561,6 +12689,7 @@ funcion entra_de_cero
     fin
     apuntados es 0
     bloqueado es falso
+    se_apaga_en es 0
     modo_clave es SIN_CLAVE
     mensaje_cerrojo es NADA_QUE_DECIR
     foco es CONSOLA
@@ -13151,7 +13280,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 44"
+    pinta con "día 45"
     pon_color con GRIS y NEGRO
 fin
 

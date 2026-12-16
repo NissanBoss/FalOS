@@ -529,6 +529,17 @@ con el de la copia que cuadra y, si alguien lo cambió en el pendrive, te lo dic
 y vuelve a poner el tuyo. No sale por el puerto serie, solo cuántas letras
 tiene, y la contraseña de pánico lo borra con lo demás.
 
+Y si nadie vuelve, se apaga solo. Con la pantalla bloqueada la llave sigue en la
+memoria, y quien se lleve el ordenador encendido tiene todo el tiempo del mundo
+para intentar sacarla. Así que a los 30 minutos de bloquearse sin que nadie
+entre, FalOS llena de ceros la memoria y apaga. Probar contraseñas no alarga el
+plazo, entrar de invitado tampoco lo para, y el último minuto sale en la
+pantalla, por si eres tú. `cerrojo apaga 10` lo cambia, de 1 a 4.320 minutos, y
+`cerrojo apaga nunca` lo quita; se guarda en el pendrive, cifrado, para que quien
+lo tenga no sepa cuánto le queda. Recién arrancado no cuenta: hasta que entras no
+hay ninguna llave que borrar. [GrapheneOS](https://grapheneos.org/features)
+reinicia el móvil por lo mismo a las 18 horas, y los iPhone, a los tres días.
+
 Y si alguien mira por encima de tu hombro, Ctrl+Espacio tapa la pantalla al
 momento, sin bloquearla: para volver no hace falta la contraseña, basta con
 pulsarlo otra vez. Tapada, solo se ve la barra con la hora. Los programas siguen,
@@ -539,6 +550,7 @@ ningún programa lo ve ni lo puede pulsar por ti. Y tapada se bloquea igual a lo
 
 ```
 cerrojo
+cerrojo apaga 10
 bloquea
 registro
 sin cerrojo
@@ -803,6 +815,12 @@ borrado, 246 de los 256 MiB, son ceros. Lo mismo con `reinicia`.
 Con contraseña, el pendrive abierto y algo escrito, encuentra en la memoria la
 llave y lo escrito. Quita el pendrive: QEMU se apaga solo, y en los 768 MiB que
 usa FalOS no queda ninguna de las dos cosas.
+Pon el plazo en un minuto y bloquea. A los 25 segundos escribe una contraseña
+mala: se apaga al minuto igual, y en la memoria no quedan ni la llave ni lo
+escrito. Arranca otra vez y espera más de un minuto sin entrar: no se apaga.
+Entra, bloquea y vuelve a tiempo: tampoco. Con `nunca`, tampoco. Y bloqueado por
+quitar el pendrive, sí, y también si alguien entra de invitado. El plazo se lee
+desde fuera con la llave, y en la cabecera, que va sin cifrar, no está.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -1020,6 +1038,12 @@ vive en él.
 - **Cambiar la contraseña no cambia la llave.** Se envuelve la misma con la
   nueva. Quien guardara una copia del disco y supiera la contraseña de entonces
   saca la llave, y con ella abre también lo que se guarde después.
+- **Se apaga solo si se bloqueó, y para eso hace falta contraseña.** Sin ella, o
+  si empezaste de invitado, FalOS no se bloquea nunca, y encendido se queda. Y a
+  quien dejes entrar de invitado con la pantalla bloqueada se le apaga al acabar
+  tu plazo. Se lleva por delante lo que no habías guardado: si dejas algo
+  trabajando, alarga el plazo antes. Media hora también le da a quien tenga prisa y sepa enfriar la memoria:
+  para eso es quitar el pendrive.
 - **Bloqueado, la llave sigue en memoria.** Los programas siguen corriendo y
   pueden pedir guardar, así que el núcleo no la olvida al bloquear. Solo al
   entrar como invitado y al reiniciar.

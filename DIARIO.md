@@ -2,6 +2,30 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 45: si nadie vuelve, se apaga
+
+![La pantalla bloqueada de FalOS dice cuántos segundos quedan para que se apague si nadie entra](capturas/dia-45.png)
+
+**Lo que hay.** Bloqueado media hora sin que nadie entre, FalOS llena de ceros la
+memoria y apaga. Probar contraseñas no alarga el plazo, y el último minuto sale en
+la pantalla. `cerrojo apaga 10` lo cambia y `cerrojo apaga nunca` lo quita, y va
+en el pendrive, cifrado. Los móviles con GrapheneOS lo hacen a las 18 horas, y los
+iPhone a los tres días.
+
+**Lo que se aprende.** Bloquear no es apagar: la llave tiene que seguir en la
+memoria para que tus programas sigan guardando. Quien se lleva el ordenador
+encendido no necesita la contraseña hoy, le basta con no apagarlo. El plazo le
+quita eso. Y recién arrancado no cuenta, porque hasta que entras no hay llave.
+
+**Lo que falló.** La prueba pasaba entera y faltaba lo más tonto. Al mirar la
+captura para el vídeo leí lo que lleva ahí desde el día 14: "Intro sin escribir
+nada: entrar como invitado". Con un Intro, FalOS dejaba de estar bloqueado y el
+plazo se paraba, con restos de lo tuyo todavía en la memoria. Ahora de invitado
+sigue corriendo, se avisa al entrar, y la prueba pulsa ese Intro.
+
+**Lo que queda.** Sin contraseña FalOS no se bloquea, así que no hay plazo. Y se
+pierde lo que no habías guardado: si dejas algo trabajando, alárgalo antes.
+
 ## Día 44: tirar del pendrive apaga
 
 ![FalOS dice que si quitas el pendrive borra la memoria y apaga](capturas/dia-44.png)

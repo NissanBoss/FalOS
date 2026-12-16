@@ -50,7 +50,9 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    O cambiar el mensaje de la pantalla bloqueada en el pendrive sin que, al
    entrar, FalOS lo diga. O, después de `apaga` o `reinicia`, encontrar en la
    memoria del ordenador la llave o algo de lo que escribiste. Lo mismo si
-   quitas el pendrive, o que se quede encendido después.
+   quitas el pendrive, o que se quede encendido después. O, bloqueado y sin
+   saber la contraseña, conseguir que no se apague al acabar su plazo, o saber
+   cuál es.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se

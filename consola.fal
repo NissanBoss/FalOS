@@ -69,6 +69,7 @@ O_RED_NUEVA es 42
 O_APAGA es 43
 O_QUITARLO_APAGA es 44
 O_QUITARLO_BLOQUEA es 45
+O_CERROJO_APAGA es 46
 
 MESA es 807395328
 LARGO_ORDEN es 70
@@ -370,6 +371,10 @@ funcion ejecuta
         pide con O_MENSAJE_CERROJO y 0
     si no si empieza_por con "cerrojo mensaje "
         pide con O_MENSAJE_CERROJO y 17
+    si no si es_orden con "cerrojo apaga"
+        pide con O_CERROJO_APAGA y 0
+    si no si empieza_por con "cerrojo apaga "
+        pide con O_CERROJO_APAGA y 15
     si no si es_orden con "bloquea"
         pide con O_BLOQUEA y 0
     si no si es_orden con "sin cerrojo"
@@ -437,6 +442,7 @@ funcion ayuda
     renglon con "  cerrojo panico otra que, si te obligan a abrirlo, lo borra todo" y GRIS
     renglon con "  cerrojo mensaje X sale en la pantalla bloqueada, para quien lo encuentre" y GRIS
     renglon con "  bloquea        bloquea ya. Solo, a los 5 minutos sin tocarme" y GRIS
+    renglon con "  cerrojo apaga N bloqueado N minutos sin que nadie entre, borra y apaga" y GRIS
     renglon con "  Ctrl+Espacio   tapa la pantalla al momento, sin bloquear. Otra vez, vuelve" y GRIS
     renglon con "  sin cerrojo    quita la contraseña" y GRIS
     renglon con "  invitado       nada se escribe en el disco hasta que reinicies" y GRIS
