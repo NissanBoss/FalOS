@@ -23,7 +23,11 @@ eliges tú.
 **Lo que falló.** La primera vez FalOS no llegó ni a la pantalla: el tamaño
 nuevo de la contraseña estaba escrito más abajo de la primera línea que lo
 usa, y en Fal una constante no vale nada hasta que se llega a su línea. Es la
-misma trampa del día 43. Ahora está arriba, con el ancho de la pantalla.
+misma trampa del día 43. Ahora está arriba, con el ancho de la pantalla. Y en
+el CI, la prueba del día 44 dijo que, tras quitar el pendrive, "girasol" seguía
+en la memoria. Era verdad: es una de las 1.024 palabras, y va dentro del núcleo,
+que no se borra porque es el programa. Las pruebas buscan ahora "berenjena", y
+antes de empezar comprueban que no esté en el núcleo.
 
 **Lo que queda.** La frase se ve entera en la pantalla, así que quien mire por
 encima de tu hombro la lee. Y el medidor solo conoce estas 1.024 palabras: dos

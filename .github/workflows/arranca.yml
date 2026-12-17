@@ -9581,7 +9581,7 @@ jobs:
 
 
           VISIBLE = 768 << 20
-          SECRETO = "girasol"
+          SECRETO = "berenjena"
 
 
           def formas(texto):
@@ -9648,6 +9648,7 @@ jobs:
 
           ISO = sys.argv[1] if len(sys.argv) > 1 else "falos.iso"
           open("lapiz44.iso", "wb").write(lee(ISO))
+          assert SECRETO.encode() not in lee("sistema.bin"), "lo que se busca en la memoria ya está dentro del núcleo"
 
           o = QuedaParado("pen44a", "lapiz44.iso")
           o.espera("pendrive: nuevo")
@@ -10069,7 +10070,7 @@ jobs:
 
 
           VISIBLE = 768 << 20
-          SECRETO = "girasol"
+          SECRETO = "berenjena"
 
 
           def formas(texto):
@@ -10149,6 +10150,7 @@ jobs:
 
           ISO = sys.argv[1] if len(sys.argv) > 1 else "falos.iso"
           open("lapiz45.iso", "wb").write(lee(ISO))
+          assert SECRETO.encode() not in lee("sistema.bin"), "lo que se busca en la memoria ya está dentro del núcleo"
 
           o = QuedaParado("pen45a", "lapiz45.iso")
           o.espera("pendrive: nuevo")
