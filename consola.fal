@@ -70,6 +70,7 @@ O_APAGA es 43
 O_QUITARLO_APAGA es 44
 O_QUITARLO_BLOQUEA es 45
 O_CERROJO_APAGA es 46
+O_CERROJO_INVENTA es 47
 
 MESA es 807395328
 LARGO_ORDEN es 70
@@ -371,6 +372,8 @@ funcion ejecuta
         pide con O_MENSAJE_CERROJO y 0
     si no si empieza_por con "cerrojo mensaje "
         pide con O_MENSAJE_CERROJO y 17
+    si no si es_orden con "cerrojo inventa"
+        pide con O_CERROJO_INVENTA y 0
     si no si es_orden con "cerrojo apaga"
         pide con O_CERROJO_APAGA y 0
     si no si empieza_por con "cerrojo apaga "
@@ -438,6 +441,7 @@ funcion ayuda
     renglon con "  olvida X       borra de verdad lo que guardó X, o lo que hiciste aquí" y GRIS
     renglon con "" y GRIS
     renglon con "  cerrojo        pon la contraseña, o cámbiala sin perder nada" y GRIS
+    renglon con "  cerrojo inventa te invento una de seis palabras, y lo que costaría sacarla" y GRIS
     renglon con "  cerrojo codigo un código para entrar si olvidas la contraseña" y GRIS
     renglon con "  cerrojo panico otra que, si te obligan a abrirlo, lo borra todo" y GRIS
     renglon con "  cerrojo mensaje X sale en la pantalla bloqueada, para quien lo encuentre" y GRIS

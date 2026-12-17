@@ -19,6 +19,8 @@ BLANCO es 15
 
 ANCHO es 80
 ALTO es 25
+TOPE_CLAVE es 64
+ESTRELLAS es 40
 ABAJO es 25
 pantalla es region con 753664 y ANCHO por ALTO y 2
 
@@ -1642,6 +1644,7 @@ O_APAGA es 43
 O_QUITARLO_APAGA es 44
 O_QUITARLO_BLOQUEA es 45
 O_CERROJO_APAGA es 46
+O_CERROJO_INVENTA es 47
 
 CONTROLADOR es 32
 CONTROLADOR_DATOS es 33
@@ -1926,7 +1929,7 @@ MARCA_PANICO_USADA es "PAN2"
 panico_en es pide_pagina
 panico es region con panico_en y TOPE_PANICO
 panico_viejo es region con panico_en mas 256 y TOPE_PANICO
-clave_de_ahora es region con panico_en mas 512 y 32
+clave_de_ahora es region con panico_en mas 512 y TOPE_CLAVE
 llave_vacia es region con panico_en mas 640 y 32
 ahora_mide es 0
 hay_panico es falso
@@ -2104,8 +2107,11 @@ TOPE_ESPERA es 3600
 cerrojo_en es pide_pagina
 cerrojo es region con cerrojo_en y TOPE_CERROJO
 clave_en es pide_pagina
-clave_escrita es region con clave_en y 32
-clave_primera es region con clave_en mas 64 y 32
+clave_escrita es region con clave_en y TOPE_CLAVE
+clave_primera es region con clave_en mas 64 y TOPE_CLAVE
+inventada_en es pide_pagina
+inventada es region con inventada_en y TOPE_CLAVE
+azar_frase es region con inventada_en mas 64 y 16
 comprobada es region con clave_en mas 128 y 64
 azar_en es clave_en mas 192
 taller_cerrojo es clave_en mas 1024
@@ -2152,7 +2158,11 @@ seguidas es 0
 COMUNES es "123456 123456789 12345678 12345 1234567 1234567890 1234 111111 000000 123123 654321 666666 121212 112233 123321 159753 147258369 987654321 1q2w3e4r 1qaz2wsx 1q2w3e qwerty qwerty123 qwertyuiop asdfgh asdfghjkl zxcvbnm password password1 passw0rd p@ssw0rd admin admin123 root letmein welcome iloveyou iloveu monkey dragon master sunshine princess football baseball shadow superman batman trustno1 abc123 abcdef abcd1234 aaaaaa 11111111 88888888 777777 555555 contrasena clave teamo tequiero hola hola123 holahola amor amorcito corazon mariposa princesa estrella futbol barcelona realmadrid madrid espana mexico argentina colombia chile peru venezuela jesus dios familia maria jose juan carlos daniel alejandro sebastian valentina gabriela andrea pokemon minecraft naruto roblox fortnite goku secreto usuario internet computadora falos"
 FILAS es "qwertyuiop asdfghjkl zxcvbnm 1234567890"
 GOLPES_POR_SEGUNDO es 100000
-TOPE_GOLPES es 1000000000000000000
+SEGUNDOS_POR_DOLAR es 1000
+MIS_PALABRAS es "abeja abeto abogado abrazo abrigo abril abrir abuelo aceite acera acero actor adorno agosto agua agudo aguja ajedrez alambre alcalde alce aldea alegre almeja alpaca altar alto altura alubia alumno amable amapola amigo amor ancho anchoa ancla andar anguila anillo antena apio aplauso apodo archivo arco ardilla arena armario aroma arpa arroyo arroz arte astilla astuto atajo atento atleta audaz aula aurora avena avenida avispa azada azotea azul bailar bajo balanza balde balsa banco banda bandeja baraja baranda barba barca barco barril barrio barro basura batuta bazar beber bebida beso bigote biombo bisonte blanco blando blusa bocina bodega bolero bollo bolso bombero bombo bonito bordado borde borrar bosque bostezo bota botica boxeo boya brasa brazada brazo brillo brisa brocha broma bronce brujo bruma bueno buey bufanda buitre burro buscar buzo caballo cabeza cabina cable cabo cabra cacao cactus cadena cadete caja cajero caldera caldo calle calma calor calvo cama cambio camello camilla camino camisa campo canal candil canela canica canoa cantar canto capa capilla capote cardo carga carne carpa carpeta carril carro carta cartel cartera cartero cascada casco casera castor caudal caverna cazo cebada cebo cebolla cebra cedro ceja celda cemento cenar ceniza cepillo cera cerdo cereal cereza cerrar cerro cerveza cesta chacal chaleco charco chispa choque chorizo choza chuleta churro cielo ciervo cifra cigarra cine cinta circo ciruela cisne ciudad claro clavel clavo cobijo cobra cobre coche cocido cocina coco codo cofre coger cohete cola colina collar comer cometa comino compra concha conejo contar copa copla corcho cordero corona corral correa correr cortina corto coser cosmos costa cotorra coyote crecer crema crujido cruzar cuadro cuajada cuarto cubo cuello cuenta cuento cuerda cuero cuervo cuesta cueva cumbre cuna curioso dado dama danza dardo dedal dedo delta deporte deseo dibujo diente dinero diosa disco disfraz docena doctor domingo dorado dormir ducha duda duende dulce duna duro echar eclipse edad elegir elixir embudo encaje enero enigma enorme entrar enviar equipo erizo ermita error escoba escudo esfera espalda espejo espeso espiga esposo espuma estadio estufa etapa falda famoso faro farol fecha feliz feria ficha fideo fiera fiesta figura filete filo firmar firme flan flauta flecha fleco flor flota foca foco fogata fondo forja fosa fragua franja frasco frase freno frente fresa fresco fruta fuego fuente fuerte gacela gafas gaita galera galgo galleta gallina gallo galope gamba gamo gamuza ganar gancho ganso garaje garra garza gato gaviota gema general gesto gigante girar girasol globo gloria golf golfo goma gorila gorro gracia granada grande granizo granja grapa grieta grifo grillo gris gritar grito grueso grulla guante guardar guardia guiso gusano gusto haba hablar hacha hada harina hebilla helado hermano hielo hiena hierba hierro higo hijo hilera hilo hipo hocico hogar hoguera hoja hombro hondo honesto hongo honor hora horario hormiga horno hotel hueco huella huerto huevo humilde humo idea idioma iglesia iguana isla jarabe jarra jaula jinete jirafa jornada joven joya joyero juego jueves juez jugar juglar julio jungla junio justo kiwi koala labio ladera lagarto lago laguna lana lancha largo lata latido laurel lava lavar lazo leal leche lechuza lector leer legado lema lengua lente lenteja lento letra libre libro liebre lienzo ligero lija lima limpiar limpio lince lirio liso llama llamar llave llegar llenar lleno llevar llorar lluvia lobo lomo loro lucero lumbre luna lunes lupa maceta madeja madera madre maduro magia mago maleta manada mandar mando mango mano manojo manso manta mantel manto manzano mapa mapache marco marea mareo marfil margen marmota martes marzo mayo mazo medusa mejilla memoria menta merluza mesa meseta meta metro miel miga mimbre mina minero minuto mirada mirar mirlo mochila molde molino moneda monje monte mora morado morsa mortero mosca moto motor mover mueble muela muelle mula muleta muralla muro museo musgo nabo nadar naipe naranjo nariz nata nave nevar nido niebla nieto nieve noble noche nombre noria novio nube nudo nuevo nuez nutria oasis obra obrero ocaso octubre oferta oficina oleaje oler olivo olla olor onda orden oreja orilla oruga osado oscuro ostra oveja ovni padre pagar pajar pala palabra palanca palco paleta palmera palo paloma panda pantano papaya papel papiro parada parar parche parque parra partido pasa pasaje pasear paseo pasillo pasta pastel pasto pastor patata patio pato pausa pavo payaso pecera pecho pedal pedido pedir pegar peinar peine pelaje pelo pelota peludo pensar peonza pepino pepita pera percha perder perla perro pesado pesca pescado pescar piano piedra pierna pijama pilar pilote piloto pinar pincel pino pintar pintor pinza pipa pirata pisada pista pizza planeta planta plata plato playa plaza plomo pluma poema poeta polilla pollo polvo porche portal posada postal postre potro pozo prado precio premio presa primo prisa prisma proa probar pronto puchero pueblo puente puerro puerta puerto pulga pulpo pulsar pulsera puma punta pupila puzle quemar querer queso quieto quimera quinta racimo radio rama rampa rana ranura raro rastro rata rayo receta recibo recreo redondo refugio regalo regar regata regla reina reino relato reloj remar remo reno reparar resorte retrato rico risa risco ritmo roble roca rodilla rodillo rojo romero romper ronda rosa rubor rueda ruido rumbo ruta saber sabio sacar saco salado salir salsa saltar salto salud saludo sano sapo sastre sauce secar seco seda seguir sello selva semana sembrar semilla senda sentir sepia sereno servir sierra siglo silbar silbato silbido silla sincero sirena sobre sobrino soga soleado sombra sonata sonrisa sopa soplar soplo suave subir suela suelo sumar surco sutil tabla tablero taladro taller tallo tambor tapa tapar tapir tapiz tarde tarea tarima tarro tarta taxi taza teatro tecla teja tejado tejer temblar templo tenaz tenaza tenis ternero tesoro tibio tiempo tienda tierno tierra tigre tijera timbre tinta tirar tiza toalla tocar tocino toga toldo tomar tomate tomillo tonel topo torero tornado torneo toro torpe torre torta toser traer trampa trapo trazo tren trenza trepar tribu trigo trineo triste trofeo trompo tronco trono tropa trucha trueno tubo tuerca tulipa turno urna usar vaca vaina valija valla valle vapor vaquero varilla varita vasija vaso vecino vela velero veloz venado vender venir verano verbena verdad verde vereda verja vestido viajar viaje vidrio viejo viento viernes viga vinagre vinilo vino visera vivir volar volver vuelo yate yegua yeso yogur zafiro zanja zapato zarza zona zorro zorzal zumo"
+PALABRAS_LISTA es 1024
+PALABRAS_INVENTADAS es 6
+TOPE_GOLPES es 9000000000000000000
 UN_ANO es 31536000
 mayus_teclado es falso
 mayus_usb es falso
@@ -2784,12 +2794,16 @@ funcion pinta_cerrojo
         fin
     fin
     pon_frase_en_vista con 12 y 25 y "Contraseña:" y fondo
+    vistas es clave_mide
+    si vistas es mayor que ESTRELLAS
+        vistas es ESTRELLAS
+    fin
     i es 1
-    mientras i es menor o igual que clave_mide
+    mientras i es menor o igual que vistas
         pon_en_vista con 12 y 36 mas i y (NEGRO por 16 mas AMARILLO) por 256 mas 42
         i es i mas 1
     fin
-    pon_en_vista con 12 y 37 mas clave_mide y (NEGRO por 16 mas CIAN_CLARO) por 256 mas 95
+    pon_en_vista con 12 y 37 mas vistas y (NEGRO por 16 mas CIAN_CLARO) por 256 mas 95
     si mayus_puesto
         pon_frase_en_vista con 13 y 29 y "Tienes puesto Bloq Mayús." y (NEGRO por 16 mas AMARILLO) por 256
     fin
@@ -4466,7 +4480,7 @@ funcion recibe_orden con codigo y cuantos
     si t no es igual a TAREA_CONSOLA
         devuelve rechaza_a_actual
     fin
-    si codigo es menor que 1 o codigo es mayor que O_CERROJO_APAGA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
+    si codigo es menor que 1 o codigo es mayor que O_CERROJO_INVENTA o cuantos es menor que 0 o cuantos es mayor que LARGO_ORDEN
         devuelve rechaza_a_actual
     fin
     mesa es region con (elemento t de mesas) y LARGO_ORDEN
@@ -4568,6 +4582,8 @@ funcion haz_la_orden
         elige_al_quitarlo con falso
     si no si codigo es O_CERROJO_APAGA
         elige_cuando_se_apaga
+    si no si codigo es O_CERROJO_INVENTA
+        inventa_la_clave
     si no si codigo es O_CERROJO
         pon_cerrojo
     si no si codigo es O_BLOQUEA
@@ -11806,7 +11822,7 @@ fin
 
 funcion olvida_lo_escrito
     comparte clave_mide y primera_mide
-    para cada i desde 1 hasta 32
+    para cada i desde 1 hasta TOPE_CLAVE
         elemento i de clave_escrita es 0
         elemento i de clave_primera es 0
     fin
@@ -12287,7 +12303,7 @@ funcion comprueba_la_de_ahora
     pinta_linea con "  Comprobándola..."
     buena es comprueba_la_clave
     si buena y para_panico
-        copia_region con clave_de_ahora y 1 y clave_escrita y 1 y 32
+        copia_region con clave_de_ahora y 1 y clave_escrita y 1 y TOPE_CLAVE
         ahora_mide es clave_mide
     fin
     olvida_lo_escrito
@@ -12512,8 +12528,10 @@ fin
 
 funcion olvida_la_de_ahora
     comparte ahora_mide y para_panico
-    para cada i desde 1 hasta 32
+    para cada i desde 1 hasta TOPE_CLAVE
         elemento i de clave_de_ahora es 0
+    fin
+    para cada i desde 1 hasta 32
         elemento i de llave_vacia es 0
     fin
     ahora_mide es 0
@@ -12552,7 +12570,7 @@ fin
 funcion guarda_panico
     comparte hay_panico y clave_mide
     iguales es clave_mide es ahora_mide
-    para cada i desde 1 hasta 32
+    para cada i desde 1 hasta TOPE_CLAVE
         si (elemento i de clave_escrita) no es igual a (elemento i de clave_de_ahora)
             iguales es falso
         fin
@@ -12576,7 +12594,7 @@ funcion guarda_panico
         elemento 20 mas i de panico es elemento i de comprobada
         elemento 52 mas i de panico es o_exclusivo con (elemento i de llave_vacia) y (elemento 32 mas i de comprobada)
     fin
-    copia_region con clave_escrita y 1 y clave_de_ahora y 1 y 32
+    copia_region con clave_escrita y 1 y clave_de_ahora y 1 y TOPE_CLAVE
     clave_mide es ahora_mide
     huella_de con (region con panico_en mas 84 y 16) y comprobada y 51
     para cada i desde 1 hasta 32
@@ -12759,7 +12777,7 @@ funcion codigo_escrito
     si n no es igual a LARGO_CODIGO
         devuelve falso
     fin
-    para cada i desde LARGO_CODIGO mas 1 hasta 32
+    para cada i desde LARGO_CODIGO mas 1 hasta TOPE_CLAVE
         elemento i de clave_escrita es 0
     fin
     clave_mide es LARGO_CODIGO
@@ -12882,19 +12900,19 @@ funcion atiende_clave con tecla
         clave_mide es clave_mide menos 1
         si modo_clave es CLAVE_ABRE
             ensucia
-        si no
+        si no si clave_mide es menor que ESTRELLAS
             columna es columna menos 1
             pinta con " "
             columna es columna menos 1
             mueve_cursor
         fin
-    si no si tecla es mayor o igual que 32 y tecla es menor que 256 y clave_mide es menor que 32
+    si no si tecla es mayor o igual que 32 y tecla es menor que 256 y clave_mide es menor que TOPE_CLAVE
         clave_mide es clave_mide mas 1
         elemento clave_mide de clave_escrita es tecla
         si modo_clave es CLAVE_ABRE
             mensaje_cerrojo es NADA_QUE_DECIR
             ensucia
-        si no
+        si no si clave_mide es menor o igual que ESTRELLAS
             pinta con "*"
         fin
     fin
@@ -12951,6 +12969,32 @@ funcion rango_comun con clave y mide
         i es j mas 1
     fin
     devuelve 0
+fin
+
+funcion en_mis_palabras con clave y desde y mide
+    i es 1
+    total es largo de MIS_PALABRAS
+    mientras i es menor o igual que total
+        j es i
+        mientras j es menor o igual que total y (elemento j de MIS_PALABRAS) no es igual a 32
+            j es j mas 1
+        fin
+        si j menos i es mide
+            casa es verdadero
+            k es 0
+            mientras casa y k es menor que mide
+                si (elemento i mas k de MIS_PALABRAS) no es igual a (pliega con (elemento desde mas k de clave))
+                    casa es falso
+                fin
+                k es k mas 1
+            fin
+            si casa
+                devuelve verdadero
+            fin
+        fin
+        i es j mas 1
+    fin
+    devuelve falso
 fin
 
 funcion va_detras con a y b
@@ -13053,7 +13097,9 @@ funcion intentos_por_palabras con clave y mide
             c es elemento i de clave
         fin
         si c es 32
-            si larga es mayor o igual que 4
+            si larga es mayor o igual que 4 y (en_mis_palabras con clave y i menos larga y larga)
+                golpes es por_tope con golpes y PALABRAS_LISTA
+            si no si larga es mayor o igual que 4
                 golpes es por_tope con golpes y 20000
             si no si larga es mayor que 0
                 golpes es por_tope con golpes y 200
@@ -13135,9 +13181,45 @@ funcion pinta_lo_que_tardan con segundos
         pinta_cuanto con (cociente con segundos y 86400) y "un día" y "días"
     si no si segundos es menor que UN_ANO por 1000
         pinta_cuanto con (cociente con segundos y UN_ANO) y "un año" y "años"
+    si no si segundos es menor que UN_ANO por 1000000
+        pinta_miles con (cociente con segundos y UN_ANO por 1000) y "años"
     si no
-        pinta con "más de mil años"
+        pinta con "más de un millón de años"
     fin
+fin
+
+funcion pinta_miles con n y cosa
+    si n no es igual a 1
+        pinta_numero con n
+        pinta con " "
+    fin
+    pinta con "mil "
+    pinta con cosa
+fin
+
+funcion pinta_lo_que_cuesta con golpes
+    segundos es cociente con golpes y (2 por GOLPES_POR_SEGUNDO)
+    dolares es cociente con segundos y SEGUNDOS_POR_DOLAR
+    si golpes es mayor o igual que TOPE_GOLPES
+        pinta con "más de "
+    fin
+    si dolares es menor que 1
+        pinta con "menos de un dólar"
+    si no si dolares es menor que 1000
+        pinta_cuanto con dolares y "un dólar" y "dólares"
+    si no si dolares es menor que 1000000
+        pinta_miles con (cociente con dolares y 1000) y "dólares"
+    si no si dolares es menor que 1000000000
+        pinta_cuanto con (cociente con dolares y 1000000) y "un millón de dólares" y "millones de dólares"
+    si no
+        pinta_miles con (cociente con dolares y 1000000000) y "millones de dólares"
+    fin
+fin
+
+funcion di_lo_que_cuesta con golpes
+    pinta con "  Alquilando las tarjetas, les costaría "
+    pinta_lo_que_cuesta con golpes
+    pinta_linea con "."
 fin
 
 funcion juzga_la_clave con clave y mide
@@ -13161,11 +13243,68 @@ funcion juzga_la_clave con clave y mide
         pinta con ": probando desde fuera, la sacarían en "
         pinta_lo_que_tardan con segundos
         pinta_linea con "."
+        di_lo_que_cuesta con golpes
     fin
     si segundos es menor que UN_ANO por 100
         pinta_linea con "  Mejor más larga: tres o cuatro palabras que no vayan juntas."
+        pinta_linea con "  O que te la invente yo: cerrojo inventa"
     fin
     pon_color con GRIS y NEGRO
+fin
+
+funcion anade_palabra con cual y llevas
+    i es 1
+    vistas es 0
+    mientras vistas es menor que cual
+        si (elemento i de MIS_PALABRAS) es 32
+            vistas es vistas mas 1
+        fin
+        i es i mas 1
+    fin
+    mide es llevas
+    si mide es mayor que 0
+        mide es mide mas 1
+        elemento mide de inventada es 32
+    fin
+    mientras i es menor o igual que largo de MIS_PALABRAS y (elemento i de MIS_PALABRAS) no es igual a 32
+        mide es mide mas 1
+        elemento mide de inventada es elemento i de MIS_PALABRAS
+        i es i mas 1
+    fin
+    devuelve mide
+fin
+
+funcion inventa_la_clave
+    saca_sal con azar_frase y 1
+    mide es 0
+    para cada n desde 1 hasta PALABRAS_INVENTADAS
+        cual es ((elemento 2 por n menos 1 de azar_frase) por 256 mas (elemento 2 por n de azar_frase)) resto PALABRAS_LISTA
+        mide es anade_palabra con cual y mide
+    fin
+    golpes es intentos_para con inventada y mide
+    segundos es cociente con golpes y (2 por GOLPES_POR_SEGUNDO)
+    pinta_linea con "  Seis palabras al azar, de una lista de 1024:"
+    pinta_linea con ""
+    pon_color con AMARILLO y NEGRO
+    pinta con "      "
+    pinta_linea con (region con inventada_en y mide)
+    pon_color con GRIS y NEGRO
+    pinta_linea con ""
+    pinta con "  Probando desde fuera, la sacarían en "
+    pinta_lo_que_tardan con segundos
+    pinta_linea con "."
+    di_lo_que_cuesta con golpes
+    pinta_linea con "  Apréndetela y, para ponerla, escribe cerrojo. No la guardo en ningún"
+    pinta_linea con "  sitio ni la vuelvo a enseñar: cuando la tengas, escribe limpia."
+    pinta_linea con ""
+    para cada i desde 1 hasta TOPE_CLAVE
+        elemento i de inventada es 0
+    fin
+    para cada i desde 1 hasta 16
+        elemento i de azar_frase es 0
+    fin
+    al_serie con "cerrojo: inventada"
+    escribe ""
 fin
 
 funcion termina_clave
@@ -13185,9 +13324,9 @@ funcion termina_clave
             acaba_clave
             devuelve nada
         fin
-        copia_region con clave_primera y 1 y clave_escrita y 1 y 32
+        copia_region con clave_primera y 1 y clave_escrita y 1 y TOPE_CLAVE
         primera_mide es clave_mide
-        para cada i desde 1 hasta 32
+        para cada i desde 1 hasta TOPE_CLAVE
             elemento i de clave_escrita es 0
         fin
         clave_mide es 0
@@ -13204,7 +13343,7 @@ funcion termina_clave
         devuelve nada
     fin
     iguales es clave_mide es primera_mide
-    para cada i desde 1 hasta 32
+    para cada i desde 1 hasta TOPE_CLAVE
         si (elemento i de clave_escrita) no es igual a (elemento i de clave_primera)
             iguales es falso
         fin
@@ -13280,7 +13419,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 45"
+    pinta con "día 46"
     pon_color con GRIS y NEGRO
 fin
 

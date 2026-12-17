@@ -517,7 +517,23 @@ y con los 19 MiB y dos pasadas de FalOS cuesta unas cinco veces menos. Mira la
 lista de las más usadas, las secuencias como `abc`, `123` o `qwerty`, las
 palabras con mayúscula delante y cifras detrás, y las frases con espacios, que
 cuenta por palabras y no por letras. No te obliga a nada, y lo que dice no sale
-por el puerto serie.
+por el puerto serie. Además del tiempo, dice cuánto costaría: una RTX 4090 se
+alquila en [Vast.ai](https://vast.ai) desde unos 0,30 dólares la hora, así que
+las doce cuestan un dólar cada 1.000 segundos.
+
+Y si no se te ocurre ninguna, `cerrojo inventa` te da seis palabras al azar de
+una lista de 1.024, todas en castellano, sin tildes ni eñes y de 4 a 7 letras,
+como `nube cobre lince yate pupila sauce`. Cada una vale 10 bits, así que son
+60: probando desde fuera la sacarían en 365 mil años, y costaría 11 mil
+millones de dólares. Las saca del mismo azar que la llave, no las guarda en
+ningún sitio ni salen por el puerto serie, y `limpia` las quita de la pantalla.
+El medidor también sabe que la lista es pública: una palabra de ella cuenta
+1.024 posibilidades y no 20.000, porque quien ataque también la tiene. Tres
+palabras suyas, `nube cobre lince`, caen en 2 horas por 10 dólares. Para que
+quepan seis, la contraseña ahora puede tener hasta 64 letras, y no 32.
+Desde la 5.12, [Tails](https://tails.net/news/version_5.12/) también te sugiere
+seis palabras al azar al crear su almacenamiento persistente; las suyas, en
+inglés.
 
 Como en los móviles, la pantalla bloqueada puede llevar una línea tuya, para
 quien se encuentre el ordenador: `cerrojo mensaje Si lo encuentras, llama al
@@ -804,6 +820,12 @@ Pon de contraseña `123456`, `Contraseña2024`, `Elefante7` y `perro gato casa`:
 FalOS dice de cada una lo mismo que una copia del cálculo en Python, y con Intro
 sin nada al repetirla no pone ninguna. Pon `tR7.kq2-`: dice buena, y es la que
 abre el pendrive desde fuera. Nada de lo que dice sale por el puerto serie.
+Escribe `cerrojo inventa` dos veces: salen seis palabras de la lista, distintas
+cada vez, y FalOS dice el tiempo y el coste que da el cálculo en Python. Ninguna
+sale por el puerto serie, la frase entera no está en el giga de memoria fuera de
+la pantalla, y tras `limpia` tampoco ahí. Ponla de contraseña: abre el pendrive
+desde fuera. Pon una de 76 letras: se queda con las 64 primeras, y con esas se
+entra desde la pantalla bloqueada.
 Pon un mensaje: va igual en las dos copias y sale al bloquear y al arrancar,
 antes de la contraseña, en su color. Cambia `600` por `699` en la copia buena
 con un editor: al arrancar se ve el falso, y al entrar FalOS dice que no era el
@@ -909,10 +931,14 @@ vive en él.
 - **Si olvidas la contraseña, se acabó.** No hay otra forma de abrirlo. Y quien se
   lo lleve puede probar contraseñas sin parar, en otro ordenador más rápido:
   Argon2id lo hace caro, pero una corta cae.
-- **El medidor no tiene diccionario.** Una palabra corriente sin espacios, o
-  dos pegadas, le parecen mejores de lo que son: no sabe que existen. Y los
-  tiempos son de hoy y de una docena de tarjetas: con más dinero, o dentro de
-  unos años, salen menos.
+- **El medidor no tiene diccionario.** Solo conoce las 1.024 palabras de
+  `cerrojo inventa`. Una palabra corriente sin espacios, o dos pegadas, le
+  parecen mejores de lo que son: no sabe que existen. Y los tiempos y el coste
+  son de hoy y de una docena de tarjetas alquiladas a precio de saldo: con más
+  dinero, o dentro de unos años, salen menos.
+- **La frase inventada se ve en la pantalla.** Quien mire por encima de tu
+  hombro la lee entera. Y el azar es tan bueno como el de la llave: si el
+  procesador no tiene RDRAND, sale del reloj y de las teclas, como ella.
 - **Las diez contraseñas solo cuentan dentro de FalOS.** Quien copie el pendrive
   prueba las que quiera en su ordenador, sin FalOS y sin contador, y la cuenta va
   sin firmar en la página 0: se pone a cero con un editor. Lo que para eso es un

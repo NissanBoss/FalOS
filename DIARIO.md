@@ -2,6 +2,33 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 46: una contraseña en palabras
+
+![FalOS inventa una contraseña de seis palabras y dice cuánto costaría sacarla](capturas/dia-46.png)
+
+**Lo que hay.** `cerrojo inventa` te da seis palabras al azar de una lista de
+1.024, en castellano y sin tildes, y te dice que probando desde fuera tardarían
+365 mil años en sacarla y que costaría 11 mil millones de dólares. No la guarda
+ni la saca por el puerto serie. El medidor también dice ahora lo que costaría
+cualquier contraseña, y caben hasta 64 letras, no 32.
+
+**Lo que se aprende.** El coste sale fácil: una RTX 4090 se alquila desde unos
+0,30 dólares la hora, y las doce del medidor cuestan un dólar cada 1.000
+segundos. Y la lista es pública, así que quien ataque también la tiene: una
+palabra de ella vale 1.024 intentos, no 20.000. Por eso "perro gato casa" baja
+de 2 años a 2 días, y tres palabras de la lista caen en 2 horas por 10 dólares.
+Lo que hace buena la frase no son las palabras: es que son seis y que no las
+eliges tú.
+
+**Lo que falló.** La primera vez FalOS no llegó ni a la pantalla: el tamaño
+nuevo de la contraseña estaba escrito más abajo de la primera línea que lo
+usa, y en Fal una constante no vale nada hasta que se llega a su línea. Es la
+misma trampa del día 43. Ahora está arriba, con el ancho de la pantalla.
+
+**Lo que queda.** La frase se ve entera en la pantalla, así que quien mire por
+encima de tu hombro la lee. Y el medidor solo conoce estas 1.024 palabras: dos
+palabras corrientes pegadas le siguen pareciendo mejores de lo que son.
+
 ## Día 45: si nadie vuelve, se apaga
 
 ![La pantalla bloqueada de FalOS dice cuántos segundos quedan para que se apague si nadie entra](capturas/dia-45.png)
