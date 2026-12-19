@@ -1732,7 +1732,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/med46.py" med46.py
           /tmp/argon/bin/python med46.py falos.iso
 
-      - name: Sin la contraseña el pendrive es ruido: ni marcas, ni número de copia, ni si hay código, pánico o intentos, y al primer arranque se llena de azar
+      - name: "Sin la contraseña el pendrive es ruido: ni marcas, ni número de copia, ni si hay código, pánico o intentos, y al primer arranque se llena de azar"
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen47.py" pen47.py
           /tmp/argon/bin/python pen47.py falos.iso
