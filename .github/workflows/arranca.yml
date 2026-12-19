@@ -1620,8 +1620,22 @@ jobs:
           grep -a -q "iommu: encendido" uefi_iommu.txt
           grep -a -q "dma: no hay aparato de prueba" uefi_iommu.txt
           grep -a -q "usb: en marcha, enchufados 2" uefi_iommu.txt
+          grep -a -q "pendrive: relleno de ruido, 0" uefi_iommu.txt
           grep -a -q "pendrive: nuevo" uefi_iommu.txt
-          cmp falos.iso falos.iso.antes
+          python3 - <<'FIN'
+          import re, struct
+          antes = open("falos.iso.antes", "rb").read()
+          despues = open("falos.iso", "rb").read()
+          for m in re.finditer(rb"GUARDADO\.IMG", antes):
+              if antes[m.start() - 1] in (12, 14):
+                  donde = struct.unpack("<I", antes[m.start() - 31:m.start() - 27])[0] * 2048
+          fin = donde + 987136
+          assert len(antes) == len(despues) and antes[:donde] == despues[:donde] and antes[fin:] == despues[fin:], "ha escrito fuera de guardado.img"
+          assert antes[donde:fin] == bytes(987136), "guardado.img no sale de fábrica a ceros"
+          assert bytes(16) not in despues[donde:donde + 9 * 4096], "el primer arranque no lo ha llenado de ruido"
+          print("solo ha escrito ruido en guardado.img")
+          FIN
+          cp falos.iso.antes falos.iso
 
       - name: Guardar en el pendrive, cifrado, y que sin la contraseña no se lea ni se escriba nada
         run: |
