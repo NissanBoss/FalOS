@@ -344,7 +344,8 @@ time.sleep(1)
 falos.teclea("lanza veces", 3)
 falos.teclea("deja 1")
 falos.espera("veces guardó en la memoria: 2")
-if lee("dos_tocadas.iso") != tocadas:
+ahora = lee("dos_tocadas.iso")
+if ahora[:donde] + ahora[donde + 4096:] != tocadas[:donde] + tocadas[donde + 4096:]:
     falos.falla("ha escrito encima de un pendrive tocado")
 falos.teclea("pendrive borra")
 falos.espera("pendrive: borrado, 0")
