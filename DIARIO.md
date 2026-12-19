@@ -2,6 +2,44 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 47: un pendrive que parece ruido
+
+![FalOS arranca desde un pendrive que es todo ruido y pide la contraseña igual, tenga algo o no](capturas/dia-47.png)
+
+**Lo que hay.** Sin la contraseña, el pendrive de FalOS ya no dice nada de lo
+que guarda. La imagen trae `guardado.img` a ceros, al primer arranque FalOS lo
+llena de ruido, y desde entonces la cabecera de las dos copias y la página 0
+son ruido: sin marcas, sin número de copia, y sin decir si hay contraseña,
+código de recuperación o de pánico, ni si hubo intentos. Lo que no hay se
+rellena con algo que no cambia al guardar, para que dos fotos del pendrive en
+días distintos tampoco lo digan. Hoy es la cabecera; mañana, los huecos de los
+programas, que todavía se ven.
+
+**Lo que se aprende.** Si desde fuera no se distingue un pendrive con algo de
+uno vacío, FalOS tampoco puede. Así que al arrancar pide siempre la contraseña,
+prueba también la de pánico y el código aunque no sepa si existen, y no sabe
+cuál de las dos copias es la última hasta tener la llave. Al arrancar, una
+contraseña mala cuesta dos Argon2id, haya pánico o no: si costara uno, el tiempo diría
+si lo hay. Y `pendrive copia` ya no puede saber si otro pendrive guarda algo de
+otra persona, así que solo escribe en uno recién grabado.
+
+**Lo que falló.** La primera versión no compilaba bien: una variable nueva se
+llamaba `al_arrancar`, y en Fal las mayúsculas no importan, así que pisaba la
+constante `AL_ARRANCAR` con la que la pantalla bloqueada sabe que acaba de
+arrancar. Lo avisó el compilador. Y al adaptar la prueba del cambio de
+contraseña salió un fallo de diseño: con el número de copia cifrado, si el
+cambio se cortaba entre las dos copias, la contraseña de antes volvía a abrir.
+Ahora FalOS, antes de aceptarla, mira con la llave cuál es la copia más nueva,
+y si no lleva esa contraseña la cuenta como mala.
+Al probarlo salió otro: mirar si lo que escribes es un código de recuperación
+lo deja reescrito en la memoria, y como ahora se mira en la primera copia, a
+la segunda le llegaba otra cosa y la contraseña nueva no entraba. Ahora el
+código se prueba después de las dos copias.
+
+**Lo que queda.** Se siguen viendo el mensaje de la pantalla bloqueada, si lo
+pones, y los intentos malos mientras no entres, porque FalOS los apunta antes
+de saber la contraseña. Y mañana, los huecos de los programas.
+
 ## Día 46: una contraseña en palabras
 
 ![FalOS inventa una contraseña de seis palabras y dice cuánto costaría sacarla](capturas/dia-46.png)

@@ -72,7 +72,6 @@ PAGINAS_PEN es 9
 PAGINAS_ZONA es 232
 ZONA_LEE es 1000
 ZONA_ESCRIBE es 2000
-MARCA_PEN es "FALPENDRIVE1"
 SE_ROMPIO es 0 menos 1
 SE_ATASCO es 0 menos 2
 PACIENCIA_PEN es 1000
@@ -1111,7 +1110,7 @@ funcion es_el_de_falos
     si (sectores_scsi con 40 y pen_donde y 8) no es igual a 0
         devuelve falso
     fin
-    devuelve dice_pen con 0 y MARCA_PEN
+    devuelve verdadero
 fin
 
 funcion prueba_pendrive con p y d y en_total

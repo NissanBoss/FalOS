@@ -7,12 +7,12 @@ lo abre desde fuera con un Python que no usa nada de FalOS:
 ## Dónde
 
 En la imagen hay un archivo, `/boot/guardado.img`, de 987.136 bytes. FalOS lo busca
-por su nombre en el sistema de archivos ISO 9660 del pendrive, y mira que empiece
-por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
+por su nombre en el sistema de archivos ISO 9660 del pendrive. No escribe fuera
+de él. En la imagen viene a ceros, y no lleva marca.
 
 | Desde | Mide | Qué es |
 |---|---|---|
-| 0 | 4.096 | La marca, el contador de contraseñas malas, la marca de copia, las horas de los intentos, y ceros. |
+| 0 | 4.096 | Ruido, y dentro de él los intentos malos y sus horas, cifrados. |
 | 4.096 | 16.384 | Una copia. |
 | 20.480 | 16.384 | La otra. |
 | 36.864 | 950.272 | Lo que haces con fal: 8 huecos de 29 páginas de 4.096. |
@@ -20,36 +20,61 @@ por `FALPENDRIVE1` y un salto de línea. No escribe fuera de él.
 Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 `/boot/disco.img` con los que GRUB dejó en la memoria.
 
+## Sin la contraseña, ruido
+
+Al primer arranque, si la página 0 y las dos copias son ceros, FalOS las llena
+de ChaCha20 con una clave y un número sacados del azar, que no guarda. Desde ese
+momento las 9 primeras páginas son ruido, tengan algo o no, y ni FalOS sabe ya
+distinguir un pendrive con algo guardado de uno que solo tiene ruido. Por eso al
+arrancar pide siempre la contraseña: con Intro y nada escrito entras de
+invitado. Para empezar de cero en uno que solo tiene ruido, de invitado,
+`pendrive borra` dos veces.
+
+Sin la contraseña no se lee ninguna marca, ni el número de copia, ni si hay
+sello, código de recuperación o contraseña de pánico, ni si la de pánico ya se
+usó. Lo que no hay se rellena con ChaCha20 de la llave y un número fijo (doce
+`r`), así que al volver a guardar no cambia: dos fotos del pendrive en días
+distintos tampoco dicen qué hay. Tres cosas sí se ven: el mensaje de la pantalla
+bloqueada, si lo pones, los intentos malos mientras no entres, y qué huecos de
+los programas están ocupados, hasta el día 48.
+
 ## Una copia
 
 | Desde | Mide | Qué es |
 |---|---|---|
-| 0 | 8 | `FALPEN01` |
-| 8 | 4 | El número de copia, del byte bajo al alto. Vale la mayor que cuadre. |
-| 12 | 4 | `CER3` |
+| 0 | 8 | `FALPEN01`, cifrado. |
+| 8 | 4 | El número de copia, del byte bajo al alto, cifrado. Vale la mayor que cuadre. |
+| 12 | 4 | `CER3`, cifrado. |
 | 16 | 16 | La sal de Argon2id, al azar. |
 | 32 | 32 | La primera mitad de la huella, para saber si la contraseña es esa. |
 | 64 | 32 | La llave, en XOR con la segunda mitad de la huella. |
 | 96 | 12 | El número que no se repite de ChaCha20, al azar en cada copia. |
 | 108 | 32 | La firma. |
-| 140 | 4 | `SEL1`, si ya tiene sello. Si no, ceros. |
-| 144 | 32 | El sello: la huella del FalOS de este pendrive. |
-| 176 | 4 | `REC1`, si tiene código de recuperación. Si no, ceros. |
+| 140 | 4 | `SEL1`, si ya tiene sello. Si no, ceros. Cifrado. |
+| 144 | 32 | El sello: la huella del FalOS de este pendrive. Cifrado. |
+| 176 | 4 | `REC1`, si tiene código de recuperación. Si no, ceros. Cifrado. |
 | 180 | 16 | La sal del código. |
 | 196 | 32 | La primera mitad de la huella del código. |
 | 228 | 32 | La llave, en XOR con la segunda mitad de la huella del código. |
-| 260 | 4 | `PAN1`, si tiene contraseña de pánico, o `PAN2` si ya se usó. Si no, ceros. |
+| 260 | 4 | `PAN1`, si tiene contraseña de pánico, o `PAN2` si ya se usó. Si no, ceros. Cifrado. |
 | 264 | 16 | La sal de la de pánico. |
 | 280 | 32 | La primera mitad de la huella de la de pánico. |
 | 312 | 32 | La llave del FalOS vacío, en XOR con la segunda mitad de esa huella. |
 | 344 | 16 | Otra sal, para tu contraseña. |
 | 360 | 32 | La primera mitad de la huella de tu contraseña con esa sal. |
 | 392 | 32 | La llave del FalOS vacío, en XOR con la segunda mitad de esa huella. |
-| 424 | 4 | `MEN1`, si tiene mensaje para la pantalla bloqueada. Si no, ceros. |
+| 424 | 4 | Si tiene mensaje para la pantalla bloqueada, BLAKE2b de 4 bytes, con 32 ceros de clave, de los 81 siguientes. |
 | 428 | 1 | Cuántos bytes tiene, de 1 a 80. |
 | 429 | 80 | El mensaje, en la página de códigos 437, sin cifrar, y ceros detrás. |
-| 509 | 3 | Ceros. |
+| 509 | 3 | Relleno. |
 | 512 | 15.872 | Lo guardado, cifrado. |
+
+Lo que va cifrado en la cabecera son 60 bytes juntos, del 0 al 15, del 140 al
+175, del 176 al 179 y del 260 al 263, con ChaCha20, la misma clave que lo
+guardado y el número de la copia con su primer byte en XOR con 1. Lo que falta
+(el código, la de pánico, su parte del 344 al 423 si ya se usó, el mensaje y los
+tres últimos bytes) lleva el relleno: ChaCha20 de 336 ceros con la misma clave y
+doce `r`, del 176 al 511, y encima lo que sí hay.
 
 La huella son 64 bytes de Argon2id versión 1.3: 19.456 bloques de 1 KiB, 2
 pasadas, 1 hilo. La llave tiene 32 bytes, salió del azar y no cambia con la
@@ -62,9 +87,15 @@ a contar en 1), y los 32 últimos firman. La firma es BLAKE2b de 32 bytes de los
 cabecera.
 
 El mensaje va sin cifrar porque FalOS lo enseña antes de saber la contraseña.
-Al arrancar lo saca de la copia con el número mayor, sin mirar la firma, que
-pide la llave. Al entrar, compara el que enseñó con el de la copia que cuadra,
-y si no es el mismo lo dice.
+Al arrancar lo saca de la primera copia cuyos 4 bytes cuadren, sin mirar la
+firma, que pide la llave. Al entrar, compara el que enseñó con el de la copia
+que abre, y si no es el mismo lo dice.
+
+Al arrancar FalOS no sabe cuál es la última copia, porque el número va cifrado.
+Prueba lo escrito contra la contraseña, la de pánico y, si tiene la forma, el
+código de la primera copia. Si las dos copias no llevan lo mismo en esos sitios,
+que pasa si un cambio de contraseña se cortó, prueba también los de la otra. Con
+la llave lee las dos, se queda con las que cuadran y abre la del número mayor.
 
 ## Lo guardado, ya sin cifrar
 
@@ -90,7 +121,9 @@ compara. Si algo se corta a medias, esa copia no cuadra y queda la otra.
 
 La primera vez que escribe después de enchufarlo, FalOS lee la copia que cree la
 última y mira que la firma y el número sean los suyos. Si no lo son, no escribe.
-Entre medias, mientras no se desenchufe, se fía de él.
+Antes de abrirlo, sin número que mirar, compara los 32 primeros bytes de cada
+copia con los que vio al arrancar. Entre medias, mientras no se desenchufe, se
+fía de él.
 
 ## Lo que haces con fal
 
@@ -139,18 +172,26 @@ nombre, el código y quién lo hizo, no.
 ## Las contraseñas malas
 
 En la página 0, desde el byte 512, FalOS cuenta las contraseñas malas seguidas:
-`MAL1` y un byte con cuántas van. Ocho ceros, ninguna. La cuenta sube y se
-asienta en el pendrive antes de comprobar la contraseña, así que quitarlo o
-apagar a mitad de Argon2id no la salta. Si no puede escribirla, porque el
-pendrive no está o es de solo lectura, no comprueba la contraseña. Al acertar
-vuelve a ceros, y la página 0 queda como venía en la imagen. La misma cuenta
-dice cuánto espera la siguiente: con n malas, 2 elevado a n menos 1 segundos,
-también al arrancar.
+`MAL1` y un byte con cuántas van. La cuenta sube y se asienta en el pendrive
+antes de comprobar la contraseña, así que quitarlo o apagar a mitad de Argon2id
+no la salta. Si no puede escribirla, porque el pendrive no está o es de solo
+lectura, no comprueba la contraseña. La misma cuenta dice cuánto espera la
+siguiente: con n malas, 2 elevado a n menos 1 segundos, también al arrancar.
 
-A la décima, FalOS llena de ceros las dos copias y los programas, escribe
-`BOR1` en el mismo sitio y reinicia. Al arrancar, si lo ve, lo dice en rojo una
-vez y deja los ocho ceros. La cuenta no va firmada: quien tenga el pendrive en
-la mano la pone a cero con un editor. No es para él; para él está Argon2id.
+Va cifrada para que no se lea como texto, pero no es un secreto: FalOS tiene que
+leerla y escribirla antes de saber la contraseña. Los bytes 0 a 31 de la página
+son la clave y los 32 a 43 el número, y salieron del azar al llenarla de ruido.
+Se cifran juntos los bytes 512 a 519 y 544 a 639 con ChaCha20, y del 640 al 655
+va BLAKE2b de 16 bytes de lo cifrado, con esa misma clave. Si no cuadra, no hay
+intentos. Al acertar, FalOS no deja la cuenta a cero: vuelve a echar ruido en
+todos esos bytes, así que mientras no haya intentos pendientes no se ve nada.
+Mientras los haya, quien tenga el pendrive y este documento los lee.
+
+A la décima, FalOS llena de ruido las dos copias y la página 0, de ceros los
+programas, escribe `BOR1` en el mismo sitio y reinicia. Al arrancar, si lo ve,
+lo dice en rojo una vez y vuelve a echar ruido. La cuenta no va firmada: quien
+tenga el pendrive en la mano la borra con un editor. No es para él; para él está
+Argon2id.
 
 ## La contraseña de pánico
 
@@ -158,19 +199,26 @@ La llave del FalOS vacío sale del azar al poner la de pánico, y no se parece e
 nada a la de verdad. Va cerrada dos veces: con la de pánico, y con tu
 contraseña y otra sal, para que mezclando las dos no salga la de verdad. Al
 entrar con la de pánico, FalOS copia la sal, la huella y la llave de tu
-contraseña de los bytes 344 a 423 a su sitio, del 12 al 95, deja esos bytes a
-cero, escribe `PAN2`, borra el código de recuperación, llena de ceros las dos
-copias y los programas, y escribe dos copias nuevas, vacías, con la llave del
+contraseña de los bytes 344 a 423 a su sitio, del 12 al 95, borra esos bytes,
+escribe `PAN2`, borra el código de recuperación, llena de ruido las dos copias,
+de ceros los programas, y escribe dos copias nuevas, vacías, con la llave del
 FalOS vacío. Con `PAN2`, la de pánico solo abre.
+
+Al arrancar `PAN2` va cifrado, así que FalOS no lo puede mirar. Lo sabe de otra
+manera: si la llave que abre la de pánico abre también las copias, ya se usó.
 
 ## La copia
 
-`pendrive copia` copia las páginas 1 a 240 tal cual, cifradas y firmadas, y en
-la página 0 de la copia, desde el byte 520, escribe `COP1` y 16 bytes al azar.
-Esos 16 bytes solo los recuerda el FalOS que hizo la copia, hasta que se apaga:
-le sirven para no escribir en ella lo que va al original, porque por lo demás
-las dos son iguales. Por eso, al volver el original, escribe en él una copia
-nueva con el número siguiente. Arrancando desde la copia, la marca no se mira.
+`pendrive copia` copia las páginas 1 a 240 tal cual, cifradas y firmadas, y
+llena de ruido la página 0 de la copia. Los bytes 524 a 539 de ese ruido solo
+los recuerda el FalOS que hizo la copia, hasta que se apaga: le sirven para no
+escribir en ella lo que va al original, porque por lo demás las dos son iguales.
+Por eso, al volver el original, escribe en él una copia nueva con el número
+siguiente.
+
+Solo copia en un pendrive recién grabado, con las dos copias a ceros, o en uno
+que tu llave abre. Uno que ya es ruido puede guardar algo con otra contraseña,
+y FalOS no lo sabe, así que no lo pisa: hay que volver a grabarle la imagen.
 
 ## El sello
 
@@ -209,9 +257,10 @@ la llave en XOR con la segunda mitad de la nueva huella. Los programas, que van
 cifrados con claves sacadas de la llave, no se tocan.
 
 Si se corta entre las dos, la última va con la nueva y la otra con la de antes.
-FalOS mira primero la última, así que la de antes no entra, y la siguiente vez
+Al arrancar, si la de antes abre la llave, FalOS lee las dos copias, y si la
+del número mayor no lleva esa contraseña, la cuenta como mala. La siguiente vez
 que guarde escribe encima de la otra. Hasta entonces, quien toque el pendrive
-desde fuera para que FalOS mire la otra puede entrar con la de antes.
+desde fuera para quitar la última puede entrar con la de antes.
 
 ## El código de recuperación
 
@@ -224,7 +273,9 @@ cabecera de las dos copias como arriba, cubierta por la firma.
 
 Al escribirlo da igual mayúsculas o minúsculas, guiones o espacios, y la O
 vale por 0 y la I o la L por 1. FalOS lo prueba solo si lo escrito no es la
-contraseña y tiene la forma de un código.
+contraseña y tiene la forma de un código. Al arrancar no sabe si hay código, así
+que lo prueba siempre que tenga esa forma, y la pantalla bloqueada dice lo mismo
+haya código o no.
 
 ## Al quitarlo
 
@@ -234,8 +285,7 @@ bloquea`, borra de la memoria la llave, las claves que salen de ella y lo
 guardado sin cifrar, y se bloquea. Se queda con
 lo que no es secreto: la cabecera cerrada con tu contraseña, el número de copia
 y la firma de la última que escribió. Al volver a ponerlo, antes de apuntar un
-intento en la página 0, lee esa copia y mira que la marca, el número y la firma
-sean esos. Si no lo son, no apunta ni comprueba nada. Con la contraseña buena
+intento en la página 0, lee esa copia y mira que la firma sea esa. Si no lo son, no apunta ni comprueba nada. Con la contraseña buena
 vuelve a sacar la llave y abre el pendrive como al arrancar. Mientras dura
 `pendrive copia`, quitarlo no hace ninguna de las dos cosas.
 
@@ -248,6 +298,6 @@ En la página 0, desde el byte 544, `HOR1` y diez huecos de 8 bytes, uno por
 intento seguido. Cada uno lleva el día, el mes y el año en dos cifras, los
 segundos del día en tres bytes, del bajo al alto, un 1, y un cero. Se escribe a
 la vez que la cuenta, antes de comprobar la contraseña, con el reloj del
-ordenador en UTC. Al acertar, FalOS los enseña y los pone a ceros. Tras la
-décima se quedan, junto a `BOR1`, hasta que FalOS arranca y los cuenta. Van sin
-cifrar ni firmar, como la cuenta.
+ordenador en UTC. Al acertar, FalOS los enseña y echa ruido encima. Tras la
+décima se quedan, junto a `BOR1`, hasta que FalOS arranca y los cuenta. Van
+cifrados con la cuenta y como ella: los lee quien lea este documento.

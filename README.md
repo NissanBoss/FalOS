@@ -283,12 +283,20 @@ registro
 
 #### Lo que guardas en el pendrive
 
-Si arrancas desde un pendrive, FalOS no escribe nada en él hasta que le pones
-contraseña con `cerrojo`. Desde entonces, lo que guardan tus programas y los
-permisos que das para siempre van al pendrive, cifrados. La próxima vez, al
-escribir la contraseña, está todo. Quien se lo lleve ve que hay algo guardado y
-cuántas veces se ha escrito, pero no qué, ni cuánto, ni los nombres de los
-archivos: las dos copias miden siempre lo mismo.
+Si arrancas desde un pendrive, FalOS no escribe nada tuyo en él hasta que le
+pones contraseña con `cerrojo`. Desde entonces, lo que guardan tus programas y
+los permisos que das para siempre van al pendrive, cifrados. La próxima vez, al
+escribir la contraseña, está todo.
+
+Quien se lo lleve no sabe si hay algo guardado. Al primer arranque FalOS llena
+de ruido el sitio donde guarda, y desde entonces, sin la contraseña, todo es
+ruido: no hay marcas, ni número de copia, y nada dice si pusiste contraseña,
+código de recuperación o contraseña de pánico, ni cuántas veces has guardado.
+Lo que no hay se rellena con algo que no cambia al guardar, así que tampoco lo
+dicen dos fotos del pendrive en días distintos. Ni FalOS lo sabe: por eso al
+arrancar pide siempre la contraseña, y con Intro entras de invitado. Si en ese
+pendrive no tenías nada y quieres empezar, de invitado, `pendrive borra` dos
+veces. Lo que sí se ve está en [lo que no cubre](#lo-que-no-cubre).
 
 La llave solo está en el pendrive envuelta con tu contraseña, por Argon2id con 19
 MiB y dos pasadas, lo que [pide OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
@@ -323,8 +331,10 @@ salta, y la pantalla bloqueada cuenta los segundos que faltan.
 
 Si diez fallos lo borran todo, conviene tener copia. `pendrive copia` lee lo
 guardado y tus programas tal cual están, cifrados, y te pide que cambies de
-pendrive. En el otro, grabado con el mismo FalOS, lo escribe y lo vuelve a leer
-para comparar. Si guarda algo con otra contraseña, no lo pisa. Cuando vuelves a
+pendrive. En el otro, recién grabado con el mismo FalOS, lo escribe y lo vuelve
+a leer para comparar. Uno que ya es ruido puede guardar algo con otra
+contraseña, y FalOS no lo distingue, así que solo escribe en uno recién grabado
+o en uno que abre tu contraseña. Cuando vuelves a
 poner el tuyo, FalOS escribe en él una copia nueva, así que la de reserva se
 queda un paso por detrás y nunca se confunde con él. Si pierdes el tuyo, o se
 borra, arrancas desde la copia y tu contraseña la abre.
@@ -399,8 +409,8 @@ de los 232 GB. Si contara los bytes, `huella.txt` daría una falsa alarma a
 cualquiera que grabe con Rufus. Ahora cuenta las particiones; si la tabla no
 cuadra con sus propios CRC32, cuenta los bytes tal cual y la huella cambia.
 
-`pendrive` dice qué hay y la huella, y `pendrive borra` llena de ceros las dos
-copias y los programas.
+`pendrive` dice qué hay y la huella, y `pendrive borra` llena de ruido las dos
+copias y de ceros los programas.
 
 ```
 cerrojo
@@ -540,7 +550,8 @@ quien se encuentre el ordenador: `cerrojo mensaje Si lo encuentras, llama al
 600 000 000`. Sale encima del candado, también al arrancar, antes de pedir la
 contraseña, y `cerrojo mensaje` sin nada lo quita. Va en la cabecera de las dos
 copias del pendrive, sin cifrar, porque hay que enseñarlo antes de tener la
-llave; pero entra en la firma, así que al abrirlo FalOS compara el que enseñó
+llave, y es lo único de la cabecera que se lee sin ella: quien lo vea sabe que
+el pendrive se usa. Pero entra en la firma, así que al abrirlo FalOS compara el que enseñó
 con el de la copia que cuadra y, si alguien lo cambió en el pendrive, te lo dice
 y vuelve a poner el tuyo. No sale por el puerto serie, solo cuántas letras
 tiene, y la contraseña de pánico lo borra con lo demás.
@@ -749,8 +760,8 @@ disco y no puede estar, y le mete un byte raro a la lista de permisos para ver
 que FalOS la tira entera en vez de creérsela. Rompe la consola, la cuelga y la
 para, y mira que cada vez FalOS lanza otra y la orden siguiente funciona; y lanza
 `mandon`, que finge ser la consola, y mira que sus tres órdenes se rechazan.
-Arranca desde la imagen del pendrive por BIOS y mira que sin contraseña no cambia
-ni un byte. Se la pone, guarda, comprueba que solo ha cambiado el sitio reservado
+Arranca desde la imagen del pendrive por BIOS: la imagen trae `guardado.img` a
+ceros, al arrancar se llena de ruido, y sin contraseña ya no cambia ni un byte. Se la pone, guarda, comprueba que solo ha cambiado el sitio reservado
 y que ahí no se lee ni un nombre de archivo, y lo abre desde fuera con la
 biblioteca de referencia de Argon2. Después arranca la misma imagen por UEFI,
 falla la contraseña, acierta, y mira que está todo. Quita el pendrive, lo vuelve a
@@ -775,7 +786,7 @@ fuera.
 Y le reescribe la GPT como se la reescribieron al L450: la huella no cambia. Si
 la rompe o mueve una partición, sí, dentro y fuera. Y `reinicia` reinicia.
 Falla dos contraseñas y apaga de golpe: la cuenta sigue en dos. Acierta y
-vuelve a cero. Y a la décima mala, el pendrive queda en ceros desde fuera, y al
+vuelve a cero. Y a la décima mala, la contraseña ya no abre nada desde fuera, y al
 arrancar FalOS lo dice. Copia el pendrive a otro: uno con lo de otra contraseña
 no lo toca, el original puesto por error tampoco, y en la copia está lo mismo
 byte a byte, con un programa que la prueba abre desde fuera. Al volver el
@@ -784,7 +795,7 @@ todo y el programa corre. Cambia la contraseña: sin la de ahora no deja, y una
 mala cuenta en los diez. Después, las dos copias del pendrive abren con la nueva
 y ninguna con la de antes, la llave es la misma y el programa sigue dentro. Y
 con el pendrive cortado entre una copia y otra, la de antes no entra y la nueva
-sí. Saca un código de recuperación: sin la de ahora no sale, no pasa por el
+sí, aunque al arrancar FalOS ya no sabe cuál es la última. Saca un código de recuperación: sin la de ahora no sale, no pasa por el
 puerto serie ni queda escrito en el pendrive, y fuera de FalOS abre la llave. Saca
 otro y el primero ya no entra. Con el segundo, escrito en minúsculas y con
 espacios, entra, pide una contraseña nueva y arrancando de cero sigue abriendo.
@@ -842,7 +853,17 @@ mala: se apaga al minuto igual, y en la memoria no quedan ni la llave ni lo
 escrito. Arranca otra vez y espera más de un minuto sin entrar: no se apaga.
 Entra, bloquea y vuelve a tiempo: tampoco. Con `nunca`, tampoco. Y bloqueado por
 quitar el pendrive, sí, y también si alguien entra de invitado. El plazo se lee
-desde fuera con la llave, y en la cabecera, que va sin cifrar, no está.
+desde fuera con la llave, y en la cabecera no está.
+Graba la imagen en dos pendrives y arranca uno: se llena de ruido, y solo el
+principio de `guardado.img`. Al otro le pone contraseña, código de recuperación
+y de pánico y guarda otra vez: los dos siguen pareciendo ruido, sin una marca
+ni dieciséis ceros seguidos, con los bytes repartidos como al azar, y lo que va
+sin cifrar de nuevo no ha cambiado al guardar. Desde fuera, con la contraseña,
+salen las marcas y el número de copia. Arrancando, los dos piden la contraseña
+igual y dicen lo mismo del código, y una mala se apunta sin que se lea `MAL1`.
+En el de ruido, de invitado, `pendrive borra` una vez no escribe y dos sí, y
+luego le pone contraseña. En el otro, al entrar, cuenta el intento malo y la
+página 0 vuelve a ser ruido.
 
 La idea a la que se quiere llegar es un **micronúcleo con capacidades**, como
 [seL4](https://sel4.systems): un núcleo pequeño que casi no hace nada, y cada
@@ -921,6 +942,22 @@ vive en él.
   ordenador midiera el arranque antes de que corra nada del pendrive, y FalOS
   aún no lo hace. Y si un día tu FalOS no te pide la contraseña, alguien ha
   borrado lo que guardaste.
+- **Sin la contraseña, aún se ven tres cosas.** El mensaje de la pantalla
+  bloqueada, si lo pones, porque se enseña antes de la contraseña. Los intentos
+  malos y sus horas, mientras no entres, porque FalOS los apunta antes de saber
+  la contraseña: van cifrados, pero con una clave que está en el mismo
+  pendrive. Y qué huecos de los programas están ocupados y cuánto miden: eso es
+  el día 48. Y que es FalOS se ve siempre, porque el pendrive es el que arranca.
+- **Arrancar pide siempre la contraseña.** Es el precio de que no se sepa si hay
+  algo: FalOS tampoco lo sabe. Si no tienes contraseña, Intro y entras de
+  invitado; para empezar a guardar, `pendrive borra` dos veces.
+- **Una copia solo va a un pendrive recién grabado.** Uno que ya arrancó con
+  FalOS es ruido, y puede guardar algo de otro: no lo piso. Hay que volver a
+  grabarle la imagen.
+- **Un cambio de contraseña cortado deja dos.** Si se corta entre las dos
+  copias, cada una va con una. FalOS solo acepta la de la copia más nueva, pero
+  quien quite esa copia desde fuera puede entrar con la de antes, como ya
+  pasaba.
 - **Una copia vieja entera no se nota.** Si alguien clona el pendrive y otro día te
   pone el clon mientras FalOS está apagado, FalOS abre lo de aquel día. Va firmado
   y es tuyo, solo que de antes. No tiene dónde apuntar cuál era la última.
@@ -941,7 +978,7 @@ vive en él.
   procesador no tiene RDRAND, sale del reloj y de las teclas, como ella.
 - **Las diez contraseñas solo cuentan dentro de FalOS.** Quien copie el pendrive
   prueba las que quiera en su ordenador, sin FalOS y sin contador, y la cuenta va
-  sin firmar en la página 0: se pone a cero con un editor. Lo que para eso es un
+  sin firmar en la página 0: se borra con un editor. Lo que para eso es un
   chip que guarde la llave y cuente él, como el de un iPhone o un TPM, y FalOS
   aún no usa ninguno. Además, diez malas de alguien que te gasta una broma
   borran lo tuyo: para eso está `pendrive copia`.

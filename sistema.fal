@@ -2808,7 +2808,9 @@ funcion pinta_cerrojo
         pon_frase_en_vista con 13 y 29 y "Tienes puesto Bloq Mayús." y (NEGRO por 16 mas AMARILLO) por 256
     fin
     pon_frase_en_vista con 16 y 18 y "Intro sin escribir nada: entrar como invitado." y (NEGRO por 16 mas MAGENTA_CLARO) por 256
-    si hay_rescate
+    si pen_estado es PEN_CERRADO y no pen_abierto_antes
+        pon_frase_en_vista con 17 y 10 y "Si la olvidaste y tenías código de recuperación, también vale." y (NEGRO por 16 mas GRIS_OSCURO) por 256
+    si no si hay_rescate
         pon_frase_en_vista con 17 y 17 y "Si la olvidaste, vale tu código de recuperación." y (NEGRO por 16 mas GRIS_OSCURO) por 256
     fin
     quedan es segundos_de_espera
@@ -3560,7 +3562,6 @@ horas_vistas es region con horas_en y PAGINA
 intentos_vistos es 0
 salio_a es 0 menos 1
 volvio_a es 0 menos 1
-MARCA_COPIA es "COP1"
 PAGINAS_COPIA es 240
 COPIA_NADA es 0
 COPIA_ESPERA_OTRO es 1
@@ -3583,6 +3584,23 @@ pen_lectura es region con pen_zona mas 2 por MIDE_RANURA y MIDE_RANURA
 pen_apunte es region con pen_zona mas 3 por MIDE_RANURA y 1024
 pen_primera es region con pen_zona mas 3 por MIDE_RANURA mas PAGINA y PAGINA
 pen_firma es region con pen_zona mas 3 por MIDE_RANURA mas 2 por PAGINA y 32
+cabeza_en es pide_pagina
+cabezas es region con cabeza_en y 1024
+secreto_pen es region con cabeza_en mas 1024 y 64
+nonce_secreto es region con cabeza_en mas 1088 y 12
+nonce_relleno es region con cabeza_en mas 1104 y 12
+intentos_pen es region con cabeza_en mas 1120 y 104
+llave_cero es region con cabeza_en mas 1248 y 32
+nonce_cero es region con cabeza_en mas 1280 y 12
+muestra_pen es region con cabeza_en mas 1296 y 64
+llave_ruido es region con cabeza_en mas 1360 y 32
+nonce_ruido es region con cabeza_en mas 1392 y 16
+letrero_crudo es region con cabeza_en mas 1408 y 81
+cuenta_vista es region con cabeza_en mas 1504 y 16
+ceros_clave es region con cabeza_en mas 1568 y 32
+pen_dos es falso
+pen_abierto_antes es falso
+borrar_de_invitado es falso
 pen_estado es PEN_NADA
 pen_presente es falso
 pen_veces es 0
@@ -9029,6 +9047,7 @@ funcion lo_de_la_pagina_cero
         devuelve 0 menos 1
     fin
     hoja es hoja_del_pen
+    abre_la_pagina_cero con hoja
     si lleva_esta con hoja y 513 y MARCA_FALLOS
         devuelve elemento 517 de hoja
     fin
@@ -9109,6 +9128,7 @@ funcion pon_en_la_pagina_cero con n
         devuelve NO_QUEDA
     fin
     hoja es hoja_del_pen
+    abre_la_pagina_cero con hoja
     para cada k desde 513 hasta 520
         elemento k de hoja es 0
     fin
@@ -9124,6 +9144,7 @@ funcion pon_en_la_pagina_cero con n
             elemento k de hoja es 0
         fin
     fin
+    cierra_la_pagina_cero con hoja
     hecho es pide_al_pen con PIDE_ESCRIBE
     si hecho es 0
         hecho es pide_al_pen con PIDE_ASIENTA
@@ -9140,6 +9161,131 @@ funcion lleva_marca con trozo
         i es i mas 1
     fin
     devuelve verdadero
+fin
+
+funcion es_todo_cero con hoja y cuantos
+    para cada i desde 1 hasta cuantos
+        si (elemento i de hoja) no es igual a 0
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion ruido_en con hoja y inicio y cuantos
+    saca_sal con llave_ruido y 1
+    saca_sal con llave_ruido y 17
+    saca_sal con nonce_ruido y 1
+    para cada i desde inicio hasta inicio mas cuantos menos 1
+        elemento i de hoja es 0
+    fin
+    chacha20 con taller_chacha y llave_ruido y nonce_ruido y hoja y inicio y cuantos
+    para cada i desde 1 hasta 32
+        elemento i de llave_ruido es 0
+    fin
+fin
+
+funcion relleno_en con hoja y inicio y cuantos
+    para cada i desde 1 hasta 12
+        elemento i de nonce_relleno es 114
+    fin
+    para cada i desde inicio hasta inicio mas cuantos menos 1
+        elemento i de hoja es 0
+    fin
+    chacha20 con taller_chacha y claves_programa y nonce_relleno y hoja y inicio y cuantos
+fin
+
+funcion mezcla_la_cabeza con hoja
+    copia_region con secreto_pen y 1 y hoja y 1 y 16
+    copia_region con secreto_pen y 17 y hoja y 141 y 36
+    copia_region con secreto_pen y 53 y hoja y 177 y 4
+    copia_region con secreto_pen y 57 y hoja y 261 y 4
+    copia_region con nonce_secreto y 1 y hoja y 97 y 12
+    elemento 1 de nonce_secreto es o_exclusivo con (elemento 1 de nonce_secreto) y 1
+    chacha20 con taller_chacha y claves_programa y nonce_secreto y secreto_pen y 1 y 60
+    copia_region con hoja y 1 y secreto_pen y 1 y 16
+    copia_region con hoja y 141 y secreto_pen y 17 y 36
+    copia_region con hoja y 177 y secreto_pen y 53 y 4
+    copia_region con hoja y 261 y secreto_pen y 57 y 4
+    para cada i desde 1 hasta 60
+        elemento i de secreto_pen es 0
+    fin
+fin
+
+funcion cuenta_del_letrero con hoja
+    copia_region con letrero_crudo y 1 y hoja y 429 y 81
+    blake2b con taller_llave y letrero_crudo y 81 y ceros_clave y cuenta_vista y 4
+fin
+
+funcion letrero_del_disco con hoja
+    cuenta_del_letrero con hoja
+    largo es elemento 429 de hoja
+    bueno es (largo es mayor que 0) y (largo es menor o igual que LARGO_LETRERO)
+    para cada i desde 1 hasta 4
+        si (elemento i de cuenta_vista) no es igual a (elemento 424 mas i de hoja)
+            bueno es falso
+        fin
+    fin
+    si bueno
+        pon_esta con hoja y 425 y MARCA_LETRERO
+    si no
+        para cada i desde 425 hasta 509
+            elemento i de hoja es 0
+        fin
+    fin
+fin
+
+funcion toma_la_cabeza con r
+    comparte hay_rescate y hay_panico
+    base es r por MIDE_SOBRE
+    pon_esta con cerrojo y 1 y MARCA_CERROJO
+    elemento 4 de cerrojo es 51
+    copia_region con cerrojo y 5 y cabezas y base mas 17 y TOPE_CERROJO menos 4
+    pon_esta con rescate y 1 y MARCA_RESCATE
+    copia_region con rescate y 5 y cabezas y base mas 181 y TOPE_RESCATE menos 4
+    pon_esta con panico y 1 y MARCA_PANICO
+    copia_region con panico y 5 y cabezas y base mas 265 y TOPE_PANICO menos 4
+    hay_rescate es verdadero
+    hay_panico es verdadero
+fin
+
+funcion junta_los_intentos con hoja
+    copia_region con intentos_pen y 1 y hoja y 513 y 8
+    copia_region con intentos_pen y 9 y hoja y 545 y 96
+    copia_region con llave_cero y 1 y hoja y 1 y 32
+    copia_region con nonce_cero y 1 y hoja y 33 y 12
+fin
+
+funcion abre_la_pagina_cero con hoja
+    junta_los_intentos con hoja
+    blake2b con taller_llave y intentos_pen y 104 y llave_cero y cuenta_vista y 16
+    distinto es 0
+    para cada i desde 1 hasta 16
+        distinto es distinto mas o_exclusivo con (elemento i de cuenta_vista) y (elemento 640 mas i de hoja)
+    fin
+    si distinto es 0
+        chacha20 con taller_chacha y llave_cero y nonce_cero y intentos_pen y 1 y 104
+    si no
+        para cada i desde 1 hasta 104
+            elemento i de intentos_pen es 0
+        fin
+    fin
+    copia_region con hoja y 513 y intentos_pen y 1 y 8
+    copia_region con hoja y 545 y intentos_pen y 9 y 96
+fin
+
+funcion cierra_la_pagina_cero con hoja
+    si no (lleva_esta con hoja y 513 y MARCA_FALLOS) y no (lleva_esta con hoja y 513 y MARCA_ARRASADO)
+        ruido_en con hoja y 513 y 8
+        ruido_en con hoja y 545 y 112
+        devuelve nada
+    fin
+    junta_los_intentos con hoja
+    chacha20 con taller_chacha y llave_cero y nonce_cero y intentos_pen y 1 y 104
+    copia_region con hoja y 513 y intentos_pen y 1 y 8
+    copia_region con hoja y 545 y intentos_pen y 9 y 96
+    blake2b con taller_llave y intentos_pen y 104 y llave_cero y cuenta_vista y 16
+    copia_region con hoja y 641 y cuenta_vista y 1 y 16
 fin
 
 funcion lee_ranura con r
@@ -9171,9 +9317,6 @@ funcion firma_de con trozo
 fin
 
 funcion ranura_buena
-    si no (lleva_marca con pen_lectura)
-        devuelve falso
-    fin
     copia_region con pen_firma y 1 y pen_lectura y 109 y 32
     para cada i desde 109 hasta 140
         elemento i de pen_lectura es 0
@@ -9183,6 +9326,27 @@ funcion ranura_buena
     distinto es 0
     para cada i desde 1 hasta 32
         distinto es distinto mas o_exclusivo con (elemento i de firma_vista) y (elemento i de pen_firma)
+    fin
+    si distinto es 0
+        mezcla_la_cabeza con pen_lectura
+        letrero_del_disco con pen_lectura
+        si no (lleva_marca con pen_lectura)
+            distinto es 1
+        fin
+        si no (lleva_esta con pen_lectura y 177 y MARCA_RESCATE)
+            para cada i desde 177 hasta 260
+                elemento i de pen_lectura es 0
+            fin
+        fin
+        si lleva_esta con pen_lectura y 261 y MARCA_PANICO_USADA
+            para cada i desde 345 hasta 424
+                elemento i de pen_lectura es 0
+            fin
+        si no si no (lleva_esta con pen_lectura y 261 y MARCA_PANICO)
+            para cada i desde 261 hasta 424
+                elemento i de pen_lectura es 0
+            fin
+        fin
     fin
     olvida_claves_programa
     devuelve distinto es 0
@@ -9218,8 +9382,14 @@ funcion valida_pendrive
     fin
     si pen_seq es 0
         para cada r desde 0 hasta 1
-            si (pide_al_pen con PIDE_LEE mas 1 mas r por 4) no es igual a 0 o (lleva_marca con hoja_del_pen)
+            si (pide_al_pen con PIDE_LEE mas 1 mas r por 4) no es igual a 0
                 devuelve OTRO_PENDRIVE
+            fin
+            hoja es hoja_del_pen
+            para cada i desde 1 hasta 32
+                si (elemento i de hoja) no es igual a (elemento r por 32 mas i de muestra_pen)
+                    devuelve OTRO_PENDRIVE
+                fin
             fin
         fin
     si no
@@ -9230,10 +9400,10 @@ funcion valida_pendrive
             si no ranura_buena
                 devuelve OTRO_PENDRIVE
             fin
-        si no si no (lleva_marca con pen_lectura) o no (es_tu_firma)
-            devuelve OTRO_PENDRIVE
-        fin
-        si (le32_de con pen_lectura y 9) no es igual a pen_seq
+            si (le32_de con pen_lectura y 9) no es igual a pen_seq
+                devuelve OTRO_PENDRIVE
+            fin
+        si no si no es_tu_firma
             devuelve OTRO_PENDRIVE
         fin
     fin
@@ -9264,6 +9434,12 @@ funcion escribe_ranura con r
     para cada i desde 109 hasta 112
         elemento i de pen_sobre es 0
     fin
+    claves_para con PARA_EL_PENDRIVE
+    relleno_en con pen_sobre y 177 y MIDE_SOBRE menos 176
+    para cada i desde 0 hasta 3
+        elemento 177 mas i de pen_sobre es 0
+        elemento 261 mas i de pen_sobre es 0
+    fin
     si hay_sello
         i es 141
         para cada letra en MARCA_SELLO
@@ -9276,14 +9452,20 @@ funcion escribe_ranura con r
         copia_region con pen_sobre y 177 y rescate y 1 y TOPE_RESCATE
     fin
     si hay_panico
-        copia_region con pen_sobre y 261 y panico y 1 y TOPE_PANICO
+        si lleva_esta con panico y 1 y MARCA_PANICO
+            copia_region con pen_sobre y 261 y panico y 1 y TOPE_PANICO
+        si no
+            copia_region con pen_sobre y 261 y panico y 1 y 84
+        fin
     fin
     si hay_letrero
         copia_region con pen_sobre y 425 y letrero y 1 y TOPE_LETRERO
+        cuenta_del_letrero con pen_sobre
+        copia_region con pen_sobre y 425 y cuenta_vista y 1 y 4
     fin
     copia_region con pen_sobre y MIDE_SOBRE mas 1 y pen_copia y 1 y MIDE_CARGA
-    claves_para con PARA_EL_PENDRIVE
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas MIDE_RANURA mas 96 y 12) y pen_sobre y MIDE_SOBRE mas 1 y MIDE_CARGA
+    mezcla_la_cabeza con pen_sobre
     firma_de con pen_sobre
     copia_region con pen_sobre y 109 y firma_vista y 1 y 32
     olvida_claves_programa
@@ -9747,20 +9929,25 @@ funcion vuelca_pendrive
 fin
 
 funcion abre_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico y pen_abierto_antes
     van es pen_veces
     buena es 0 menos 1
-    para cada vuelta desde 0 hasta 1
-        si buena es menor que 0
-            r es pen_mejor
-            si vuelta es 1
-                r es 1 menos pen_mejor
+    mejor_seq es 0
+    alguna_mala es falso
+    para cada r desde 0 hasta 1
+        si (lee_ranura con r) es 0 y ranura_buena
+            seq es le32_de con pen_lectura y 9
+            si buena es menor que 0 o seq es mayor que mejor_seq
+                buena es r
+                mejor_seq es seq
             fin
-            si (lee_ranura con r) es 0
-                si ranura_buena
-                    buena es r
-                fin
-            fin
+        si no
+            alguna_mala es verdadero
+        fin
+    fin
+    si buena es mayor o igual que 0
+        si (lee_ranura con buena) no es igual a 0 o no ranura_buena
+            buena es 0 menos 1
         fin
     fin
     si buena es menor que 0
@@ -9812,19 +9999,20 @@ funcion abre_pendrive
     pen_ranura es buena
     pen_validada es van
     pen_estado es PEN_ABIERTO
+    pen_abierto_antes es verdadero
     desactiva_interrupciones
     apunta con R_PEN_ABRE y "FalOS" y BLANCO y cuantos_en_el_pen
     activa_interrupciones
-    si buena no es igual a pen_mejor
+    si alguna_mala
         pinta_linea con ""
         pon_color con AMARILLO y NEGRO
-        pinta_linea con "  La última copia del pendrive está a medias o la han tocado, así que he"
-        pinta_linea con "  abierto la de antes."
+        pinta_linea con "  Una de las dos copias del pendrive está a medias o la han tocado, así"
+        pinta_linea con "  que he abierto la otra."
         pon_color con GRIS y NEGRO
         pinta_linea con ""
     fin
     si otro_letrero
-        si buena es igual a pen_mejor
+        si no alguna_mala
             pinta_linea con ""
         fin
         pon_color con AMARILLO y NEGRO
@@ -10002,7 +10190,7 @@ funcion pon_el_letrero
 fin
 
 funcion mira_el_pendrive
-    comparte pen_estado y pen_mejor y pen_validada y hay_cerrojo y hay_rescate y hay_panico
+    comparte pen_estado y pen_mejor y pen_validada y hay_cerrojo y pen_dos
     si no pen_posible
         devuelve nada
     fin
@@ -10026,55 +10214,79 @@ funcion mira_el_pendrive
         escribe ""
         devuelve nada
     fin
-    mejor es 0 menos 1
-    mejor_seq es 0
+    virgen es verdadero
     para cada r desde 0 hasta 1
         si (pide_al_pen con PIDE_LEE mas 1 mas r por 4) es menor que 0
             al_serie con "pendrive: no se lee"
             escribe ""
             devuelve nada
         fin
-        hoja es hoja_del_pen
-        si (lleva_marca con hoja) y (elemento 16 de hoja) es 51
-            seq es le32_de con hoja y 9
-            si mejor es menor que 0 o seq es mayor que mejor_seq
-                mejor es r
-                mejor_seq es seq
-                copia_region con cerrojo y 1 y hoja y 13 y TOPE_CERROJO
-                copia_region con rescate y 1 y hoja y 177 y TOPE_RESCATE
-                hay_rescate es lleva_esta con hoja y 177 y MARCA_RESCATE
-                copia_region con panico y 1 y hoja y 261 y TOPE_PANICO
-                hay_panico es lleva_panico con hoja
-                lee_letrero con hoja
-            fin
+        copia_region con cabezas y r por MIDE_SOBRE mas 1 y hoja_del_pen y 1 y MIDE_SOBRE
+        copia_region con muestra_pen y r por 32 mas 1 y hoja_del_pen y 1 y 32
+        si no (es_todo_cero con hoja_del_pen y PAGINA)
+            virgen es falso
         fin
     fin
+    si (pide_al_pen con PIDE_LEE) es menor que 0
+        al_serie con "pendrive: no se lee"
+        escribe ""
+        devuelve nada
+    fin
+    si no (es_todo_cero con hoja_del_pen y PAGINA)
+        virgen es falso
+    fin
     pen_validada es van
-    si mejor es menor que 0
-        pen_estado es PEN_NUEVO
-        si (lo_de_la_pagina_cero) es mayor que TOPE_FALLOS
-            pon_color con ROJO_CLARO y NEGRO
-            pinta_linea con "  Alguien escribió 10 contraseñas malas seguidas, así que borré la llave"
-            pinta_linea con "  de este pendrive. Lo que guardaste en él ya no lo abre nadie, ni yo."
-            pon_color con GRIS y NEGRO
-            si lleva_esta con hoja_del_pen y 545 y MARCA_HORAS
-                pinta_linea con "  Las probaron a estas horas, según el reloj de donde lo hicieron:"
-                pinta_las_horas con hoja_del_pen y TOPE_FALLOS
-            fin
-            pinta_linea con ""
-            pon_en_la_pagina_cero con 0
-            al_serie con "pendrive: arrasado antes"
-            escribe ""
+    si virgen
+        hecho es vacia_el_pendrive
+        al_serie con "pendrive: relleno de ruido, "
+        escribe hecho
+        si hecho no es igual a 0
+            devuelve nada
         fin
+        pen_estado es PEN_NUEVO
         al_serie con "pendrive: nuevo"
         escribe ""
         devuelve nada
     fin
-    pen_mejor es mejor
+    si (lo_de_la_pagina_cero) es mayor que TOPE_FALLOS
+        pon_color con ROJO_CLARO y NEGRO
+        pinta_linea con "  Alguien escribió 10 contraseñas malas seguidas, así que borré la llave"
+        pinta_linea con "  de este pendrive. Lo que guardaste en él ya no lo abre nadie, ni yo."
+        pon_color con GRIS y NEGRO
+        si lleva_esta con hoja_del_pen y 545 y MARCA_HORAS
+            pinta_linea con "  Las probaron a estas horas, según el reloj de donde lo hicieron:"
+            pinta_las_horas con hoja_del_pen y TOPE_FALLOS
+        fin
+        pinta_linea con ""
+        pon_en_la_pagina_cero con 0
+        al_serie con "pendrive: arrasado antes"
+        escribe ""
+        pen_estado es PEN_NUEVO
+        al_serie con "pendrive: nuevo"
+        escribe ""
+        devuelve nada
+    fin
+    toma_la_cabeza con 0
+    pen_dos es falso
+    para cada i desde 17 hasta 424
+        si (elemento i de cabezas) no es igual a (elemento MIDE_SOBRE mas i de cabezas)
+            si (i es menor que 97 o i es mayor que 180) y (i es menor que 261 o i es mayor que 264)
+                pen_dos es verdadero
+            fin
+        fin
+    fin
+    para cada r desde 0 hasta 1
+        si no hay_letrero
+            copia_region con pen_lectura y 1 y cabezas y r por MIDE_SOBRE mas 1 y MIDE_SOBRE
+            letrero_del_disco con pen_lectura
+            lee_letrero con pen_lectura
+        fin
+    fin
+    pen_mejor es 0
     pen_estado es PEN_CERRADO
     hay_cerrojo es verdadero
-    al_serie con "pendrive: cerrado, copia "
-    escribe mejor_seq
+    al_serie con "pendrive: cerrado"
+    escribe ""
     antes es lo_de_la_pagina_cero
     si antes es mayor que 0 y antes es menor que TOPE_FALLOS
         pon_la_espera con antes
@@ -10105,10 +10317,14 @@ funcion orden_pendrive
         pinta_linea con "  Al arrancar no lo encontré, así que hasta que reinicies con él puesto"
         pinta_linea con "  lo que guardes se borra al apagar. Va en un puerto USB, sin hub."
     si no si pen_estado es PEN_NUEVO
-        pinta_linea con "  No he escrito nada en él, y sin contraseña no lo haré. Pónsela con"
-        pinta_linea con "  cerrojo, y lo que guardes irá al pendrive, cifrado."
+        pinta_linea con "  No he escrito nada tuyo en él, solo ruido al azar, y sin contraseña no"
+        pinta_linea con "  lo haré. Pónsela con cerrojo, y lo que guardes irá al pendrive, cifrado."
     si no si pen_estado es PEN_CERRADO
-        pinta_linea con "  Lo que hay está cifrado, y sin la contraseña no lo abro."
+        pinta_linea con "  Lo que hay es ruido al azar o algo cifrado: desde fuera no se distingue,"
+        pinta_linea con "  y yo tampoco sin la contraseña."
+        si invitado y no pen_abierto_antes
+            pinta_linea con "  Para empezar de cero: pendrive borra. Si había algo, se pierde."
+        fin
     si no si pen_estado es PEN_ROTO
         pinta_linea con "  Lo que hay no cuadra o no se lee, así que no lo abro ni escribo encima."
         pinta_linea con "  Para borrarlo y empezar de cero: pendrive borra"
@@ -10176,12 +10392,9 @@ funcion vacia_el_pendrive
             pen_validada es van
         fin
     fin
-    i es 1
-    mientras i es menor o igual que MIDE_RANURA
-        elemento i de pen_sobre es 0
-        i es i mas 1
-    fin
     para cada r desde 0 hasta 1
+        ruido_en con pen_sobre y 1 y MIDE_RANURA
+        copia_region con muestra_pen y r por 32 mas 1 y pen_sobre y 1 y 32
         para cada p desde 0 hasta 3
             si hecho es 0
                 hecho es manda_al_pen con r y p
@@ -10194,7 +10407,16 @@ funcion vacia_el_pendrive
         h es h mas 1
     fin
     si hecho es 0
+        ruido_en con hoja_del_pen y 1 y PAGINA
+        hecho es pide_al_pen con PIDE_ESCRIBE
+    fin
+    si hecho es 0
         hecho es pide_al_pen con PIDE_ASIENTA
+    fin
+    i es 1
+    mientras i es menor o igual que MIDE_RANURA
+        elemento i de pen_sobre es 0
+        i es i mas 1
     fin
     devuelve hecho
 fin
@@ -10236,7 +10458,7 @@ funcion olvida_lo_copiado
 fin
 
 funcion es_la_copia con hoja
-    si no hay_copia o no (lleva_esta con hoja y 521 y MARCA_COPIA)
+    si no hay_copia
         devuelve falso
     fin
     devuelve (le32_de con hoja y 525) es copia_id1 y (le32_de con hoja y 529) es copia_id2 y (le32_de con hoja y 533) es copia_id3 y (le32_de con hoja y 537) es copia_id4
@@ -10278,11 +10500,7 @@ funcion escribe_la_copia
         devuelve NO_QUEDA
     fin
     hoja es hoja_del_pen
-    para cada b desde 513 hasta 540
-        elemento b de hoja es 0
-    fin
-    pon_esta con hoja y 521 y MARCA_COPIA
-    saca_sal con hoja y 525
+    ruido_en con hoja y 1 y PAGINA
     copia_id1 es le32_de con hoja y 525
     copia_id2 es le32_de con hoja y 529
     copia_id3 es le32_de con hoja y 533
@@ -10355,8 +10573,8 @@ funcion copia_pendrive
     copia_veces es pen_veces
     copia_estado es COPIA_ESPERA_OTRO
     pinta_linea con "  Lo tengo en la memoria, cifrado igual que en el pendrive. Quita este y"
-    pinta_linea con "  pon el de la copia, con este mismo FalOS grabado. Si guarda algo con"
-    pinta_linea con "  otra contraseña no lo piso. Para dejarlo: pendrive copia"
+    pinta_linea con "  pon el de la copia, recién grabado con este mismo FalOS. Si tu contraseña"
+    pinta_linea con "  no lo abre y no está recién grabado, no lo piso. Para dejarlo: pendrive copia"
     pinta_linea con ""
 fin
 
@@ -10378,7 +10596,7 @@ funcion pon_la_copia
             escribe ""
             devuelve nada
         fin
-        si lleva_marca con hoja_del_pen
+        si no (es_todo_cero con hoja_del_pen y PAGINA)
             si (lee_ranura con r) es menor que 0
                 pinta_linea con "  Ese pendrive no se deja leer. Prueba con otro."
                 al_serie con "copia: no se lee"
@@ -10395,8 +10613,9 @@ funcion pon_la_copia
         fin
     fin
     si ajeno
-        pinta_linea con "  Ese guarda algo con otra contraseña, y no lo piso. Para usarlo de"
-        pinta_linea con "  copia, arranca desde él y escribe pendrive borra."
+        pinta_linea con "  Tu contraseña no lo abre, y no sé si guarda algo: desde fuera es ruido."
+        pinta_linea con "  No lo piso. Para usarlo de copia, grábale otra vez esta imagen de FalOS"
+        pinta_linea con "  y ponlo sin haber arrancado desde él."
         al_serie con "copia: ajeno"
         escribe ""
         devuelve nada
@@ -10471,13 +10690,25 @@ funcion sigue_la_copia
 fin
 
 funcion borra_pendrive
-    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico y hay_letrero
-    si invitado
+    comparte pen_estado y pen_seq y pen_ranura y pen_validada y hay_sello y hay_rescate y hay_panico y hay_letrero y invitado y hay_cerrojo y borrar_de_invitado
+    de_invitado es invitado
+    si invitado y (pen_estado no es igual a PEN_CERRADO o pen_abierto_antes)
         pinta_linea con "  En modo invitado no toco el pendrive."
         pinta_linea con ""
         devuelve nada
     fin
-    si pen_estado no es igual a PEN_ABIERTO y pen_estado no es igual a PEN_ROTO
+    si invitado y no borrar_de_invitado
+        borrar_de_invitado es verdadero
+        pon_color con AMARILLO y NEGRO
+        pinta_linea con "  Si en este pendrive había algo guardado con contraseña, se pierde para"
+        pinta_linea con "  siempre. Para borrarlo de verdad, escribe otra vez: pendrive borra"
+        pon_color con GRIS y NEGRO
+        pinta_linea con ""
+        al_serie con "pendrive: borra, otra vez"
+        escribe ""
+        devuelve nada
+    fin
+    si pen_estado no es igual a PEN_ABIERTO y pen_estado no es igual a PEN_ROTO y no de_invitado
         pinta_linea con "  No tengo nada tuyo que borrar en el pendrive. Mira: pendrive"
         pinta_linea con ""
         devuelve nada
@@ -10505,9 +10736,21 @@ funcion borra_pendrive
     desactiva_interrupciones
     apunta con R_PEN_BORRADO y "FalOS" y BLANCO y 0
     activa_interrupciones
-    pinta_linea con "  Borrado: donde estaban las dos copias y tus programas, ahora solo hay"
-    pinta_linea con "  ceros. Lo que tienes ahora vive en la memoria hasta que apagues."
-    pinta_linea con "  Para volver a guardar en él, pon una contraseña con cerrojo."
+    si de_invitado
+        invitado es falso
+        hay_cerrojo es falso
+        para cada i desde 1 hasta TOPE_CERROJO
+            elemento i de cerrojo es 0
+        fin
+        pinta_linea con "  Borrado: el pendrive vuelve a ser ruido al azar. Si había algo guardado"
+        pinta_linea con "  con contraseña, ya no lo abre nadie, ni yo. Ya no eres invitado."
+        pinta_linea con "  Para guardar en él, ponle una contraseña con cerrojo."
+        pinta_linea con ""
+        devuelve nada
+    fin
+    pinta_linea con "  Borrado: donde estaban las dos copias ahora hay ruido al azar, y donde"
+    pinta_linea con "  iban tus programas, ceros. Lo que tienes vive en la memoria hasta que"
+    pinta_linea con "  apagues. Para volver a guardar en él, pon una contraseña con cerrojo."
     pinta_linea con ""
 fin
 
@@ -11928,6 +12171,11 @@ funcion pon_cerrojo
     comparte modo_clave y para_codigo y para_panico
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
+        si pen_estado es PEN_CERRADO y no pen_abierto_antes
+            pinta_linea con "  No sé si en este pendrive hay algo guardado: desde fuera es todo ruido,"
+            pinta_linea con "  haya algo o no. Para empezar de cero: pendrive borra. Si había algo"
+            pinta_linea con "  con contraseña, se pierde."
+        fin
         pinta_linea con ""
         devuelve nada
     fin
@@ -12393,16 +12641,69 @@ funcion abre_cerrojo
     ensucia
     version es elemento 4 de cerrojo
     nueva es version es mayor o igual que 50
-    buena es comprueba_la_clave
+    sin_abrir_aun es (pen_estado es PEN_CERRADO) y no pen_abierto_antes
     por_codigo es falso
     por_panico es falso
-    si no buena y hay_panico
-        por_panico es es_el_panico
-        buena es por_panico
+    buena es falso
+    vueltas es 1
+    de_la_copia es 0
+    si sin_abrir_aun y pen_dos
+        vueltas es 2
+    fin
+    para cada vuelta desde 1 hasta vueltas
+        si no buena
+            si vuelta es 2
+                toma_la_cabeza con 1
+            fin
+            buena es comprueba_la_clave
+            si no buena y hay_panico
+                por_panico es es_el_panico
+                buena es por_panico
+            fin
+            si buena
+                de_la_copia es vuelta menos 1
+            fin
+        fin
     fin
     si no buena y hay_rescate y (codigo_escrito)
-        por_codigo es es_el_codigo
-        buena es por_codigo
+        para cada vuelta desde 1 hasta vueltas
+            si no buena
+                si vueltas es 2
+                    toma_la_cabeza con vuelta menos 1
+                fin
+                por_codigo es es_el_codigo
+                buena es por_codigo
+                si buena
+                    de_la_copia es vuelta menos 1
+                fin
+            fin
+        fin
+    fin
+    si no buena y vueltas es 2
+        toma_la_cabeza con 0
+    fin
+    si por_panico
+        para cada i desde 1 hasta 32
+            elemento i de llave es o_exclusivo con (elemento 52 mas i de panico) y (elemento 32 mas i de comprobada)
+        fin
+        hay_llave es verdadero
+    si no si por_codigo
+        para cada i desde 1 hasta 32
+            elemento i de llave es o_exclusivo con (elemento 52 mas i de rescate) y (elemento 32 mas i de comprobada)
+        fin
+        hay_llave es verdadero
+    si no si buena y nueva
+        para cada i desde 1 hasta 32
+            elemento i de llave es o_exclusivo con (elemento 52 mas i de cerrojo) y (elemento 32 mas i de comprobada)
+        fin
+        hay_llave es verdadero
+    fin
+    si buena y vueltas es 2 y no (la_ultima_es_esta con de_la_copia)
+        olvida_llave
+        toma_la_cabeza con 0
+        buena es falso
+        por_panico es falso
+        por_codigo es falso
     fin
     si buena y cuenta
         guarda_las_horas
@@ -12414,25 +12715,18 @@ funcion abre_cerrojo
         espera_hasta es 0
     fin
     si por_panico
-        para cada i desde 1 hasta 32
-            elemento i de llave es o_exclusivo con (elemento 52 mas i de panico) y (elemento 32 mas i de comprobada)
+        usada es lleva_esta con panico y 1 y MARCA_PANICO_USADA
+        si sin_abrir_aun
+            usada es la_llave_abre_alguna
+            si usada
+                pon_esta con panico y 1 y MARCA_PANICO_USADA
+            fin
         fin
-        hay_llave es verdadero
-        si lleva_esta con panico y 1 y MARCA_PANICO
+        si no usada
             olvida_lo_escrito
             entra_de_cero
             devuelve nada
         fin
-    si no si por_codigo
-        para cada i desde 1 hasta 32
-            elemento i de llave es o_exclusivo con (elemento 52 mas i de rescate) y (elemento 32 mas i de comprobada)
-        fin
-        hay_llave es verdadero
-    si no si buena y nueva
-        para cada i desde 1 hasta 32
-            elemento i de llave es o_exclusivo con (elemento 52 mas i de cerrojo) y (elemento 32 mas i de comprobada)
-        fin
-        hay_llave es verdadero
     fin
     olvida_lo_escrito
     si no buena
@@ -12515,6 +12809,44 @@ fin
 
 funcion lleva_panico con hoja
     devuelve (lleva_esta con hoja y 261 y MARCA_PANICO) o (lleva_esta con hoja y 261 y MARCA_PANICO_USADA)
+fin
+
+funcion la_ultima_es_esta con r
+    mejor es 0 menos 1
+    mejor_seq es 0
+    para cada c desde 0 hasta 1
+        si (lee_ranura con c) es 0
+            si ranura_buena
+                seq es le32_de con pen_lectura y 9
+                si mejor es menor que 0 o seq es mayor que mejor_seq
+                    mejor es c
+                    mejor_seq es seq
+                fin
+            fin
+        fin
+    fin
+    si mejor es menor que 0 o mejor es r
+        devuelve verdadero
+    fin
+    para cada i desde 17 hasta 424
+        si (i es menor que 97 o i es mayor que 180) y (i es menor que 261 o i es mayor que 264)
+            si (elemento r por MIDE_SOBRE mas i de cabezas) no es igual a (elemento mejor por MIDE_SOBRE mas i de cabezas)
+                devuelve falso
+            fin
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion la_llave_abre_alguna
+    para cada r desde 0 hasta 1
+        si (lee_ranura con r) es 0
+            si ranura_buena
+                devuelve verdadero
+            fin
+        fin
+    fin
+    devuelve falso
 fin
 
 funcion es_el_panico
@@ -12649,7 +12981,7 @@ funcion olvida_lo_del_pen
 fin
 
 funcion entra_de_cero
-    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero
+    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero y pen_abierto_antes
     para cada i desde 5 hasta TOPE_CERROJO
         elemento i de cerrojo es elemento 80 mas i de panico
     fin
@@ -12686,6 +13018,7 @@ funcion entra_de_cero
         pen_seq es 0
         pen_ranura es 1
         pen_estado es PEN_ABIERTO
+        pen_abierto_antes es verdadero
         hecho es escribe_pendrive con verdadero
     fin
     si hecho es menor que 0
@@ -13419,7 +13752,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 46"
+    pinta con "día 47"
     pon_color con GRIS y NEGRO
 fin
 
