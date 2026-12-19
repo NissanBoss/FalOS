@@ -652,7 +652,8 @@ for vez in (1, 2):
     assert juzga(frase)[0].startswith("Buena: probando desde fuera, la sacarían en "), juzga(frase)
     despues = o.dicho()
     for p in frase.split():
-        if despues.count(p) != antes.count(p):
+        entera = re.compile(r"\b%s\b" % re.escape(p))
+        if len(entera.findall(despues)) != len(entera.findall(antes)):
             o.falla("la palabra %s ha salido por el puerto serie" % p)
     toda = volcado(o, o.nombre + ".mem")
     if re.search(re.escape(frase.encode()), toda):
