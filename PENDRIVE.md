@@ -2,7 +2,8 @@
 
 Para quien quiera leerlo con su propio programa, o romperlo. La prueba automática
 lo abre desde fuera con un Python que no usa nada de FalOS:
-[arranca.yml](.github/workflows/arranca.yml), en el paso "Guardar en el pendrive".
+[pruebas/pendrive.py](pruebas/pendrive.py), que es el paso "Guardar en el pendrive" de
+[arranca.yml](.github/workflows/arranca.yml).
 
 ## Dónde
 
