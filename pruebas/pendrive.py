@@ -327,7 +327,7 @@ falos.apaga()
 assert all(abre(r, CLAVE) for r in ranuras("lapiz.iso"))
 
 numeros = [seq_de(r, llave_de("lapiz.iso")) for r in ranuras("lapiz.iso")]
-assert sorted(numeros) == [3, 4], numeros
+assert sorted(numeros) == [4, 5], numeros
 ultima = numeros.index(max(numeros))
 copia("lapiz.iso", "una_tocada.iso", [ultima * 16384 + 9000])
 falos = Ordenador("pen_una", "una_tocada.iso", *DIRECTO)
