@@ -280,8 +280,8 @@ donde = donde_guardado(original)
 assert len(original) == len(escrito)
 assert original[:donde] == escrito[:donde], "ha escrito fuera de su sitio"
 assert ruido[donde:donde + 4096] == escrito[donde:donde + 4096], "poner contraseña ha tocado la página 0"
-parece_ruido(escrito[donde:donde + 36864])
-assert original[donde + 36864:] == escrito[donde + 36864:], "ha escrito fuera de su sitio"
+parece_ruido(escrito[donde:donde + 987136])
+assert original[donde + 987136:] == escrito[donde + 987136:], "ha escrito fuera de su sitio"
 for nombre in (b"veces.dat", b"permisos.sis", b"cerrojo.sis", b"llave.sis", CLAVE.encode()):
     assert escrito.count(nombre) == original.count(nombre), nombre
 una, otra = [abre(r, CLAVE) for r in ranuras("lapiz.iso")]
@@ -351,10 +351,12 @@ falos.teclea("pendrive borra")
 falos.espera("pendrive: borrado, 0")
 falos.apaga()
 borrado = lee("dos_tocadas.iso")
-parece_ruido(borrado[donde:donde + 36864])
+parece_ruido(borrado[donde:donde + 987136])
 for r in (0, 1):
     assert borrado[donde + 4096 + r * 16384:donde + 4096 + (r + 1) * 16384] != tocadas[donde + 4096 + r * 16384:donde + 4096 + (r + 1) * 16384]
-assert borrado[:donde] + borrado[donde + 36864:] == tocadas[:donde] + tocadas[donde + 36864:]
+for k in range(9, 241):
+    assert borrado[donde + k * 4096:donde + (k + 1) * 4096] != tocadas[donde + k * 4096:donde + (k + 1) * 4096], "pendrive borra ha dejado la página %d" % k
+assert borrado[:donde] + borrado[donde + 987136:] == tocadas[:donde] + tocadas[donde + 987136:]
 
 copia("lapiz.iso", "invitado.iso")
 falos = Ordenador("pen_invitado", "invitado.iso", *DIRECTO)

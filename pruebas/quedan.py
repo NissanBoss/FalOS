@@ -121,7 +121,8 @@ def zona():
 
 def hueco_lleno():
     imagen, z = zona()
-    llenos = [h for h in range(8) if z[h * 200 * 512:h * 200 * 512 + 4] == b"HEC1"]
+    fabrica = open("disco.img", "rb").read()[ZONA * 512:]
+    llenos = [h for h in range(8) if z[h * 200 * 512:h * 200 * 512 + 512] != fabrica[h * 200 * 512:h * 200 * 512 + 512]]
     return llenos
 
 
@@ -217,6 +218,7 @@ o.orden("gato", 20)
 o.espera("cerrojo.sis guardado")
 o.fuera()
 
+antes = zona()[1][:197 * 512]
 o = Ordenador("quedan6")
 time.sleep(3)
 o.no_dice("hecho vuelve")
@@ -224,10 +226,12 @@ o.orden("gato", 20)
 o.espera("hecho vuelve: cuentas")
 o.orden("olvida cuentas", 3)
 o.espera("cuentas olvidado con su codigo")
-o.en_pantalla("He borrado cuentas y su código:", "En el disco solo quedan ceros.")
+o.en_pantalla("He borrado cuentas y su código:", "En el disco solo queda ruido.")
 o.fuera()
 imagen, z = zona()
-assert z[:197 * 512] == bytes(197 * 512), "olvida no ha dejado ceros"
+for k in range(197):
+    sector = z[k * 512:(k + 1) * 512]
+    assert sector != antes[k * 512:(k + 1) * 512] and bytes(16) not in sector, "olvida no ha dejado ruido en el sector %d" % k
 
 o = Ordenador("quedan7")
 o.orden("gato", 20)

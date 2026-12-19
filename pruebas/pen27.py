@@ -128,7 +128,7 @@ def letrero_de(ranura):
 
 def parece_ruido(trozo):
     assert len(trozo) >= 4096
-    for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1"):
+    for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
         assert marca not in trozo, "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
     cuenta = [0] * 256
@@ -307,9 +307,10 @@ def zona(imagen):
 def abre_hecho(imagen, h):
     z = zona(imagen)
     hueco = z[h * 29 * PAGINA:(h + 1) * 29 * PAGINA]
-    cabecera = hueco[:64]
-    assert cabecera[:4] == b"HEC1", cabecera[:8]
+    parece_ruido(hueco)
     claves = hashlib.blake2b(b"hechos:", key=llave_de(imagen), digest_size=64).digest()
+    cabecera = chacha20(claves[:32], hueco[8:20], hueco[:8]) + hueco[8:64]
+    assert cabecera[:4] == b"HEC1", cabecera[:8]
     total = struct.unpack("<I", cabecera[4:8])[0]
     nonce = cabecera[8:20]
     vista = hashlib.blake2b(cabecera[:20] + bytes(32) + cabecera[52:], key=claves[32:], digest_size=32).digest()
@@ -320,13 +321,18 @@ def abre_hecho(imagen, h):
         pedazo = hueco[c * PAGINA:c * PAGINA + 32 + n]
         firma = hashlib.blake2b(nonce + bytes([c]) + struct.pack("<I", total) + pedazo[32:], key=claves[32:], digest_size=32).digest()
         assert firma == pedazo[:32], "la firma del pedazo %d no cuadra" % c
-        assert hueco[c * PAGINA + 32 + n:(c + 1) * PAGINA] == bytes(PAGINA - 32 - n)
         claro += chacha20(claves[:32], bytes([nonce[0] ^ c]) + nonce[1:], pedazo[32:])
     nombre = claro[1:1 + claro[0]]
     autor = claro[18:18 + claro[17]]
     binario, fuente = struct.unpack("<II", claro[50:58])
     assert 64 + binario + fuente == total
     return nombre, autor, claro[64 + binario:]
+
+
+def abiertos(imagen, llave=None):
+    z = zona(imagen)
+    claves = hashlib.blake2b(b"hechos:", key=llave or llave_de(imagen), digest_size=64).digest()
+    return [h for h in range(8) if chacha20(claves[:32], z[h * 29 * PAGINA + 8:h * 29 * PAGINA + 20], z[h * 29 * PAGINA:h * 29 * PAGINA + 4]) == b"HEC1"]
 
 
 def fuera_de_su_sitio(antes, despues):
@@ -384,7 +390,8 @@ nombre, autor, fuente = abre_hecho("lapiz27.iso", 1)
 assert (nombre, autor) == (b"cuentas", b"fal"), (nombre, autor)
 assert fuente.decode("cp437").strip() == CUENTAS.strip(), fuente
 z = zona("lapiz27.iso")
-assert z[:29 * PAGINA] == bytes(29 * PAGINA) and z[31 * PAGINA:] == bytes(201 * PAGINA), "nada no debía ir al pendrive"
+parece_ruido(z)
+assert abiertos("lapiz27.iso") == [1], "nada no debía ir al pendrive"
 print("abierto desde fuera: cuentas, de fal,", len(fuente), "bytes de código")
 
 o = Ordenador("pen27b", "lapiz27.iso")
@@ -430,12 +437,13 @@ o.orden("pendrive borra", 3)
 o.fuera()
 assert lee("lapiz27.iso") == bueno, "el invitado ha tocado el pendrive"
 
+previo = zona("lapiz27.iso")
 o = Ordenador("pen27e", "lapiz27.iso")
 o.abre()
 o.espera("hecho vuelve: cuentas")
 o.orden("olvida cuentas", 3)
 o.espera("cuentas olvidado con su codigo")
-o.en_pantalla("He borrado cuentas y su código:", "En el pendrive solo quedan ceros.")
+o.en_pantalla("He borrado cuentas y su código:", "En el pendrive solo queda ruido.")
 o.compila(CUENTAS, "otra")
 o.espera("fal pide permiso para guardar otra")
 o.orden("deja 1")
@@ -443,9 +451,25 @@ o.espera("otra guardado en el pendrive: ")
 o.deja_fal()
 o.fuera()
 z = zona("lapiz27.iso")
-assert z[:29 * PAGINA] != bytes(29 * PAGINA) and z[29 * PAGINA:] == bytes(203 * PAGINA)
+assert abiertos("lapiz27.iso") == [0]
 assert abre_hecho("lapiz27.iso", 0)[0] == b"otra"
+for k in range(58):
+    assert z[k * PAGINA:(k + 1) * PAGINA] != previo[k * PAGINA:(k + 1) * PAGINA], "la página %d de los huecos 1 y 2 no ha cambiado" % k
+print("al guardar otra y olvidar cuentas cambian las 29 páginas de los dos huecos, no solo las que ocupan")
 
+repuesto = bytearray(lee("lapiz27.iso"))
+hueco_2 = donde_guardado(repuesto) + 9 * PAGINA + 29 * PAGINA
+repuesto[hueco_2:hueco_2 + 29 * PAGINA] = bueno[hueco_2:hueco_2 + 29 * PAGINA]
+open("repuesto27.iso", "wb").write(repuesto)
+o = Ordenador("pen27g", "repuesto27.iso")
+o.abre()
+o.espera("hecho vuelve: otra")
+o.espera("hecho tocado: hueco 2")
+o.no_dice("hecho vuelve: cuentas")
+o.fuera()
+print("el hueco de cuentas, repuesto tal como estaba antes de olvidarlo, no vuelve")
+
+antes = zona("lapiz27.iso")
 o = Ordenador("pen27f", "lapiz27.iso")
 o.abre()
 o.espera("hecho vuelve: otra")
@@ -455,6 +479,9 @@ o.en_pantalla("Borrado: donde estaban las dos copias ahora hay ruido al azar, y 
 o.fuera()
 todo, donde = guardado("lapiz27.iso")
 parece_ruido(todo[donde:donde + 9 * PAGINA])
-assert zona("lapiz27.iso") == bytes(232 * PAGINA), "pendrive borra no ha dejado ceros en los huecos"
+despues = zona("lapiz27.iso")
+parece_ruido(despues)
+for k in range(232):
+    assert despues[k * PAGINA:(k + 1) * PAGINA] != antes[k * PAGINA:(k + 1) * PAGINA], "pendrive borra ha dejado la página %d de los huecos" % k
 fuera_de_su_sitio(ISO, "lapiz27.iso")
 print("todo bien")

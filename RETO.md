@@ -55,9 +55,10 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    quitas el pendrive, o que se quede encendido después. O, bloqueado y sin
    saber la contraseña, conseguir que no se apague al acabar su plazo, o saber
    cuál es. O, con los bytes de dos pendrives grabados y arrancados con FalOS,
-   decir cuál tiene contraseña, código de recuperación o de pánico, o cuál ha
-   guardado más veces, sin saber la contraseña ni mirar los huecos de los
-   programas, los intentos pendientes o el mensaje, que se ven a propósito.
+   decir cuál tiene contraseña, código de recuperación o de pánico, cuál ha
+   guardado más veces o cuál tiene programas hechos con `fal`, sin saber la
+   contraseña ni mirar los intentos pendientes o el mensaje, que se ven a
+   propósito.
 9. **Quedarse sin permiso.** Que un programa que hizo otro programa siga ahí
    después de reiniciar sin que escribieras `deja`, o que vuelva uno que borraste
    con `olvida`. Desde el disco o desde el pendrive, y en el pendrive, que se

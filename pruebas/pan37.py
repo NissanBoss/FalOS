@@ -128,7 +128,7 @@ def letrero_de(ranura):
 
 def parece_ruido(trozo):
     assert len(trozo) >= 4096
-    for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1"):
+    for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
         assert marca not in trozo, "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
     cuenta = [0] * 256
@@ -307,9 +307,10 @@ def zona(imagen):
 def abre_hecho(imagen, h):
     z = zona(imagen)
     hueco = z[h * 29 * PAGINA:(h + 1) * 29 * PAGINA]
-    cabecera = hueco[:64]
-    assert cabecera[:4] == b"HEC1", cabecera[:8]
+    parece_ruido(hueco)
     claves = hashlib.blake2b(b"hechos:", key=llave_de(imagen), digest_size=64).digest()
+    cabecera = chacha20(claves[:32], hueco[8:20], hueco[:8]) + hueco[8:64]
+    assert cabecera[:4] == b"HEC1", cabecera[:8]
     total = struct.unpack("<I", cabecera[4:8])[0]
     nonce = cabecera[8:20]
     vista = hashlib.blake2b(cabecera[:20] + bytes(32) + cabecera[52:], key=claves[32:], digest_size=32).digest()
@@ -320,13 +321,18 @@ def abre_hecho(imagen, h):
         pedazo = hueco[c * PAGINA:c * PAGINA + 32 + n]
         firma = hashlib.blake2b(nonce + bytes([c]) + struct.pack("<I", total) + pedazo[32:], key=claves[32:], digest_size=32).digest()
         assert firma == pedazo[:32], "la firma del pedazo %d no cuadra" % c
-        assert hueco[c * PAGINA + 32 + n:(c + 1) * PAGINA] == bytes(PAGINA - 32 - n)
         claro += chacha20(claves[:32], bytes([nonce[0] ^ c]) + nonce[1:], pedazo[32:])
     nombre = claro[1:1 + claro[0]]
     autor = claro[18:18 + claro[17]]
     binario, fuente = struct.unpack("<II", claro[50:58])
     assert 64 + binario + fuente == total
     return nombre, autor, claro[64 + binario:]
+
+
+def abiertos(imagen, llave=None):
+    z = zona(imagen)
+    claves = hashlib.blake2b(b"hechos:", key=llave or llave_de(imagen), digest_size=64).digest()
+    return [h for h in range(8) if chacha20(claves[:32], z[h * 29 * PAGINA + 8:h * 29 * PAGINA + 20], z[h * 29 * PAGINA:h * 29 * PAGINA + 4]) == b"HEC1"]
 
 
 def fuera_de_su_sitio(antes, despues):
@@ -483,7 +489,8 @@ def vacio_despues(imagen, panico, vacia):
         claves = hashlib.blake2b(b"pendrive:", key=vacia, digest_size=64).digest()
         assert chacha20(claves[:32], r[96:108], r[512:]) == bytes(16384 - 512), "queda algo guardado"
     assert len(con_marca(imagen)) == 2
-    assert zona(imagen) == bytes(len(zona(imagen))), "quedan programas en el pendrive"
+    parece_ruido(zona(imagen))
+    assert abiertos(imagen, vacia) == [], "quedan programas en el pendrive"
 
 
 def ultima_entrada(o):
@@ -544,8 +551,18 @@ o.espera("hecho aqui: cuentas")
 o.orden("limpia")
 o.orden("lanza serpiente", 3)
 o.orden("bloquea", 2)
+n = o.dicho().count("cerrojo: huellas ")
+mala(o, "no es esta", 1)
+o.espera("cerrojo: huellas ", n + 1, 400)
+time.sleep(2)
+o.orden(CLAVE, 3)
+o.espera("cerrojo: huellas ", n + 2, 400)
+time.sleep(3)
+o.orden("bloquea", 2)
 o.orden(PANICO, 3)
 o.espera("cerrojo: panico, 0", 1, 400)
+huellas = re.findall(r"cerrojo: huellas (\d+)", o.dicho())[n:]
+assert huellas == ["2", "2", "2"], "una mala, la tuya y la de pánico no cuestan lo mismo: %s" % huellas
 time.sleep(3)
 o.en_pantalla("Escribe ayuda para ver lo que sé hacer, o reto si quieres romperme.")
 if "permisos.sis leido" in ultima_entrada(o):
@@ -569,6 +586,7 @@ o.espera("pendrive: cerrado")
 time.sleep(1)
 o.orden(CLAVE, 3)
 o.espera("pendrive: abierto, archivos 0", 1, 400)
+arranque = re.findall(r"cerrojo: huellas (\d+)", o.dicho())[0]
 o.espera("sello: ", 1, 400)
 o.no_dice("hecho vuelve: cuentas", "permisos.sis leido")
 time.sleep(2)
@@ -596,6 +614,7 @@ o.espera("pendrive: cerrado")
 time.sleep(1)
 o.orden(PANICO2, 3)
 o.espera("cerrojo: panico, 0", 1, 400)
+assert re.findall(r"cerrojo: huellas (\d+)", o.dicho())[0] == arranque, "al arrancar, la de pánico no cuesta lo mismo que la tuya"
 time.sleep(3)
 o.en_pantalla("Escribe ayuda para ver lo que sé hacer, o reto si quieres romperme.")
 o.orden("dma", 2)

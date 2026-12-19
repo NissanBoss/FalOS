@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   arrancar:
+    name: arrancar ${{ matrix.grupo }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [nucleo, disco, red, programar, pendrive1, pendrive2, pendrive3, pendrive4, pendrive5, pendrive6, pendrive7, pendrive8, pendrive9, pendrive10]
     steps:
       - uses: actions/checkout@v4
 
@@ -36,7 +41,19 @@ jobs:
             exit 1
           fi
 
+      - name: Preparar Argon2
+        run: |
+          python3 -m venv /tmp/argon
+          /tmp/argon/bin/pip install -q argon2-cffi
+
+      - name: Hacer la imagen del pendrive
+        if: startsWith(matrix.grupo, 'pendrive')
+        run: |
+          sudo apt-get install -y -q grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf
+          sh usb/haz_usb.sh
+
       - name: Arrancar
+        if: matrix.grupo == 'nucleo'
         run: |
           timeout 20 qemu-system-x86_64 -kernel sistema.bin -display none \
             -drive file=disco.img,format=raw,if=ide \
@@ -49,6 +66,7 @@ jobs:
           grep -q "pantalla lista" serie.txt
 
       - name: Programas que intentan lo que no deben
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/./& /g; s/  / spc /g'); do
@@ -78,6 +96,7 @@ jobs:
           grep -q "espia cerrado por la excepción 14" programas.txt
 
       - name: El núcleo no está en las tablas de los programas
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/./& /g; s/  / spc /g'); do
@@ -117,6 +136,7 @@ jobs:
           done
 
       - name: Un aparato no lee la memoria del núcleo
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/./& /g; s/  / spc /g'); do
@@ -147,11 +167,13 @@ jobs:
           grep -q "dma: copia bien, lee el núcleo, escribe en lo ajeno" dma_sin.txt
 
       - name: Un teclado USB con su caja, y uno recién enchufado no escribe sin el código
+        if: matrix.grupo == 'nucleo'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/usb.py" usb.py
           python3 usb.py
 
       - name: Permisos que se dan y se quitan
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/./& /g; s/  / spc /g'); do
@@ -185,6 +207,7 @@ jobs:
           grep -Eq "ladron cerrado con 0 preguntas y [1-9]" permisos.txt
 
       - name: El teclado y el disco se cuelgan y vuelven
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -232,6 +255,7 @@ jobs:
           grep -Eq "impostor cerrado con 0 preguntas y [1-9]" aparatos.txt
 
       - name: Discos hechos para romperlo
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -283,6 +307,7 @@ jobs:
           grep -q "archivo leido: 4096" malo.txt
 
       - name: Lo que ya tumbo a FalOS
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -319,6 +344,7 @@ jobs:
           fi
 
       - name: Una sola llamada que tumbaba FalOS
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -356,6 +382,7 @@ jobs:
           fi
 
       - name: La consola es un programa, y si se rompe o se cuelga FalOS sigue
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -404,6 +431,7 @@ jobs:
           fi
 
       - name: Ninguna ventana tapa una pregunta de permiso
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -445,6 +473,7 @@ jobs:
           FIN
 
       - name: Un ordenador sin teclado PS/2
+        if: matrix.grupo == 'nucleo'
         run: |
           {
             sleep 6
@@ -460,6 +489,7 @@ jobs:
           grep -q "pantalla lista" sin_teclado.txt
 
       - name: Archivos del disco que mienten
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -493,6 +523,7 @@ jobs:
           grep -q "cuenta cerrado con" mentiras.txt
 
       - name: Dos archivos con el mismo nombre
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -546,6 +577,7 @@ jobs:
           grep -q "cuenta cerrado con" repetido.txt
 
       - name: La pantalla se cuelga y vuelve
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -587,6 +619,7 @@ jobs:
           FIN
 
       - name: Ventanas y raton
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -644,6 +677,7 @@ jobs:
           FIN
 
       - name: Un juego, y el teclado solo para quien tu digas
+        if: matrix.grupo == 'nucleo'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -699,6 +733,7 @@ jobs:
           FIN
 
       - name: Escribir en el disco sin pisar nada
+        if: matrix.grupo == 'disco'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -808,6 +843,7 @@ jobs:
           FIN
 
       - name: Notas cifradas y firmadas con tu contraseña
+        if: matrix.grupo == 'disco'
         run: |
           python3 -m venv /tmp/argon
           /tmp/argon/bin/pip install -q argon2-cffi
@@ -919,6 +955,7 @@ jobs:
           fi
 
       - name: Un registro de quien toca tus cosas, y permisos para siempre
+        if: matrix.grupo == 'disco'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -993,6 +1030,7 @@ jobs:
           grep -q "veces pide permiso para guardar" basura.txt
 
       - name: Pantalla con contraseña, y bloqueada los programas no ven nada
+        if: matrix.grupo == 'disco'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -1075,6 +1113,7 @@ jobs:
           FIN
 
       - name: Copiar y pegar solo cuando tu lo pides, y que nadie lea lo que copias
+        if: matrix.grupo == 'disco'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -1208,6 +1247,7 @@ jobs:
           fi
 
       - name: Lo que guardan los programas va cifrado, y el invitado no deja rastro
+        if: matrix.grupo == 'disco'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -1332,6 +1372,7 @@ jobs:
           FIN
 
       - name: La red, y que nada salga sin que lo pidas
+        if: matrix.grupo == 'red'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -1432,6 +1473,7 @@ jobs:
           FIN
 
       - name: Un programa solo sale a la red si le dejas, y solo a donde le dejas
+        if: matrix.grupo == 'red'
         run: |
           teclea() {
             for letra in $(echo "$1" | sed 's/\./@/g; s/./& /g; s/  / spc /g; s/@/dot/g'); do
@@ -1515,28 +1557,29 @@ jobs:
           FIN
 
       - name: La tarjeta Intel con su caja, y una red que miente
+        if: matrix.grupo == 'red'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/intel.py" intel.py
           fal haz_disco.fal > /dev/null
           timeout 900 python3 intel.py
 
       - name: Programar dentro de FalOS, y que lo hecho aqui nazca en su caja
+        if: matrix.grupo == 'programar'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/dentro.py" dentro.py
           fal haz_disco.fal > /dev/null
           timeout 1200 python3 dentro.py
 
       - name: Guardar lo que programas, cifrado, y que vuelva al reiniciar
+        if: matrix.grupo == 'programar'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/quedan.py" quedan.py
           fal haz_disco.fal > /dev/null
           timeout 1500 python3 quedan.py
 
       - name: Arrancar desde un pendrive, por BIOS y por UEFI, sin tocar ningun disco
+        if: matrix.grupo == 'pendrive1'
         run: |
-          sudo apt-get install -y -q grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf
-          fal haz_disco.fal
-          sh usb/haz_usb.sh
           cp falos.iso falos.iso.antes
           teclea() {
             for letra in $(echo "$1" | sed 's/./& /g; s/  / spc /g'); do
@@ -1632,129 +1675,153 @@ jobs:
           fin = donde + 987136
           assert len(antes) == len(despues) and antes[:donde] == despues[:donde] and antes[fin:] == despues[fin:], "ha escrito fuera de guardado.img"
           assert antes[donde:fin] == bytes(987136), "guardado.img no sale de fábrica a ceros"
-          assert bytes(16) not in despues[donde:donde + 9 * 4096], "el primer arranque no lo ha llenado de ruido"
+          assert bytes(16) not in despues[donde:fin], "el primer arranque no lo ha llenado de ruido"
           print("solo ha escrito ruido en guardado.img")
           FIN
           cp falos.iso.antes falos.iso
 
       - name: Guardar en el pendrive, cifrado, y que sin la contraseña no se lea ni se escriba nada
+        if: matrix.grupo == 'pendrive6'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pendrive.py" pendrive.py
           cp /usr/share/OVMF/OVMF_VARS_4M.fd variables.fd
           /tmp/argon/bin/python pendrive.py
 
       - name: Programar en el pendrive, cifrado, y que vuelva al arrancar desde él
+        if: matrix.grupo == 'pendrive4'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen27.py" pen27.py
           /tmp/argon/bin/python pen27.py falos.iso
 
       - name: Que nadie cambie tu FalOS, y que la huella de dentro sea la de fuera
+        if: matrix.grupo == 'pendrive1'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen28.py" pen28.py
           /tmp/argon/bin/python pen28.py falos.iso
           python3 usb/comprueba.py falos.iso > huella.txt
 
       - name: Que la huella aguante una GPT reescrita como en el L450, y que reinicia reinicie
+        if: matrix.grupo == 'pendrive3'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen29.py" pen29.py
           /tmp/argon/bin/python pen29.py falos.iso
 
       - name: Diez contraseñas malas seguidas y se borra la llave del pendrive
+        if: matrix.grupo == 'pendrive2'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen30.py" pen30.py
           /tmp/argon/bin/python pen30.py falos.iso
 
       - name: Copiar el pendrive a otro, sin pisar lo ajeno ni confundir la copia con el original
+        if: matrix.grupo == 'pendrive4'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen31.py" pen31.py
           /tmp/argon/bin/python pen31.py falos.iso
 
       - name: Cambiar la contraseña sin perder nada, y que la de antes ya no abra
+        if: matrix.grupo == 'pendrive8'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen32.py" pen32.py
           /tmp/argon/bin/python pen32.py falos.iso
 
       - name: Un código de recuperación por si olvidas la contraseña, que solo ves tú y una vez
+        if: matrix.grupo == 'pendrive7'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen33.py" pen33.py
           /tmp/argon/bin/python pen33.py falos.iso
 
       - name: Te llevas el pendrive y FalOS se bloquea, y la llave ya no está en la memoria
+        if: matrix.grupo == 'pendrive5'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen34.py" pen34.py
           /tmp/argon/bin/python pen34.py falos.iso
 
       - name: Quién intentó entrar y a qué hora, apuntado en el pendrive aunque lo prueben en otro ordenador
+        if: matrix.grupo == 'pendrive6'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen35.py" pen35.py
           /tmp/argon/bin/python pen35.py falos.iso
 
       - name: Ctrl+Espacio tapa la pantalla sin bloquear, y tapada no deja pasar ni una tecla
+        if: matrix.grupo == 'pendrive9'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/tapa36.py" tapa36.py
           /tmp/argon/bin/python tapa36.py falos.iso
 
       - name: La contraseña de pánico borra lo tuyo y entra en un FalOS de cero, y con ella no se abre lo de verdad
+        if: matrix.grupo == 'pendrive5'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pan37.py" pan37.py
           /tmp/argon/bin/python pan37.py falos.iso
 
       - name: Tras cada contraseña mala la siguiente espera el doble, también si apagas y vuelves a arrancar
+        if: matrix.grupo == 'pendrive8'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/esp38.py" esp38.py
           /tmp/argon/bin/python esp38.py falos.iso
 
       - name: Bloq Mayús llega al núcleo desde los dos teclados, enciende la luz y la pantalla bloqueada avisa
+        if: matrix.grupo == 'pendrive8'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/may39.py" may39.py
           /tmp/argon/bin/python may39.py falos.iso
 
       - name: Al poner una contraseña FalOS dice cuánto costaría sacarla, igual que el cálculo hecho en Python, sin sacarlo por el puerto serie
+        if: matrix.grupo == 'pendrive2'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/med40.py" med40.py
           /tmp/argon/bin/python med40.py falos.iso
 
       - name: El mensaje de la pantalla bloqueada va en las dos copias, sale al arrancar antes de la contraseña, si lo cambian en el pendrive FalOS lo dice al entrar y la de pánico lo borra
+        if: matrix.grupo == 'pendrive3'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/men41.py" men41.py
           /tmp/argon/bin/python men41.py falos.iso
 
       - name: Con red nueva FalOS cambia de dirección MAC y de IP sin mandar nada, y la de fábrica de la NE2000 no sale nunca
+        if: matrix.grupo == 'pendrive10'
         run: |
           fal haz_disco.fal > /dev/null
           cp "$GITHUB_WORKSPACE/pruebas/red42.py" red42.py
           timeout 900 python3 red42.py
 
       - name: Al apagar y al reiniciar FalOS pone a cero la memoria y lo que escribiste ya no está
+        if: matrix.grupo == 'pendrive10'
         run: |
           fal haz_disco.fal > /dev/null
           cp "$GITHUB_WORKSPACE/pruebas/borrado43.py" borrado43.py
           timeout 900 python3 borrado43.py
 
       - name: Al quitar el pendrive FalOS borra la memoria y se apaga, también bloqueado y de invitado, y solo se queda bloqueado si se lo has pedido
+        if: matrix.grupo == 'pendrive9'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen44.py" pen44.py
           /tmp/argon/bin/python pen44.py falos.iso
 
       - name: Si se bloquea y nadie entra, FalOS borra la memoria y se apaga al acabar su plazo, y una contraseña mala no lo alarga
+        if: matrix.grupo == 'pendrive10'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen45.py" pen45.py
           /tmp/argon/bin/python pen45.py falos.iso
 
       - name: FalOS inventa una contraseña de seis palabras al azar, dice cuánto tardarían y cuánto costaría sacarla, igual que el cálculo hecho en Python, y no la guarda ni la saca por el puerto serie
+        if: matrix.grupo == 'pendrive1'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/med46.py" med46.py
           /tmp/argon/bin/python med46.py falos.iso
 
       - name: "Sin la contraseña el pendrive es ruido: ni marcas, ni número de copia, ni si hay código, pánico o intentos, y al primer arranque se llena de azar"
+        if: matrix.grupo == 'pendrive7'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/pen47.py" pen47.py
           /tmp/argon/bin/python pen47.py falos.iso
 
       - name: Apuntar con qué Fal se ha hecho
+        if: matrix.grupo == 'pendrive1'
         run: git -C /tmp/fal rev-parse HEAD > fal.txt
 
       - uses: actions/upload-artifact@v4
+        if: matrix.grupo == 'pendrive1'
         with:
           name: falos-pendrive
           path: |

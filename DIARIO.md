@@ -2,6 +2,43 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 48: los programas también son ruido, y dos fallos menos
+
+![FalOS dice cuántos programas hiciste en el pendrive, y que desde fuera sus huecos son ruido](capturas/dia-48.png)
+
+**Lo que hay.** Los huecos donde van los programas que haces con `fal` ya no se
+distinguen: lleno o vacío, un hueco es ruido. La cabecera va cifrada, lo que
+sobra de cada página es ruido, y al guardar se escribe el hueco entero, así que
+tampoco se sabe cuánto mide. Y hoy tocaba buscar fallos de seguridad en FalOS:
+salieron dos, cada uno con su arreglo y una prueba que lo repite. Y la prueba
+automática, que en un solo trabajo pasaba ya de tres horas, son ahora catorce
+trabajos a la vez: 22 minutos.
+
+**Lo que se aprende.** El primero: los programas iban firmados, pero nada los
+ataba al resto del pendrive. Quien guardara una foto del hueco de un programa
+podía volver a ponerla después de que lo borraras con `olvida`, y al arrancar
+FalOS lo cargaba como tuyo y de hoy. Ahora la copia cifrada lleva el número de
+cada hueco, y uno que no coincide no se carga. La prueba hace eso mismo: con el
+FalOS de ayer el programa borrado vuelve, con el de hoy no. El segundo: con la
+pantalla bloqueada, tu contraseña calculaba una huella de Argon2id y la de
+pánico dos, las mismas que una mala. Quien te obliga podía notar que la que le
+das tarda como una equivocada. Ahora las tres calculan las mismas, aunque la
+primera ya acierte. Lo demás que se puede tocar desde fuera (la red, el USB, el
+disco, el portapapeles, la pantalla bloqueada, las llamadas de los programas,
+`usb/comprueba.py`) se miró, y aguantó.
+
+**Lo que falló.** El arreglo de los huecos traía otro fallo: borrar uno ahora es
+escribir ruido en sus 29 páginas, y la contraseña de pánico borraba los ocho
+antes de entrar. 232 páginas de retraso, justo lo que no debe notarse. Ahora la
+de pánico no los toca: al borrar las copias se va la llave, y lo que queda en
+ellos ya no lo abre nadie. Y en las pruebas, el disco duro trae sus huecos
+llenos de espacios, no de ceros, así que "no son ceros" no quería decir
+"ocupado".
+
+**Lo que queda.** Dos fotos del pendrive aún dicen qué hueco cambió, aunque no
+cuánto mide. Con la de pánico, tus programas se quedan cifrados en el pendrive.
+Y se siguen viendo el mensaje de la pantalla bloqueada y los intentos malos.
+
 ## Día 47: un pendrive que parece ruido
 
 ![FalOS arranca desde un pendrive que es todo ruido y pide la contraseña igual, tenga algo o no](capturas/dia-47.png)

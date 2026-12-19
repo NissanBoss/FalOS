@@ -23,9 +23,9 @@ Y solo usa el pendrive del que arrancó: compara los 4.096 primeros bytes de
 
 ## Sin la contraseña, ruido
 
-Al primer arranque, si la página 0 y las dos copias son ceros, FalOS las llena
-de ChaCha20 con una clave y un número sacados del azar, que no guarda. Desde ese
-momento las 9 primeras páginas son ruido, tengan algo o no, y ni FalOS sabe ya
+Al primer arranque, si la página 0 y las dos copias son ceros, FalOS llena todo
+`guardado.img` de ChaCha20 con una clave y un número sacados del azar, que no
+guarda. Desde ese momento las 241 páginas son ruido, tengan algo o no, y ni FalOS sabe ya
 distinguir un pendrive con algo guardado de uno que solo tiene ruido. Por eso al
 arrancar pide siempre la contraseña: con Intro y nada escrito entras de
 invitado. Para empezar de cero en uno que solo tiene ruido, de invitado,
@@ -35,9 +35,8 @@ Sin la contraseña no se lee ninguna marca, ni el número de copia, ni si hay
 sello, código de recuperación o contraseña de pánico, ni si la de pánico ya se
 usó. Lo que no hay se rellena con ChaCha20 de la llave y un número fijo (doce
 `r`), así que al volver a guardar no cambia: dos fotos del pendrive en días
-distintos tampoco dicen qué hay. Tres cosas sí se ven: el mensaje de la pantalla
-bloqueada, si lo pones, los intentos malos mientras no entres, y qué huecos de
-los programas están ocupados, hasta el día 48.
+distintos tampoco dicen qué hay. Dos cosas sí se ven: el mensaje de la pantalla
+bloqueada, si lo pones, y los intentos malos mientras no entres.
 
 ## Una copia
 
@@ -133,19 +132,21 @@ FalOS solo escribe aquí con la contraseña puesta, y con la misma llave del pen
 BLAKE2b de 64 bytes con el texto `hechos:`. Los 32 primeros bytes cifran y los 32
 últimos firman, como arriba.
 
-La primera página del hueco lleva la cabecera, y ceros:
+La primera página del hueco lleva la cabecera, y ruido:
 
 | Desde | Mide | Qué es |
 |---|---|---|
-| 0 | 4 | `HEC1` |
-| 4 | 4 | Lo que mide todo lo cifrado, del byte bajo al alto. |
+| 0 | 4 | `HEC1`, cifrado. |
+| 4 | 4 | Lo que mide todo lo cifrado, del byte bajo al alto, cifrado. |
 | 8 | 12 | El número que no se repite, al azar cada vez que se guarda. |
-| 20 | 32 | La firma: BLAKE2b de 32 bytes de estos 64, con el hueco de la firma a cero. |
-| 52 | 12 | Ceros. |
+| 20 | 32 | La firma: BLAKE2b de 32 bytes de estos 64 sin cifrar, con el hueco de la firma a cero. |
+| 52 | 12 | Ruido. |
 
-Detrás van los pedazos, uno por página, hasta 28. El pedazo `c` (desde 1) lleva
-32 bytes de firma y hasta 3.552 de lo cifrado, y ceros hasta el final de la
-página. Se cifra con ChaCha20 y el mismo número de antes, con su primer byte en
+Los 8 primeros bytes van con ChaCha20 y ese número tal cual. Detrás van los
+pedazos, uno por página, hasta 28. El pedazo `c` (desde 1) lleva 32 bytes de
+firma y hasta 3.552 de lo cifrado, y ruido hasta el final de la página. Las
+páginas que sobran también se escriben, con ruido, así que dos fotos del
+pendrive dicen qué hueco cambió, pero no cuánto mide. Se cifra con ChaCha20 y el mismo número de antes, con su primer byte en
 XOR con `c`. La firma es BLAKE2b de 32 bytes del número (12), `c` (1 byte), lo que
 mide todo (4, del bajo al alto) y lo cifrado del pedazo. Así no se puede cambiar
 un pedazo de sitio ni cortar el final sin que se note.
@@ -165,10 +166,16 @@ Ya sin cifrar, todo junto: 64 bytes de datos, el programa compilado y su código
 Se escriben primero los pedazos, se le pide al pendrive que los asiente, y al
 final la cabecera. Si se corta antes, la cabecera vieja no cuadra con los
 pedazos nuevos y ese programa no vuelve. Al borrarlo (`olvida`, o `pendrive
-borra`) se escriben ceros en todo el hueco.
+borra`) se escribe ruido nuevo en todo el hueco. La contraseña de pánico no lo
+hace: tarda, y el tiempo la delataría. Al borrar las copias se va la llave, y lo
+que queda en los huecos ya no lo abre nadie.
 
-Desde fuera se ve qué huecos están ocupados y más o menos cuánto miden. El
-nombre, el código y quién lo hizo, no.
+Después, en las copias va `hechos.sis`: 8 veces 12 bytes, el número de cada
+hueco, o ceros si está vacío. Un hueco cuyo número no es ese no se carga, aunque
+la firma cuadre. Así, un hueco viejo puesto a mano en su sitio, el de un
+programa que ya borraste, no vuelve.
+
+Desde fuera, un hueco lleno y uno vacío son ruido igual.
 
 ## Las contraseñas malas
 

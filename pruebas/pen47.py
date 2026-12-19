@@ -128,7 +128,7 @@ def letrero_de(ranura):
 
 def parece_ruido(trozo):
     assert len(trozo) >= 4096
-    for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1"):
+    for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
         assert marca not in trozo, "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
     cuenta = [0] * 256
@@ -307,9 +307,10 @@ def zona(imagen):
 def abre_hecho(imagen, h):
     z = zona(imagen)
     hueco = z[h * 29 * PAGINA:(h + 1) * 29 * PAGINA]
-    cabecera = hueco[:64]
-    assert cabecera[:4] == b"HEC1", cabecera[:8]
+    parece_ruido(hueco)
     claves = hashlib.blake2b(b"hechos:", key=llave_de(imagen), digest_size=64).digest()
+    cabecera = chacha20(claves[:32], hueco[8:20], hueco[:8]) + hueco[8:64]
+    assert cabecera[:4] == b"HEC1", cabecera[:8]
     total = struct.unpack("<I", cabecera[4:8])[0]
     nonce = cabecera[8:20]
     vista = hashlib.blake2b(cabecera[:20] + bytes(32) + cabecera[52:], key=claves[32:], digest_size=32).digest()
@@ -320,13 +321,18 @@ def abre_hecho(imagen, h):
         pedazo = hueco[c * PAGINA:c * PAGINA + 32 + n]
         firma = hashlib.blake2b(nonce + bytes([c]) + struct.pack("<I", total) + pedazo[32:], key=claves[32:], digest_size=32).digest()
         assert firma == pedazo[:32], "la firma del pedazo %d no cuadra" % c
-        assert hueco[c * PAGINA + 32 + n:(c + 1) * PAGINA] == bytes(PAGINA - 32 - n)
         claro += chacha20(claves[:32], bytes([nonce[0] ^ c]) + nonce[1:], pedazo[32:])
     nombre = claro[1:1 + claro[0]]
     autor = claro[18:18 + claro[17]]
     binario, fuente = struct.unpack("<II", claro[50:58])
     assert 64 + binario + fuente == total
     return nombre, autor, claro[64 + binario:]
+
+
+def abiertos(imagen, llave=None):
+    z = zona(imagen)
+    claves = hashlib.blake2b(b"hechos:", key=llave or llave_de(imagen), digest_size=64).digest()
+    return [h for h in range(8) if chacha20(claves[:32], z[h * 29 * PAGINA + 8:h * 29 * PAGINA + 20], z[h * 29 * PAGINA:h * 29 * PAGINA + 4]) == b"HEC1"]
 
 
 def fuera_de_su_sitio(antes, despues):
@@ -629,9 +635,9 @@ o.orden("pendrive", 2)
 o.en_pantalla("No he escrito nada tuyo en él, solo ruido al azar")
 o.fuera()
 solo = lee("solo47.iso")
-parece_ruido(solo[donde:donde + 9 * PAGINA])
-assert solo[:donde] == fabrica[:donde] and solo[donde + 9 * PAGINA:] == fabrica[donde + 9 * PAGINA:], "ha escrito fuera de su sitio"
-print("al primer arranque la cabecera y la página 0 se llenan de ruido, y nada más")
+parece_ruido(solo[donde:donde + MIDE_GUARDADO])
+assert solo[:donde] == fabrica[:donde] and solo[donde + MIDE_GUARDADO:] == fabrica[donde + MIDE_GUARDADO:], "ha escrito fuera de su sitio"
+print("al primer arranque guardado.img se llena de ruido, huecos de los programas incluidos, y nada más")
 
 o = Ordenador("pen47b", "lapiz47.iso")
 o.espera("pendrive: nuevo")

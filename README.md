@@ -291,7 +291,8 @@ escribir la contraseña, está todo.
 Quien se lo lleve no sabe si hay algo guardado. Al primer arranque FalOS llena
 de ruido el sitio donde guarda, y desde entonces, sin la contraseña, todo es
 ruido: no hay marcas, ni número de copia, y nada dice si pusiste contraseña,
-código de recuperación o contraseña de pánico, ni cuántas veces has guardado.
+código de recuperación o contraseña de pánico, ni cuántas veces has guardado,
+ni cuántos programas has hecho aquí.
 Lo que no hay se rellena con algo que no cambia al guardar, así que tampoco lo
 dicen dos fotos del pendrive en días distintos. Ni FalOS lo sabe: por eso al
 arrancar pide siempre la contraseña, y con Intro entras de invitado. Si en ese
@@ -359,8 +360,11 @@ deja de valer.
 Y si te obligan a abrirlo, `cerrojo panico` te deja poner una segunda
 contraseña. Escrita en la pantalla bloqueada, parece que entra, pero por debajo
 FalOS cierra tus programas, borra de la memoria lo que hiciste y del pendrive la
-llave, lo guardado, tus programas y el código de recuperación, y sigue en un
-FalOS de cero. Desde entonces, tu contraseña y la de pánico abren ese FalOS
+llave, lo guardado y el código de recuperación, y sigue en un FalOS de cero. Lo
+que hiciste con `fal` se queda donde estaba, cifrado con una llave que ya no
+existe. Y tarda lo mismo que tu contraseña y que una mala: las tres calculan
+las mismas huellas de Argon2id, porque si la de pánico tardara más, quien te
+obliga lo notaría. Desde entonces, tu contraseña y la de pánico abren ese FalOS
 vacío. Su llave se prepara al ponerla: va cerrada con la de pánico y, con otra
 sal, con la tuya, y no tiene nada que ver con la de verdad, así que con la de
 pánico no se saca nada de lo tuyo, ni antes ni después. Si cambias tu
@@ -942,12 +946,11 @@ vive en él.
   ordenador midiera el arranque antes de que corra nada del pendrive, y FalOS
   aún no lo hace. Y si un día tu FalOS no te pide la contraseña, alguien ha
   borrado lo que guardaste.
-- **Sin la contraseña, aún se ven tres cosas.** El mensaje de la pantalla
-  bloqueada, si lo pones, porque se enseña antes de la contraseña. Los intentos
+- **Sin la contraseña, aún se ven dos cosas.** El mensaje de la pantalla
+  bloqueada, si lo pones, porque se enseña antes de la contraseña. Y los intentos
   malos y sus horas, mientras no entres, porque FalOS los apunta antes de saber
   la contraseña: van cifrados, pero con una clave que está en el mismo
-  pendrive. Y qué huecos de los programas están ocupados y cuánto miden: eso es
-  el día 48. Y que es FalOS se ve siempre, porque el pendrive es el que arranca.
+  pendrive. Que es FalOS se ve siempre, porque el pendrive es el que arranca.
 - **Arrancar pide siempre la contraseña.** Es el precio de que no se sepa si hay
   algo: FalOS tampoco lo sabe. Si no tienes contraseña, Intro y entras de
   invitado; para empezar a guardar, `pendrive borra` dos veces.
@@ -1023,8 +1026,8 @@ vive en él.
   coja lo lee sin encenderlo. Y FalOS solo lo puede comprobar con la llave:
   quien cambie los bytes consigue que la pantalla bloqueada diga otra cosa
   hasta que entres. Al entrar te enteras, pero quien lo encontró ya lo ha leído.
-- **La contraseña de pánico no es invisible.** Quien mire los bytes del pendrive
-  ve que lleva una, y quien conozca FalOS sabe que existe. Sirve contra quien te
+- **La contraseña de pánico no es invisible.** Los bytes del pendrive no dicen
+  si lleva una, pero quien conozca FalOS sabe que puede. Sirve contra quien te
   obliga delante de la pantalla, no contra quien copió el pendrive antes: esa
   copia sigue abriéndose con tu contraseña, como la que hiciste con `pendrive
   copia`.
@@ -1246,10 +1249,17 @@ vive en él.
   entonces un aparato puede fingir una. `dma` lo dice.
 - **Desde un pendrive, lo que haces con `fal` solo se queda con contraseña.**
   Sin ella, FalOS no escribe en el pendrive y lo que compilas se borra al apagar.
-- **En el pendrive se ve cuántos programas hay.** Las dos copias de lo que guardan
-  los programas miden siempre lo mismo, pero los programas hechos con `fal` van
-  cada uno en su hueco, y desde fuera se ve qué huecos están ocupados y más o
-  menos cuánto miden. Lo que son, cómo se llaman y su código, no.
+- **Dos fotos del pendrive dicen qué hueco cambió.** Un programa hecho con `fal`
+  se guarda entero en su hueco, las 29 páginas aunque ocupe una, así que quien
+  compare dos fotos no sabe cuánto mide, pero sí que en ese hueco se guardó o se
+  borró algo.
+- **Con la contraseña de pánico, tus programas se quedan en el pendrive.**
+  Cifrados, con una llave que ya no existe: borrarlos tardaría, y el tiempo
+  delataría la de pánico. Quien tenga una copia de antes del pendrive y tu
+  contraseña los abre, como abriría todo lo demás.
+- **Abrir con tu contraseña cuesta lo que una mala.** FalOS calcula todas las
+  huellas de Argon2id aunque la primera ya acierte, para que el tiempo no
+  distinga la tuya de la de pánico.
 - **Hasta 8 programas hechos dentro**, de 64 KB cada uno y 32.000 letras de
   código. Y lo que escribes en `fal` solo se guarda al compilarlo bien: si lo
   cierras antes, se pierde.

@@ -1901,6 +1901,9 @@ nonce_hecho es region con cabecera_hecho_en mas 64 y 12
 firma_leida es region con cabecera_hecho_en mas 96 y 32
 nombre_pedido es region con cabecera_hecho_en mas 128 y NOMBRE_HECHO
 meta_hecho es region con cabecera_hecho_en mas 192 y LARGO_META
+atados es region con cabecera_hecho_en mas 512 y 96
+nonce_suelto es region con cabecera_hecho_en mas 608 y 12
+atados_leidos es falso
 hechos_restaurados es falso
 ya_dije_sin_clave es falso
 sello_en es pide_pagina
@@ -2113,6 +2116,8 @@ inventada_en es pide_pagina
 inventada es region con inventada_en y TOPE_CLAVE
 azar_frase es region con inventada_en mas 64 y 16
 comprobada es region con clave_en mas 128 y 64
+llave_hallada es region con clave_en mas 512 y 32
+huellas_hechas es 0
 azar_en es clave_en mas 192
 taller_cerrojo es clave_en mas 1024
 CABEN_SORBOS es 64
@@ -5961,11 +5966,7 @@ funcion pide_al_pen_la_zona con orden y sitio y bytes
             devuelve hecho
         fin
         hoja es hoja_del_pen
-        i es 1
-        mientras i es menor o igual que PAGINA
-            elemento i de hoja es 0
-            i es i mas 1
-        fin
+        ruido_en con hoja y 1 y PAGINA
         copia_region con hoja y 1 y buzon y 513 y bytes
         devuelve pide_al_pen con ZONA_PEN_ESCRIBE mas que_pagina
     fin
@@ -6153,6 +6154,11 @@ funcion guarda_en_la_zona con h
             devuelve hecho
         fin
     fin
+    hecho es tapa_lo_que_sobra con h y (pedazos_de con total) mas 1
+    si hecho es menor que 0
+        acaba_con_los_hechos
+        devuelve hecho
+    fin
     hecho es asienta_la_zona
     si hecho es menor que 0
         acaba_con_los_hechos
@@ -6168,18 +6174,22 @@ funcion guarda_en_la_zona con h
     fin
     pon_le32 con cabecera_hecho y 5 y total
     copia_region con cabecera_hecho y 9 y nonce_hecho y 1 y 12
+    ruido_en con cabecera_hecho y 53 y 12
     firma_de_cabecera
     copia_region con cabecera_hecho y 21 y firma_vista y 1 y 32
+    chacha20 con taller_chacha y claves_programa y (nonce_del_pedazo con 0) y cabecera_hecho y 1 y 8
     recoge_tareas con falso
     buzon es region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON
-    para cada i desde 513 hasta 1024
-        elemento i de buzon es 0
-    fin
+    ruido_en con buzon y 513 y 512
     copia_region con buzon y 513 y cabecera_hecho y 1 y LARGO_META
     hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (h menos 1) por SECTORES_DE_HECHO y 512
+    copia_region con nonce_suelto y 1 y nonce_hecho y 1 y 12
     acaba_con_los_hechos
     si hecho es mayor o igual que 0
         hecho es asienta_la_zona
+    fin
+    si hecho es mayor o igual que 0
+        hecho es ata_hecho con h y verdadero
     fin
     si hecho es menor que 0
         devuelve hecho
@@ -6188,35 +6198,65 @@ funcion guarda_en_la_zona con h
     devuelve total
 fin
 
-funcion borra_de_la_zona con h
-    recoge_tareas con falso
-    buzon es region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON
-    para cada i desde 513 hasta 512 mas MIDE_PEDAZO
-        elemento i de buzon es 0
+funcion lee_atados
+    comparte atados_leidos
+    para cada i desde 1 hasta 96
+        elemento i de atados es 0
     fin
-    hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (h menos 1) por SECTORES_DE_HECHO y 512
-    c es 1
+    si (pide_archivo con "hechos" y ".sis" y 0) es 96
+        copia_region con atados y 1 y (region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON) y 1 y 96
+    fin
+    atados_leidos es verdadero
+fin
+
+funcion ata_hecho con h y atar
+    si no atados_leidos
+        lee_atados
+    fin
+    para cada i desde 1 hasta 12
+        si atar
+            elemento (h menos 1) por 12 mas i de atados es elemento i de nonce_suelto
+        si no
+            elemento (h menos 1) por 12 mas i de atados es 0
+        fin
+    fin
+    buzon es nombre_al_buzon con "hechos" y ".sis"
+    si es_todo_cero con atados y 96
+        respuesta es pide_al_disco con ORDEN_OLVIDA
+        si respuesta es NO_ESTA
+            devuelve 0
+        fin
+        devuelve respuesta
+    fin
+    elemento 41 de buzon es 0
+    elemento 42 de buzon es 96
+    copia_region con buzon y 513 y atados y 1 y 96
+    devuelve pide_al_disco con ORDEN_GUARDA
+fin
+
+funcion tapa_lo_que_sobra con h y desde_c
+    hecho es 0
+    c es desde_c
     mientras hecho es mayor o igual que 0 y c es menor o igual que pedazos_de con LARGO_META mas TOPE_HECHO mas TOPE_FUENTE
+        recoge_tareas con falso
+        ruido_en con (region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON) y 513 y MIDE_PEDAZO
         hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (sitio_de_pedazo con h y c) y MIDE_PEDAZO
         c es c mas 1
+    fin
+    devuelve hecho
+fin
+
+funcion borra_de_la_zona con h
+    recoge_tareas con falso
+    ruido_en con (region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON) y 513 y 512
+    hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (h menos 1) por SECTORES_DE_HECHO y 512
+    si hecho es mayor o igual que 0
+        hecho es tapa_lo_que_sobra con h y 1
     fin
     si hecho es mayor o igual que 0
         hecho es asienta_la_zona
     fin
     devuelve hecho
-fin
-
-funcion vacia_hueco_del_pen con h
-    si (pide_al_pen con ZONA_PEN_LEE mas (h menos 1) por PAGINAS_DE_HECHO) no es igual a 0
-        devuelve 0
-    fin
-    hoja es hoja_del_pen
-    para cada i desde 1 hasta LARGO_META
-        si (elemento i de hoja) no es igual a 0
-            devuelve borra_de_la_zona con h
-        fin
-    fin
-    devuelve 0
 fin
 
 funcion trae_hecho con h
@@ -6225,6 +6265,8 @@ funcion trae_hecho con h
         devuelve hecho
     fin
     copia_region con cabecera_hecho y 1 y (region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON) y 513 y LARGO_META
+    copia_region con nonce_hecho y 1 y cabecera_hecho y 9 y 12
+    chacha20 con taller_chacha y claves_programa y (nonce_del_pedazo con 0) y cabecera_hecho y 1 y 8
     i es 1
     para cada letra en MARCA_HECHO
         si (elemento i de cabecera_hecho) no es igual a letra
@@ -6233,10 +6275,16 @@ funcion trae_hecho con h
         i es i mas 1
     fin
     total es le32_de con cabecera_hecho y 5
-    copia_region con nonce_hecho y 1 y cabecera_hecho y 9 y 12
     copia_region con firma_leida y 1 y cabecera_hecho y 21 y 32
     firma_de_cabecera
     si (no firmas_iguales) o total es menor que LARGO_META mas LARGO_CABECERA o total es mayor que LARGO_META mas TOPE_HECHO mas TOPE_FUENTE
+        devuelve TOCADO
+    fin
+    distinto es 0
+    para cada i desde 1 hasta 12
+        distinto es distinto mas o_exclusivo con (elemento i de nonce_hecho) y (elemento (h menos 1) por 12 mas i de atados)
+    fin
+    si distinto no es igual a 0
         devuelve TOCADO
     fin
     bin es 0
@@ -6304,6 +6352,7 @@ funcion restaura_hechos
         devuelve nada
     fin
     hechos_restaurados es verdadero
+    lee_atados
     claves_para con PARA_LOS_HECHOS
     vueltos es 0
     tocados es 0
@@ -6465,6 +6514,9 @@ funcion olvida_hecho con h
     en_disco es hechos_se_quedan
     si en_disco
         borrado es borra_de_la_zona con h
+        si borrado es mayor o igual que 0
+            borrado es ata_hecho con h y falso
+        fin
         si borrado es menor que 0
             fallo_de_disco con borrado
             devuelve nada
@@ -6477,9 +6529,9 @@ funcion olvida_hecho con h
     pinta con " y su código: "
     pinta_numero con habia
     si en_disco y disco_en_memoria
-        pinta_linea con " bytes. En el pendrive solo quedan ceros."
+        pinta_linea con " bytes. En el pendrive solo queda ruido."
     si no si en_disco
-        pinta_linea con " bytes. En el disco solo quedan ceros."
+        pinta_linea con " bytes. En el disco solo queda ruido."
     si no
         pinta_linea con " bytes, de la memoria."
     fin
@@ -10237,7 +10289,7 @@ funcion mira_el_pendrive
     fin
     pen_validada es van
     si virgen
-        hecho es vacia_el_pendrive
+        hecho es vacia_el_pendrive con verdadero
         al_serie con "pendrive: relleno de ruido, "
         escribe hecho
         si hecho no es igual a 0
@@ -10356,7 +10408,7 @@ funcion orden_pendrive
         si suyos es mayor que 0
             pinta con "  Programas hechos aquí: "
             pinta_numero con suyos
-            pinta_linea con ", cada uno en su hueco. Eso sí se ve desde fuera."
+            pinta_linea con ". Sus huecos, llenos o vacíos, desde fuera son ruido."
         fin
         pon_color con AMARILLO y NEGRO
         si no pen_presente
@@ -10381,8 +10433,8 @@ funcion orden_pendrive
     escribe pen_seq
 fin
 
-funcion vacia_el_pendrive
-    comparte pen_validada
+funcion vacia_el_pendrive con con_huecos
+    comparte pen_validada y atados_leidos
     van es pen_veces
     hecho es FALTA_PENDRIVE
     si pen_presente
@@ -10402,8 +10454,8 @@ funcion vacia_el_pendrive
         fin
     fin
     h es 1
-    mientras hecho es 0 y h es menor o igual que CUPO_HECHOS
-        hecho es vacia_hueco_del_pen con h
+    mientras con_huecos y hecho es 0 y h es menor o igual que CUPO_HECHOS
+        hecho es borra_de_la_zona con h
         h es h mas 1
     fin
     si hecho es 0
@@ -10418,11 +10470,15 @@ funcion vacia_el_pendrive
         elemento i de pen_sobre es 0
         i es i mas 1
     fin
+    para cada i desde 1 hasta 96
+        elemento i de atados es 0
+    fin
+    atados_leidos es verdadero
     devuelve hecho
 fin
 
 funcion arrasa_el_pendrive
-    hecho es vacia_el_pendrive
+    hecho es vacia_el_pendrive con verdadero
     si hecho es 0
         hecho es pon_en_la_pagina_cero con TOPE_FALLOS mas 1
     fin
@@ -10713,7 +10769,7 @@ funcion borra_pendrive
         pinta_linea con ""
         devuelve nada
     fin
-    hecho es vacia_el_pendrive
+    hecho es vacia_el_pendrive con verdadero
     al_serie con "pendrive: borrado, "
     escribe hecho
     si hecho es menor que 0
@@ -10749,7 +10805,7 @@ funcion borra_pendrive
         devuelve nada
     fin
     pinta_linea con "  Borrado: donde estaban las dos copias ahora hay ruido al azar, y donde"
-    pinta_linea con "  iban tus programas, ceros. Lo que tienes vive en la memoria hasta que"
+    pinta_linea con "  iban tus programas, también. Lo que tienes vive en la memoria hasta que"
     pinta_linea con "  apagues. Para volver a guardar en él, pon una contraseña con cerrojo."
     pinta_linea con ""
 fin
@@ -12132,7 +12188,8 @@ funcion saca_sal con destino y desde
 fin
 
 funcion huella_de con sal y salida y version
-    comparte copia_estado y copia_cortada
+    comparte copia_estado y copia_cortada y huellas_hechas
+    huellas_hechas es huellas_hechas mas 1
     si copia_estado no es igual a COPIA_NADA
         copia_estado es COPIA_NADA
         copia_cortada es verdadero
@@ -12611,7 +12668,7 @@ funcion comprueba_la_de_ahora
 fin
 
 funcion abre_cerrojo
-    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta
+    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta y huellas_hechas
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
@@ -12650,18 +12707,22 @@ funcion abre_cerrojo
     si sin_abrir_aun y pen_dos
         vueltas es 2
     fin
+    huellas_hechas es 0
     para cada vuelta desde 1 hasta vueltas
-        si no buena
-            si vuelta es 2
-                toma_la_cabeza con 1
-            fin
-            buena es comprueba_la_clave
-            si no buena y hay_panico
-                por_panico es es_el_panico
-                buena es por_panico
-            fin
-            si buena
+        si vuelta es 2
+            toma_la_cabeza con 1
+        fin
+        si (comprueba_la_clave) y no buena
+            buena es verdadero
+            de_la_copia es vuelta menos 1
+            saca_la_llave con cerrojo
+        fin
+        si hay_panico
+            si (es_el_panico) y no buena
+                buena es verdadero
+                por_panico es verdadero
                 de_la_copia es vuelta menos 1
+                saca_la_llave con panico
             fin
         fin
     fin
@@ -12675,28 +12736,22 @@ funcion abre_cerrojo
                 buena es por_codigo
                 si buena
                     de_la_copia es vuelta menos 1
+                    saca_la_llave con rescate
                 fin
             fin
         fin
     fin
-    si no buena y vueltas es 2
+    si vueltas es 2 y de_la_copia es 0
         toma_la_cabeza con 0
     fin
-    si por_panico
-        para cada i desde 1 hasta 32
-            elemento i de llave es o_exclusivo con (elemento 52 mas i de panico) y (elemento 32 mas i de comprobada)
-        fin
+    al_serie con "cerrojo: huellas "
+    escribe huellas_hechas
+    si por_panico o por_codigo o (buena y nueva)
+        copia_region con llave y 1 y llave_hallada y 1 y 32
         hay_llave es verdadero
-    si no si por_codigo
-        para cada i desde 1 hasta 32
-            elemento i de llave es o_exclusivo con (elemento 52 mas i de rescate) y (elemento 32 mas i de comprobada)
-        fin
-        hay_llave es verdadero
-    si no si buena y nueva
-        para cada i desde 1 hasta 32
-            elemento i de llave es o_exclusivo con (elemento 52 mas i de cerrojo) y (elemento 32 mas i de comprobada)
-        fin
-        hay_llave es verdadero
+    fin
+    para cada i desde 1 hasta 32
+        elemento i de llave_hallada es 0
     fin
     si buena y vueltas es 2 y no (la_ultima_es_esta con de_la_copia)
         olvida_llave
@@ -12847,6 +12902,12 @@ funcion la_llave_abre_alguna
         fin
     fin
     devuelve falso
+fin
+
+funcion saca_la_llave con cabeza
+    para cada i desde 1 hasta 32
+        elemento i de llave_hallada es o_exclusivo con (elemento 52 mas i de cabeza) y (elemento 32 mas i de comprobada)
+    fin
 fin
 
 funcion es_el_panico
@@ -13013,7 +13074,7 @@ funcion entra_de_cero
     activa_interrupciones
     recoge_tareas con falso
     olvida_lo_del_pen
-    hecho es vacia_el_pendrive
+    hecho es vacia_el_pendrive con falso
     si hecho es 0
         pen_seq es 0
         pen_ranura es 1
@@ -13752,7 +13813,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 47"
+    pinta con "día 48"
     pon_color con GRIS y NEGRO
 fin
 
