@@ -20,7 +20,7 @@ comparten ni 16 bytes.
 
 **Lo que se aprende.** TCP cabe en unas 300 líneas si se hace de una vez:
 abrir, mandar, recibir y cerrar dentro de la misma llamada, sin conexiones que
-se queden abiertas. Lo de las copias me lo enseñó un comentario de hayaspeed en
+se queden abiertas. Lo de las copias me lo enseñó un comentario de @hayaspeed_oficial en
 TikTok: el ruido, si se repite, se reconoce. El de FalOS no se repite, es
 ChaCha20 con una clave al azar, pero buscando repeticiones salieron entre las
 dos copias. Las pruebas miraban marcas, ceros y bytes poco al azar, y nunca si

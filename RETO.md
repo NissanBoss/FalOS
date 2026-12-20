@@ -186,6 +186,6 @@ como lo miraría quien quiere romperlo, y los arreglé el día 19:
   verdad. Ahora `haz_disco` no lo deja, y FalOS no abre ninguno de los dos.
 - **Saber qué pendrive tiene contraseña, el punto 8.** Cada copia parecía ruido,
   pero las dos llevaban la misma sal, la misma huella y el mismo relleno, y
-  comparándolas se veía. Me puso en la pista un comentario de hayaspeed en
+  comparándolas se veía. Me puso en la pista un comentario de @hayaspeed_oficial en
   TikTok sobre el ruido, y lo arreglé el día 49: cada copia lleva su sal, y la
   prueba falla si hay 16 bytes repetidos.
