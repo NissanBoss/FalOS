@@ -2,6 +2,48 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 49: TCP, y las dos copias ya no se parecen
+
+![El programa web pregunta al DNS por fal-lang.org y le pide la portada por TCP: llegan 685 bytes, un 301 hacia la versión cifrada](capturas/dia-49.png)
+
+**Lo que hay.** FalOS habla TCP. Un programa abre una conexión con una llamada,
+la 26, con el mismo permiso que UDP: te pregunta a qué dirección y puerto, y
+solo con tu `deja` sale el primer paquete. Manda hasta 4 KB, recibe lo que
+quepa en su mesa y cierra. `web` pide la portada de fal-lang.org y GitHub le
+contesta, por TCP, que vaya a la versión cifrada: es el primer paso del camino a
+Tor. Y un arreglo: el pendrive guardaba dos copias con la misma sal, la misma
+huella y el mismo relleno, 24 trozos de 16 bytes iguales en el mismo sitio de
+cada una. En un pendrive que solo es ruido eso no pasa nunca, así que
+comparándolas se sabía que tenía contraseña, justo lo que el punto 8 del reto
+decía que no se podía. Ahora cada copia tiene su sal y su relleno, y no
+comparten ni 16 bytes.
+
+**Lo que se aprende.** TCP cabe en unas 300 líneas si se hace de una vez:
+abrir, mandar, recibir y cerrar dentro de la misma llamada, sin conexiones que
+se queden abiertas. Lo de las copias me lo enseñó un comentario de hayaspeed en
+TikTok: el ruido, si se repite, se reconoce. El de FalOS no se repite, es
+ChaCha20 con una clave al azar, pero buscando repeticiones salieron entre las
+dos copias. Las pruebas miraban marcas, ceros y bytes poco al azar, y nunca si
+algo salía dos veces. Ahora las 20 que miran el ruido fallan si encuentran 16
+bytes repetidos, y con el FalOS de ayer fallan. Se paga en tiempo: al arrancar,
+FalOS no sabe cuál es la copia buena hasta tener la llave, así que prueba lo
+que escribes en las dos, cuatro huellas de Argon2id en vez de dos.
+
+**Lo que falló.** En la prueba, con 6.000 bytes al otro lado, FalOS se quedaba
+con 2.880 y no con los 4.096 que caben. Cuando a la mesa le quedaban menos de
+1.460 bytes libres, el servidor esperaba unos 5 segundos antes de mandar un
+trozo pequeño, que es lo que manda TCP para no mandar trozos diminutos, y FalOS
+daba la conexión por acabada a los 2 de silencio. Ahora, con tan poco sitio, no
+cuenta el silencio. Y en las copias, una sal para cada una hacía que FalOS ya no
+supiera escribir la otra: si un cambio del código se cortaba entre las dos, la
+vieja se quedaba con el de antes. Ahora cada copia lleva dentro, cifrada, la
+cabecera de la otra.
+
+**Lo que queda.** Sin TLS, la web cifrada no se abre, y el 301 de GitHub se
+queda en eso. Una conexión no pasa de 4 KB ni de 10 segundos, y mientras dura,
+la consola espera. Un pendrive de antes de hoy sigue con las dos copias iguales
+hasta que vuelvas a poner la contraseña, el código y la de pánico.
+
 ## Día 48: los programas también son ruido, y dos fallos menos
 
 ![FalOS dice cuántos programas hiciste en el pendrive, y que desde fuera sus huecos son ruido](capturas/dia-48.png)

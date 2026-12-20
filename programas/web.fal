@@ -1,0 +1,181 @@
+DUERME es 4
+CONECTA es 17
+CONECTA_TCP es 26
+PON_LETRA es 1
+PIDE_VENTANA es 12
+MESA es 807395328
+NEGADO es 0 menos 10
+CERRADO_ALLI es 0 menos 23
+SITIO_WEB es "fal-lang.org"
+
+caja es region con MESA y 4096
+sitio es 0
+
+funcion mete con valor
+    comparte sitio
+    sitio es sitio mas 1
+    elemento sitio de caja es valor
+fin
+
+funcion mete_texto con texto
+    para cada letra en texto
+        mete con letra
+    fin
+fin
+
+funcion mete_etiqueta con texto
+    mete con largo de texto
+    mete_texto con texto
+fin
+
+funcion dos_de con donde
+    devuelve (elemento donde de caja) por 256 mas elemento donde mas 1 de caja
+fin
+
+funcion salta_nombre con donde
+    mientras (elemento donde de caja) no es igual a 0
+        si (elemento donde de caja) es mayor o igual que 192
+            devuelve donde mas 2
+        fin
+        donde es donde mas (elemento donde de caja) mas 1
+    fin
+    devuelve donde mas 1
+fin
+
+funcion pinta_renglon con desde y hasta
+    i es desde
+    mientras i es menor o igual que hasta y (elemento i de caja) no es igual a 13 y (elemento i de caja) no es igual a 10
+        llama_al_sistema con PON_LETRA y (elemento i de caja)
+        i es i mas 1
+    fin
+    escribe ""
+fin
+
+funcion empieza_por con desde y hasta y texto
+    i es desde
+    para cada letra en texto
+        si i es mayor que hasta
+            devuelve falso
+        fin
+        suya es elemento i de caja
+        si suya es mayor o igual que 97 y suya es menor o igual que 122
+            suya es suya menos 32
+        fin
+        si letra es mayor o igual que 97 y letra es menor o igual que 122
+            letra es letra menos 32
+        fin
+        si suya no es igual a letra
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion busca_la_ip
+    comparte sitio
+    sitio es 0
+    repite 5 veces
+        mete con 0
+    fin
+    mete con 53
+    mete con 87
+    mete con 69
+    mete con 1
+    mete con 0
+    mete con 0
+    mete con 1
+    repite 6 veces
+        mete con 0
+    fin
+    mete_etiqueta con "fal-lang"
+    mete_etiqueta con "org"
+    mete con 0
+    mete con 0
+    mete con 1
+    mete con 0
+    mete con 1
+    llegan es llama_al_sistema con CONECTA y 0 y sitio
+    si llegan es menor que 12
+        devuelve llegan
+    fin
+    respuestas es dos_de con 7
+    donde es (salta_nombre con 13) mas 4
+    para cada r desde 1 hasta respuestas
+        donde es salta_nombre con donde
+        clase es dos_de con donde
+        mide es dos_de con donde mas 8
+        donde es donde mas 10
+        si clase es 1 y mide es 4 y donde mas 3 es menor o igual que llegan
+            devuelve donde
+        fin
+        donde es donde mas mide
+    fin
+    devuelve 0
+fin
+
+llama_al_sistema con PIDE_VENTANA y 56 y 9
+escribe "pregunto al DNS por " sin salto
+escribe SITIO_WEB
+donde es busca_la_ip
+si donde es NEGADO
+    escribe "no me dejas preguntar al DNS"
+si no si donde es menor o igual que 0
+    escribe "el DNS no sabe donde esta"
+si no
+    a es elemento donde de caja
+    b es elemento donde mas 1 de caja
+    c es elemento donde mas 2 de caja
+    d es elemento donde mas 3 de caja
+    escribe "esta en " sin salto
+    escribe a sin salto
+    escribe "." sin salto
+    escribe b sin salto
+    escribe "." sin salto
+    escribe c sin salto
+    escribe "." sin salto
+    escribe d
+    sitio es 0
+    mete con a
+    mete con b
+    mete con c
+    mete con d
+    mete con 0
+    mete con 80
+    mete_texto con "GET / HTTP/1.0"
+    mete con 13
+    mete con 10
+    mete_texto con "Host: "
+    mete_texto con SITIO_WEB
+    mete con 13
+    mete con 10
+    mete con 13
+    mete con 10
+    escribe "le pido la portada por TCP, puerto 80"
+    llegan es llama_al_sistema con CONECTA_TCP y 0 y sitio
+    si llegan es NEGADO
+        escribe "no me dejas conectarme"
+    si no si llegan es CERRADO_ALLI
+        escribe "el puerto 80 esta cerrado"
+    si no si llegan es menor o igual que 0
+        escribe "no contesta: " sin salto
+        escribe llegan
+    si no
+        escribe "llegan " sin salto
+        escribe llegan sin salto
+        escribe " bytes:"
+        pinta_renglon con 1 y llegan
+        i es 1
+        mientras i es menor que llegan
+            si (elemento i de caja) es 10
+                si empieza_por con i mas 1 y llegan y "location:"
+                    pinta_renglon con i mas 1 y llegan
+                fin
+            fin
+            i es i mas 1
+        fin
+    fin
+fin
+mientras verdadero
+    llama_al_sistema con DUERME y 1000
+fin

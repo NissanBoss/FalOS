@@ -154,6 +154,7 @@ núcleo se lo niega, el número es negativo.
 | 20 | Solo el controlador USB: decir en qué puerto hay un pendrive y cuánto cabe en él. A cualquier otro se le niega. |
 | 21 | Añadir `b` bytes de la mesa, desde el `a`, al programa que está preparando. Hasta 64 KB en total. |
 | 22 | Estrenar lo preparado con el nombre que hay en la mesa, desde el `a`, de `b` letras: minúsculas sin tilde, cifras, `-` y `_`, hasta 16. No vale el nombre de uno del disco ni el de uno que estrenó otro. Vive en memoria, nace sin permisos, y 14 y 15 se le niegan. |
+| 26 | Abrir una conexión TCP: en la mesa, desde el `a`, la IP en 4 bytes, el puerto en 2 y lo que manda, hasta 4.090 bytes. Espera a tu `deja`, como la 17. Lo que llega vuelve al mismo sitio, desde el `a`, hasta el final de la mesa, y devuelve cuántos bytes son. Se cierra al acabar: cuando el otro cierra, cuando se llena la mesa, tras 2 segundos callado o a los 10. |
 
 Del 23 en adelante no hay nada, y pedirlo cuenta como rechazado.
 
@@ -183,3 +184,8 @@ como lo miraría quien quiere romperlo, y los arreglé el día 19:
   cada tecla.
 - **Un nombre repetido en el disco** heredaba la clave y los permisos del de
   verdad. Ahora `haz_disco` no lo deja, y FalOS no abre ninguno de los dos.
+- **Saber qué pendrive tiene contraseña, el punto 8.** Cada copia parecía ruido,
+  pero las dos llevaban la misma sal, la misma huella y el mismo relleno, y
+  comparándolas se veía. Me puso en la pista un comentario de hayaspeed en
+  TikTok sobre el ruido, y lo arreglé el día 49: cada copia lleva su sal, y la
+  prueba falla si hay 16 bytes repetidos.

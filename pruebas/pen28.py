@@ -131,6 +131,10 @@ def parece_ruido(trozo):
     for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
         assert marca not in trozo, "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
+    vistos = set()
+    for i in range(0, len(trozo) - 15, 16):
+        assert trozo[i:i + 16] not in vistos, "en el pendrive se repiten los 16 bytes del %d" % i
+        vistos.add(trozo[i:i + 16])
     cuenta = [0] * 256
     for b in trozo:
         cuenta[b] += 1

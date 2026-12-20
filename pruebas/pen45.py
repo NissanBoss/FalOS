@@ -131,6 +131,10 @@ def parece_ruido(trozo):
     for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
         assert marca not in trozo, "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
+    vistos = set()
+    for i in range(0, len(trozo) - 15, 16):
+        assert trozo[i:i + 16] not in vistos, "en el pendrive se repiten los 16 bytes del %d" % i
+        vistos.add(trozo[i:i + 16])
     cuenta = [0] * 256
     for b in trozo:
         cuenta[b] += 1
@@ -509,7 +513,8 @@ def minutos(imagen):
     ranura = ranura_nueva(imagen)
     claves = hashlib.blake2b(b"pendrive:", key=llave_de(imagen), digest_size=64).digest()
     claro = chacha20(claves[:32], ranura[96:108], ranura[512:])
-    assert claro[15458:] == bytes(len(claro) - 15458), "detrás del plazo tenía que haber ceros"
+    assert claro[15458:15460] + claro[15792:] == bytes(len(claro) - 15458 - 332), "detrás del plazo tenía que haber ceros"
+    assert claro[15460:15464] == b"CER3", "detrás del plazo va la cabecera de la otra copia"
     return struct.unpack("<H", claro[15456:15458])[0]
 
 
@@ -536,8 +541,10 @@ o.orden("cerrojo apaga 1", 2)
 o.espera("cerrojo: se apaga a los 1\n", 1, 60)
 o.espera("pendrive: copia 4, 0")
 assert minutos("lapiz45.iso") == 1, minutos("lapiz45.iso")
-relleno = chacha20(claves_pen(llave_de("lapiz45.iso"))[:32], b"r" * 12, bytes(336))
-assert ranura_nueva("lapiz45.iso")[424:512] == relleno[248:], "el plazo se ve en la cabecera, sin cifrar"
+nueva = ranura_nueva("lapiz45.iso")
+n = ranuras("lapiz45.iso").index(nueva)
+relleno = chacha20(claves_pen(llave_de("lapiz45.iso"))[:32], b"r" * 11 + bytes([114 + n]), bytes(336))
+assert nueva[424:512] == relleno[248:], "el plazo se ve en la cabecera, sin cifrar"
 o.orden("mi clave del banco es " + SECRETO)
 llave = llave_de("lapiz45.iso")
 antes = o.volcado()

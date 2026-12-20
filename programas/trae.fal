@@ -1,0 +1,38 @@
+DUERME es 4
+CONECTA_TCP es 26
+MESA es 807395328
+MANDA es 2000
+
+caja es region con MESA y 4096
+
+elemento 1 de caja es 10
+elemento 2 de caja es 0
+elemento 3 de caja es 2
+elemento 4 de caja es 2
+elemento 5 de caja es 31
+elemento 6 de caja es 113
+i es 6
+para cada letra en "dame"
+    i es i mas 1
+    elemento i de caja es letra
+fin
+mientras i es menor que 6 mas MANDA
+    i es i mas 1
+    elemento i de caja es ((i menos 7) por 5 mas 1) resto 256
+fin
+
+escribe "le pido bytes al ordenador de fuera, 10.0.2.2:8049"
+llegan es llama_al_sistema con CONECTA_TCP y 0 y 6 mas MANDA
+escribe "llegan " sin salto
+escribe llegan
+si llegan es mayor que 0
+    suma es 0
+    para cada j desde 1 hasta llegan
+        suma es (suma mas (elemento j de caja) por j) resto 65521
+    fin
+    escribe "suma " sin salto
+    escribe suma
+fin
+mientras verdadero
+    llama_al_sistema con DUERME y 1000
+fin

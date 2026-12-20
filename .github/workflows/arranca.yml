@@ -1563,6 +1563,13 @@ jobs:
           fal haz_disco.fal > /dev/null
           timeout 900 python3 intel.py
 
+      - name: TCP, un programa abre una conexion, manda y recibe mas de un trozo y cierra con FIN
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/tcp49.py" tcp49.py
+          fal haz_disco.fal > /dev/null
+          timeout 600 python3 tcp49.py
+
       - name: Programar dentro de FalOS, y que lo hecho aqui nazca en su caja
         if: matrix.grupo == 'programar'
         run: |

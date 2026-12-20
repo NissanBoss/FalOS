@@ -292,7 +292,8 @@ Quien se lo lleve no sabe si hay algo guardado. Al primer arranque FalOS llena
 de ruido el sitio donde guarda, y desde entonces, sin la contraseña, todo es
 ruido: no hay marcas, ni número de copia, y nada dice si pusiste contraseña,
 código de recuperación o contraseña de pánico, ni cuántas veces has guardado,
-ni cuántos programas has hecho aquí.
+ni cuántos programas has hecho aquí. Y comparar las dos copias que guarda
+tampoco: cada una lleva su propia sal, y no tienen ni 16 bytes iguales.
 Lo que no hay se rellena con algo que no cambia al guardar, así que tampoco lo
 dicen dos fotos del pendrive en días distintos. Ni FalOS lo sabe: por eso al
 arrancar pide siempre la contraseña, y con Intro entras de invitado. Si en ese
@@ -687,6 +688,18 @@ niega 2
 registro
 ```
 
+Desde el día 49 también por TCP, con el mismo permiso: el programa abre la
+conexión, manda hasta 4 KB, recibe lo que quepa en su mesa y la cierra, todo en
+una llamada. `web` le pregunta al DNS dónde está fal-lang.org, y luego le pide la
+portada por el puerto 80, así que pregunta dos veces. Llegan unos 700 bytes:
+GitHub contesta que vayas a la versión cifrada, que FalOS aún no sabe abrir.
+
+```
+lanza web
+deja 1
+deja 1
+```
+
 Los programas nacen sin ningún permiso, tampoco el de hablar con otro. Se
 hablan con mensajes, una pregunta y una respuesta, y solo si tienen una llave:
 una capacidad que guarda el núcleo y que un programa no puede fabricar ni
@@ -730,7 +743,10 @@ controlador colgado y roto, mira que de FalOS no ha salido ni una trama; con
 bien, en orden y con su texto, y que han vuelto cuatro respuestas. Deja a `busca`
 preguntar al DNS y niega dos veces a `chivato`: mira que ha salido un solo mensaje
 UDP, a 10.0.2.3, con las sumas de control bien, y que hacia los servidores de
-`chivato` no ha salido ni una pregunta ARP. Con la Intel hace lo mismo, y además
+`chivato` no ha salido ni una pregunta ARP. Con TCP, `trae` manda 2.000 bytes a
+un servidor de la prueba y recibe 3.000: mira que llegan enteros y en orden, que
+el servidor ve el cierre con FIN, que con 6.000 se queda con los 4.096 que caben,
+y que negado no sale ni el primer paquete. Con la Intel hace lo mismo, y además
 mira que la dirección de fábrica no aparece en ninguna trama, que quitar el cable
 le cambia la cara, que sin IOMMU no se enciende y que `rompe red` no saca el núcleo.
 Con `red nueva`, en la Intel y en la NE2000, mira que no sale ninguna trama al
@@ -1147,7 +1163,7 @@ vive en él.
   vuelva a compilar el núcleo, o lo cambie dentro de la imagen, puede sacar
   tramas sin que nadie haga ping. Lo que hoy lo impide es que el que hay no lo
   hace, y que la prueba automática graba todo lo que sale y mira que no hay nada.
-- **La red vive en el núcleo.** ARP, IP, ICMP y UDP los arma el núcleo, no un programa.
+- **La red vive en el núcleo.** ARP, IP, ICMP, UDP y TCP los arma el núcleo, no un programa.
   Es poco código, pero es más núcleo.
 - **La Intel solo se ha probado en QEMU.** Es la 82574 que imita QEMU, con su red de
   usuario y con una falsa. La I217 y la I218, que son otras por dentro, están
@@ -1163,9 +1179,12 @@ vive en él.
 - **La red miente si quiere.** FalOS comprueba que la dirección que le dan tiene
   sentido, no que quien la da sea quien manda. Quien esté en tu red puede mandarte
   a su salida y a su DNS.
-- **Poca red.** `ping` quiere números: FalOS no usa el DNS él solo. No hay TCP ni
-  IPv6. Un programa manda un mensaje UDP y espera una sola respuesta, 3 segundos
-  como mucho. Mientras espera, la consola también, y pedir dirección donde nadie
+- **Poca red.** `ping` quiere números: FalOS no usa el DNS él solo. No hay
+  IPv6, ni TLS: la web cifrada no se abre. Un programa manda un mensaje UDP y
+  espera una sola respuesta, 3 segundos como mucho. Por TCP abre, manda hasta 4
+  KB, recibe hasta 4 KB y cierra, en 10 segundos como mucho: no puede dejar una
+  conexión abierta, ni recibir más de lo que cabe en su mesa. Lo que sobra lo
+  corta con un RST. Mientras espera, la consola también, y pedir dirección donde nadie
   contesta tarda hasta medio minuto.
 - **El permiso va por dirección, no por lo que se manda.** FalOS te dice cuántos
   bytes salen, pero no qué llevan. Un programa al que dejas hablar con una
@@ -1259,7 +1278,10 @@ vive en él.
   contraseña los abre, como abriría todo lo demás.
 - **Abrir con tu contraseña cuesta lo que una mala.** FalOS calcula todas las
   huellas de Argon2id aunque la primera ya acierte, para que el tiempo no
-  distinga la tuya de la de pánico.
+  distinga la tuya de la de pánico. Y al arrancar son el doble que con la
+  pantalla bloqueada, cuatro, porque cada copia lleva su sal y FalOS no sabe
+  cuál es la buena hasta tener la llave. Poner la contraseña, el código o la de
+  pánico también cuesta el doble.
 - **Hasta 8 programas hechos dentro**, de 64 KB cada uno y 32.000 letras de
   código. Y lo que escribes en `fal` solo se guarda al compilarlo bien: si lo
   cierras antes, se pierde.

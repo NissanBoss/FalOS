@@ -33,10 +33,15 @@ invitado. Para empezar de cero en uno que solo tiene ruido, de invitado,
 
 Sin la contraseña no se lee ninguna marca, ni el número de copia, ni si hay
 sello, código de recuperación o contraseña de pánico, ni si la de pánico ya se
-usó. Lo que no hay se rellena con ChaCha20 de la llave y un número fijo (doce
-`r`), así que al volver a guardar no cambia: dos fotos del pendrive en días
-distintos tampoco dicen qué hay. Dos cosas sí se ven: el mensaje de la pantalla
-bloqueada, si lo pones, y los intentos malos mientras no entres.
+usó. Lo que no hay se rellena con ChaCha20 de la llave y un número fijo, distinto
+en cada copia, así que al volver a guardar no cambia: dos fotos del pendrive en
+días distintos tampoco dicen qué hay. Dos cosas sí se ven: el mensaje de la
+pantalla bloqueada, si lo pones, y los intentos malos mientras no entres.
+
+Y las dos copias no tienen ni 16 bytes iguales. Hasta el día 48 llevaban la misma
+sal, la misma huella y el mismo relleno, y comparándolas se veía que había una
+contraseña, aunque cada copia por separado pareciera ruido. Ahora cada una tiene
+su sal, y la prueba falla si encuentra 16 bytes repetidos en `guardado.img`.
 
 ## Una copia
 
@@ -45,7 +50,7 @@ bloqueada, si lo pones, y los intentos malos mientras no entres.
 | 0 | 8 | `FALPEN01`, cifrado. |
 | 8 | 4 | El número de copia, del byte bajo al alto, cifrado. Vale la mayor que cuadre. |
 | 12 | 4 | `CER3`, cifrado. |
-| 16 | 16 | La sal de Argon2id, al azar. |
+| 16 | 16 | La sal de Argon2id, al azar y distinta en cada copia. |
 | 32 | 32 | La primera mitad de la huella, para saber si la contraseña es esa. |
 | 64 | 32 | La llave, en XOR con la segunda mitad de la huella. |
 | 96 | 12 | El número que no se repite de ChaCha20, al azar en cada copia. |
@@ -74,7 +79,12 @@ Lo que va cifrado en la cabecera son 60 bytes juntos, del 0 al 15, del 140 al
 guardado y el número de la copia con su primer byte en XOR con 1. Lo que falta
 (el código, la de pánico, su parte del 344 al 423 si ya se usó, el mensaje y los
 tres últimos bytes) lleva el relleno: ChaCha20 de 336 ceros con la misma clave y
-doce `r`, del 176 al 511, y encima lo que sí hay.
+once `r` seguidas de otra `r` en la primera copia o de una `s` en la segunda, del
+176 al 511, y encima lo que sí hay.
+
+Las sales del código y de la de pánico, y la otra sal de tu contraseña, también
+son distintas en cada copia. Cuesta el doble de Argon2id al ponerlas, porque cada
+copia lleva su huella.
 
 La huella son 64 bytes de Argon2id versión 1.3: 19.456 bloques de 1 KiB, 2
 pasadas, 1 hilo. La llave tiene 32 bytes, salió del azar y no cambia con la
@@ -93,16 +103,21 @@ que abre, y si no es el mismo lo dice.
 
 Al arrancar FalOS no sabe cuál es la última copia, porque el número va cifrado.
 Prueba lo escrito contra la contraseña, la de pánico y, si tiene la forma, el
-código de la primera copia. Si las dos copias no llevan lo mismo en esos sitios,
-que pasa si un cambio de contraseña se cortó, prueba también los de la otra. Con
-la llave lee las dos, se queda con las que cuadran y abre la del número mayor.
+código, en las dos copias, cada una con su sal: cuatro huellas, y dos más si
+tiene la forma de un código y no es la contraseña. Con la llave lee las dos, se queda con las que
+cuadran y abre la del número mayor, pero solo si lo escrito abre también esa.
+Con la pantalla bloqueada ya sabe cuál es, y prueba solo una.
 
 ## Lo guardado, ya sin cifrar
 
 28 huecos de 552 bytes. Detrás, en el 15.456, dos bytes, del bajo al alto: los
 minutos que FalOS aguanta bloqueado antes de apagarse solo. Un 0 es no haberlo
 tocado, que son 30, y 65.535, nunca. Van aquí y no en la cabecera para que no los
-lea quien tenga el pendrive sin la contraseña. Y ceros hasta el final. En cada
+lea quien tenga el pendrive sin la contraseña. En el 15.460, 332 bytes: los del
+12 al 95, del 176 al 259 y del 260 al 423 de la cabecera de la otra copia, con
+sus marcas sin cifrar. Si una escritura se corta entre las dos copias, la última
+sabe cómo tiene que ser la otra, y FalOS no vuelve a escribir en ella la huella
+de un código o de una de pánico que ya cambiaste. Y ceros hasta el final. En cada
 hueco:
 
 | Desde | Mide | Qué es |

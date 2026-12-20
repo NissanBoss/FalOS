@@ -1735,6 +1735,7 @@ ESTRENA es 22
 TROZO_DE_CODIGO es 23
 LEE_CODIGO es 24
 GUARDA_HECHO es 25
+CONECTA_TCP es 26
 
 MAX_TAREAS es 4
 CONSOLA es 5
@@ -1922,6 +1923,8 @@ rescate_viejo es region con rescate_en mas 128 y TOPE_RESCATE
 codigo_texto es region con rescate_en mas 256 y 29
 azar_codigo es region con rescate_en mas 384 y 32
 firma_tuya es region con rescate_en mas 512 y 32
+rescate_dos es region con rescate_en mas 640 y TOPE_RESCATE
+rescate_dos_viejo es region con rescate_en mas 768 y TOPE_RESCATE
 ceros_en es pide_pagina
 ceros es region con ceros_en y PAGINA
 hay_rescate es falso
@@ -1934,6 +1937,8 @@ panico es region con panico_en y TOPE_PANICO
 panico_viejo es region con panico_en mas 256 y TOPE_PANICO
 clave_de_ahora es region con panico_en mas 512 y TOPE_CLAVE
 llave_vacia es region con panico_en mas 640 y 32
+panico_dos es region con panico_en mas 768 y TOPE_PANICO
+panico_dos_viejo es region con panico_en mas 1024 y TOPE_PANICO
 ahora_mide es 0
 hay_panico es falso
 para_panico es falso
@@ -2091,6 +2096,7 @@ MINUTOS_DE_SERIE es 30
 TOPE_MINUTOS es 4320
 NUNCA_SE_APAGA es 65535
 SITIO_MINUTOS es 15457
+SITIO_GEMELA es 15461
 SIN_CLAVE es 0
 CLAVE_NUEVA es 1
 CLAVE_REPITE es 2
@@ -2109,6 +2115,7 @@ HACE_COLA es 5
 TOPE_ESPERA es 3600
 cerrojo_en es pide_pagina
 cerrojo es region con cerrojo_en y TOPE_CERROJO
+cerrojo_dos es region con cerrojo_en mas 128 y TOPE_CERROJO
 clave_en es pide_pagina
 clave_escrita es region con clave_en y TOPE_CLAVE
 clave_primera es region con clave_en mas 64 y TOPE_CLAVE
@@ -3603,6 +3610,7 @@ nonce_ruido es region con cabeza_en mas 1392 y 16
 letrero_crudo es region con cabeza_en mas 1408 y 81
 cuenta_vista es region con cabeza_en mas 1504 y 16
 ceros_clave es region con cabeza_en mas 1568 y 32
+aciertos es region con cabeza_en mas 1600 y 6
 pen_dos es falso
 pen_abierto_antes es falso
 borrar_de_invitado es falso
@@ -4085,22 +4093,31 @@ funcion encarga con pedido y desde y cuantos
     devuelve 0
 fin
 
-funcion pide_red con desde y cuantos
+funcion pide_red con desde y cuantos y por_tcp
     comparte hay_encargos
     t es actual
     si es_controlador con t
         devuelve rechaza_a_actual
     fin
-    si desde es menor que 0 o cuantos es menor que 7 o cuantos es mayor que 6 mas TOPE_DATOS_RED o desde es mayor que PAGINA menos cuantos
+    minimo es 7
+    tope es 6 mas TOPE_DATOS_RED
+    si por_tcp
+        minimo es 6
+        tope es PAGINA
+    fin
+    si desde es menor que 0 o cuantos es menor que minimo o cuantos es mayor que tope o desde es mayor que PAGINA menos cuantos
         devuelve rechaza_a_actual
     fin
     pedida es region con (elemento t de mesas) mas desde y cuantos
     ip es numero_de con pedida y 1 y 4
     puerto es numero_de con pedida y 5 y 2
-    si puerto es 0 o (ip es 0 y puerto no es igual a 53)
+    si puerto es 0 o (ip es 0 y (por_tcp o puerto no es igual a 53))
         devuelve rechaza_a_actual
     fin
     elemento t de pedido_de es CONECTA
+    si por_tcp
+        elemento t de pedido_de es CONECTA_TCP
+    fin
     elemento t de desde_de es desde
     elemento t de cuantos_de es cuantos
     elemento t de destino_de es ip por 65536 mas puerto
@@ -4162,7 +4179,9 @@ funcion al_llamar
     si no si numero es GUARDA o numero es LEE_GUARDADO
         elemento EN_RAX de marco es encarga con numero y a y (elemento EN_RSI de marco)
     si no si numero es CONECTA
-        elemento EN_RAX de marco es pide_red con a y (elemento EN_RSI de marco)
+        elemento EN_RAX de marco es pide_red con a y (elemento EN_RSI de marco) y falso
+    si no si numero es CONECTA_TCP
+        elemento EN_RAX de marco es pide_red con a y (elemento EN_RSI de marco) y verdadero
     si no si numero es AVISA_TECLADO
         elemento EN_RAX de marco es recibe_teclado con a y (elemento EN_RSI de marco)
     si no si numero es AVISA_PENDRIVE
@@ -7291,6 +7310,20 @@ LLEGA_ARP es 1
 LLEGA_ECO es 2
 LLEGA_UDP es 3
 LLEGA_DHCP es 4
+LLEGA_TCP es 5
+BANDERA_FIN es 1
+BANDERA_SYN es 2
+BANDERA_RST es 4
+BANDERA_PSH es 8
+BANDERA_ACK es 16
+TCP_NADA es 0
+TCP_LLAMANDO es 1
+TCP_ABIERTA es 2
+MSS_TCP es 1460
+VUELTA_TCP es 4294967296
+CERRADO_ALLI es 0 menos 23
+PLAZO_TCP es 10 por TICS_POR_SEGUNDO
+SILENCIO_TCP es 2 por TICS_POR_SEGUNDO
 DHCP_PREGUNTA es 1
 DHCP_OFRECE es 2
 DHCP_PIDE es 3
@@ -7345,6 +7378,21 @@ udp_local es 0
 udp_tarea es 0
 udp_recibidos es 0
 aviso_ip_mide es 0
+tcp_salida es region con pide_pagina y PAGINA
+tcp_tarea es 0
+tcp_estado es TCP_NADA
+tcp_inicio es 0
+tcp_envia es 0
+tcp_sin_ack es 0
+tcp_espera es 0
+tcp_ventana es 0
+tcp_mss es 536
+tcp_cabe es 0
+tcp_recibidos es 0
+tcp_ultimo es 0
+tcp_fin es falso
+tcp_roto es falso
+tcp_lleno es falso
 
 funcion pide_a_la_red con peticion
     comparte peticion_red y red_lista y esperando
@@ -7578,6 +7626,9 @@ funcion mira_lo_que_llega
     fin
     si (elemento 536 de zona) es 17
         devuelve mira_udp con zona y largo
+    fin
+    si (elemento 536 de zona) es 6
+        devuelve mira_tcp con zona y largo
     fin
     si (elemento 536 de zona) no es igual a 1
         devuelve LLEGA_NADA
@@ -8136,6 +8187,9 @@ funcion pide_permiso_red con t
         pinta con " quiere conectarse a "
         pinta con (escribe_ip con (cociente con destino y 65536))
     fin
+    si (elemento t de pedido_de) es CONECTA_TCP
+        pinta con " por TCP"
+    fin
     pinta con ", puerto "
     pinta_numero con puerto
     pinta_puerto con puerto
@@ -8249,6 +8303,11 @@ funcion conecta_de con t
     si hecho es menor que 0
         devuelve hecho
     fin
+    si (elemento t de pedido_de) es CONECTA_TCP
+        hecho es habla_tcp con t
+        aviso_red_hasta es tics mas plazo
+        devuelve hecho
+    fin
     udp_tarea es t
     hecho es envia_udp con t
     si hecho es menor que 0
@@ -8321,6 +8380,298 @@ funcion mira_udp con zona y largo
     copia_region con suya y 1 y zona y 555 y datos
     udp_recibidos es datos
     devuelve LLEGA_UDP
+fin
+
+funcion distancia_tcp con a y b
+    devuelve (a mas VUELTA_TCP menos b) resto VUELTA_TCP
+fin
+
+funcion lleva_bandera con senales y cual
+    devuelve ((cociente con senales y cual) resto 2) es 1
+fin
+
+funcion envia_tcp con senales y seq y desde y datos
+    zona es buzon_red
+    opciones es 0
+    si senales es BANDERA_SYN
+        opciones es 4
+    fin
+    largo_tcp es 20 mas opciones mas datos
+    ventana es tcp_cabe menos tcp_recibidos
+    si ventana es mayor que 65535
+        ventana es 65535
+    fin
+    si ventana es menor que 0
+        ventana es 0
+    fin
+    cabecera_ethernet con zona y mac_destino y 2048
+    elemento 527 de zona es 69
+    elemento 528 de zona es 0
+    pon_numero_en con zona y 529 y 20 mas largo_tcp y 2
+    pon_numero_en con zona y 531 y tramas_enviadas resto 65536 y 2
+    pon_numero_en con zona y 533 y 0 y 2
+    elemento 535 de zona es 64
+    elemento 536 de zona es 6
+    pon_numero_en con zona y 537 y 0 y 2
+    pon_numero_en con zona y 539 y mi_ip y 4
+    pon_numero_en con zona y 543 y udp_ip y 4
+    pon_numero_en con zona y 537 y (suma_de_control con zona y 527 y 20) y 2
+    pon_numero_en con zona y 547 y udp_local y 2
+    pon_numero_en con zona y 549 y udp_puerto y 2
+    pon_numero_en con zona y 551 y seq y 4
+    ack es 0
+    si lleva_bandera con senales y BANDERA_ACK
+        ack es tcp_espera
+    fin
+    pon_numero_en con zona y 555 y ack y 4
+    elemento 559 de zona es (5 mas cociente con opciones y 4) por 16
+    elemento 560 de zona es senales
+    pon_numero_en con zona y 561 y ventana y 2
+    pon_numero_en con zona y 563 y 0 y 4
+    si opciones es 4
+        elemento 567 de zona es 2
+        elemento 568 de zona es 4
+        pon_numero_en con zona y 569 y MSS_TCP y 2
+    fin
+    si datos es mayor que 0
+        copia_region con zona y 567 mas opciones y tcp_salida y desde y datos
+    fin
+    suma es (suma_palabras con zona y 539 y 8) mas 6 mas largo_tcp
+    suma es suma mas (suma_palabras con zona y 547 y largo_tcp)
+    pon_numero_en con zona y 563 y 65535 menos (dobla con suma) y 2
+    devuelve envia_trama con 34 mas largo_tcp
+fin
+
+funcion lee_el_mss con zona y cabeza
+    comparte tcp_mss
+    tcp_mss es 536
+    i es 567
+    hasta es 547 mas cabeza
+    mientras i es menor que hasta
+        clase es elemento i de zona
+        si clase es 0
+            i es hasta
+        si no si clase es 1
+            i es i mas 1
+        si no si i mas 1 es menor que hasta
+            mide es elemento i mas 1 de zona
+            si clase es 2 y mide es 4 y i mas 3 es menor que hasta
+                tcp_mss es numero_de con zona y i mas 2 y 2
+            fin
+            si mide es menor que 2
+                i es hasta
+            si no
+                i es i mas mide
+            fin
+        si no
+            i es hasta
+        fin
+    fin
+    si tcp_mss es mayor que MSS_TCP
+        tcp_mss es MSS_TCP
+    fin
+    si tcp_mss es menor que 64
+        tcp_mss es 536
+    fin
+fin
+
+funcion mira_tcp con zona y largo
+    comparte tcp_estado y tcp_espera y tcp_sin_ack y tcp_envia y tcp_ventana y tcp_recibidos y tcp_ultimo y tcp_fin y tcp_roto y tcp_lleno
+    si tcp_tarea es 0 o tcp_estado es TCP_NADA
+        devuelve LLEGA_NADA
+    fin
+    si (numero_de con zona y 543 y 4) no es igual a mi_ip o (numero_de con zona y 539 y 4) no es igual a udp_ip
+        devuelve LLEGA_NADA
+    fin
+    si (numero_de con zona y 547 y 2) no es igual a udp_puerto o (numero_de con zona y 549 y 2) no es igual a udp_local
+        devuelve LLEGA_NADA
+    fin
+    largo_tcp es (numero_de con zona y 529 y 2) menos 20
+    si largo_tcp es menor que 20 o 34 mas largo_tcp es mayor que largo
+        devuelve LLEGA_NADA
+    fin
+    suma es (suma_palabras con zona y 539 y 8) mas 6 mas largo_tcp
+    suma es suma mas (suma_palabras con zona y 547 y largo_tcp)
+    si (dobla con suma) no es igual a 65535
+        devuelve LLEGA_NADA
+    fin
+    cabeza es (cociente con (elemento 559 de zona) y 16) por 4
+    si cabeza es menor que 20 o cabeza es mayor que largo_tcp
+        devuelve LLEGA_NADA
+    fin
+    datos es largo_tcp menos cabeza
+    seq es numero_de con zona y 551 y 4
+    ack es numero_de con zona y 555 y 4
+    senales es elemento 560 de zona
+    ventana es numero_de con zona y 561 y 2
+    con_ack es lleva_bandera con senales y BANDERA_ACK
+    si tcp_estado es TCP_LLAMANDO
+        si no con_ack o ack no es igual a ((tcp_inicio mas 1) resto VUELTA_TCP)
+            devuelve LLEGA_NADA
+        fin
+        si lleva_bandera con senales y BANDERA_RST
+            tcp_roto es verdadero
+            devuelve LLEGA_TCP
+        fin
+        si no (lleva_bandera con senales y BANDERA_SYN)
+            devuelve LLEGA_NADA
+        fin
+        lee_el_mss con zona y cabeza
+        tcp_espera es (seq mas 1) resto VUELTA_TCP
+        tcp_sin_ack es ack
+        tcp_envia es ack
+        tcp_ventana es ventana
+        tcp_estado es TCP_ABIERTA
+        envia_tcp con BANDERA_ACK y tcp_envia y 1 y 0
+        devuelve LLEGA_TCP
+    fin
+    si lleva_bandera con senales y BANDERA_RST
+        si seq es tcp_espera
+            tcp_roto es verdadero
+            devuelve LLEGA_TCP
+        fin
+        devuelve LLEGA_NADA
+    fin
+    si lleva_bandera con senales y BANDERA_SYN
+        envia_tcp con BANDERA_ACK y tcp_envia y 1 y 0
+        devuelve LLEGA_TCP
+    fin
+    si con_ack
+        avanza es distancia_tcp con ack y tcp_sin_ack
+        si avanza es mayor que 0 y avanza es menor o igual que (distancia_tcp con tcp_envia y tcp_sin_ack)
+            tcp_sin_ack es ack
+        fin
+        tcp_ventana es ventana
+    fin
+    responde es falso
+    tomados es 0
+    si datos es mayor que 0
+        responde es verdadero
+        si seq es tcp_espera y no tcp_fin
+            tomados es datos
+            si tomados es mayor que tcp_cabe menos tcp_recibidos
+                tomados es tcp_cabe menos tcp_recibidos
+                tcp_lleno es verdadero
+            fin
+            suya es region con (elemento tcp_tarea de mesas) mas (elemento tcp_tarea de desde_de) y tcp_cabe
+            si tomados es mayor que 0
+                copia_region con suya y tcp_recibidos mas 1 y zona y 547 mas cabeza y tomados
+            fin
+            tcp_recibidos es tcp_recibidos mas tomados
+            tcp_espera es (tcp_espera mas tomados) resto VUELTA_TCP
+            tcp_ultimo es tics
+        fin
+    fin
+    si lleva_bandera con senales y BANDERA_FIN
+        si tcp_fin
+            responde es verdadero
+        si no si tomados es datos y ((seq mas datos) resto VUELTA_TCP) es tcp_espera
+            tcp_fin es verdadero
+            tcp_espera es (tcp_espera mas 1) resto VUELTA_TCP
+            responde es verdadero
+        fin
+    fin
+    si responde
+        envia_tcp con BANDERA_ACK y tcp_envia y 1 y 0
+    fin
+    devuelve LLEGA_TCP
+fin
+
+funcion habla_tcp con t
+    comparte tcp_tarea y tcp_estado y tcp_inicio y tcp_envia y tcp_sin_ack y tcp_espera y tcp_ventana y tcp_mss y tcp_cabe y tcp_recibidos y tcp_ultimo y tcp_fin y tcp_roto y tcp_lleno
+    datos es (elemento t de cuantos_de) menos 6
+    pedida es region con (elemento t de mesas) mas (elemento t de desde_de) y (elemento t de cuantos_de)
+    si datos es mayor que 0
+        copia_region con tcp_salida y 1 y pedida y 7 y datos
+    fin
+    tcp_cabe es PAGINA menos (elemento t de desde_de)
+    tcp_recibidos es 0
+    tcp_fin es falso
+    tcp_roto es falso
+    tcp_lleno es falso
+    tcp_mss es 536
+    tcp_ventana es 0
+    tcp_espera es 0
+    tcp_inicio es cuatro_de_azar
+    tcp_envia es tcp_inicio
+    tcp_sin_ack es tcp_inicio
+    tcp_estado es TCP_LLAMANDO
+    tcp_tarea es t
+    limite es tics mas PLAZO_TCP
+    intento es 0
+    mientras intento es menor que 3 y tcp_estado es TCP_LLAMANDO y no tcp_roto
+        intento es intento mas 1
+        hecho es envia_tcp con BANDERA_SYN y tcp_inicio y 1 y 0
+        si hecho es menor que 0
+            tcp_estado es TCP_NADA
+            tcp_tarea es 0
+            devuelve hecho
+        fin
+        hasta es tics mas intento por TICS_POR_SEGUNDO
+        mientras tics es menor que hasta y tcp_estado es TCP_LLAMANDO y no tcp_roto
+            espera_que_llegue con LLEGA_TCP y hasta menos tics
+        fin
+    fin
+    si tcp_estado no es igual a TCP_ABIERTA
+        tcp_estado es TCP_NADA
+        tcp_tarea es 0
+        si tcp_roto
+            devuelve CERRADO_ALLI
+        fin
+        devuelve NADIE_CONTESTA
+    fin
+    primero es tcp_sin_ack
+    final es (primero mas datos) resto VUELTA_TCP
+    mientras tcp_sin_ack no es igual a final y no tcp_roto y tics es menor que limite
+        tcp_envia es tcp_sin_ack
+        cabe es tcp_ventana
+        si cabe es menor que 1
+            cabe es 1
+        fin
+        mandados es 0
+        mientras tcp_envia no es igual a final y mandados es menor que cabe
+            trozo es distancia_tcp con final y tcp_envia
+            si trozo es mayor que tcp_mss
+                trozo es tcp_mss
+            fin
+            si trozo es mayor que cabe menos mandados
+                trozo es cabe menos mandados
+            fin
+            envia_tcp con BANDERA_ACK mas BANDERA_PSH y tcp_envia y 1 mas (distancia_tcp con tcp_envia y primero) y trozo
+            tcp_envia es (tcp_envia mas trozo) resto VUELTA_TCP
+            mandados es mandados mas trozo
+        fin
+        hasta es tics mas TICS_POR_SEGUNDO
+        mientras tics es menor que hasta y tcp_sin_ack no es igual a final y no tcp_roto
+            espera_que_llegue con LLEGA_TCP y hasta menos tics
+        fin
+    fin
+    tcp_envia es final
+    tcp_ultimo es tics
+    mientras no tcp_fin y no tcp_roto y no tcp_lleno y tics es menor que limite y (tcp_recibidos es 0 o tics menos tcp_ultimo es menor que SILENCIO_TCP o tcp_cabe menos tcp_recibidos es menor que tcp_mss)
+        espera_que_llegue con LLEGA_TCP y 10
+    fin
+    si tcp_roto
+        tcp_estado es TCP_NADA
+        tcp_tarea es 0
+        si tcp_recibidos es 0
+            devuelve CERRADO_ALLI
+        fin
+        devuelve tcp_recibidos
+    fin
+    si tcp_fin y no tcp_lleno
+        envia_tcp con BANDERA_FIN mas BANDERA_ACK y tcp_envia y 1 y 0
+        tcp_envia es (tcp_envia mas 1) resto VUELTA_TCP
+        hasta es tics mas TICS_POR_SEGUNDO
+        mientras tics es menor que hasta y tcp_sin_ack no es igual a tcp_envia y no tcp_roto
+            espera_que_llegue con LLEGA_TCP y hasta menos tics
+        fin
+    si no
+        envia_tcp con BANDERA_RST mas BANDERA_ACK y tcp_envia y 1 y 0
+    fin
+    tcp_estado es TCP_NADA
+    tcp_tarea es 0
+    devuelve tcp_recibidos
 fin
 
 funcion termina_conexion con t y hecho
@@ -9237,10 +9588,11 @@ funcion ruido_en con hoja y inicio y cuantos
     fin
 fin
 
-funcion relleno_en con hoja y inicio y cuantos
-    para cada i desde 1 hasta 12
+funcion relleno_en con hoja y inicio y cuantos y r
+    para cada i desde 1 hasta 11
         elemento i de nonce_relleno es 114
     fin
+    elemento 12 de nonce_relleno es 114 mas r
     para cada i desde inicio hasta inicio mas cuantos menos 1
         elemento i de hoja es 0
     fin
@@ -9299,6 +9651,51 @@ funcion toma_la_cabeza con r
     copia_region con panico y 5 y cabezas y base mas 265 y TOPE_PANICO menos 4
     hay_rescate es verdadero
     hay_panico es verdadero
+fin
+
+funcion pasa_a_la_gemela
+    copia_region con cerrojo_dos y 1 y cerrojo y 1 y TOPE_CERROJO
+    copia_region con rescate_dos y 1 y rescate y 1 y TOPE_RESCATE
+    copia_region con panico_dos y 1 y panico y 1 y TOPE_PANICO
+fin
+
+funcion toma_las_dos con m y secreto
+    fuente es m
+    si (elemento secreto por 2 mas 2 de aciertos) es 1
+        fuente es 1
+    fin
+    toma_la_cabeza con fuente
+    pasa_a_la_gemela
+    fuente es m
+    si (elemento secreto por 2 mas 1 de aciertos) es 1
+        fuente es 0
+    fin
+    toma_la_cabeza con fuente
+fin
+
+funcion cambia_las_gemelas
+    para cada i desde 1 hasta TOPE_PANICO
+        si i es menor o igual que TOPE_CERROJO
+            c es elemento i de cerrojo
+            elemento i de cerrojo es elemento i de cerrojo_dos
+            elemento i de cerrojo_dos es c
+            c es elemento i de rescate
+            elemento i de rescate es elemento i de rescate_dos
+            elemento i de rescate_dos es c
+        fin
+        c es elemento i de panico
+        elemento i de panico es elemento i de panico_dos
+        elemento i de panico_dos es c
+    fin
+fin
+
+funcion huella_en con en y desde y secreta
+    hoja es region con en mas desde y 80
+    huella_de con (region con en mas desde y 16) y comprobada y 51
+    para cada i desde 1 hasta 32
+        elemento 16 mas i de hoja es elemento i de comprobada
+        elemento 48 mas i de hoja es o_exclusivo con (elemento i de secreta) y (elemento 32 mas i de comprobada)
+    fin
 fin
 
 funcion junta_los_intentos con hoja
@@ -9481,13 +9878,27 @@ funcion escribe_ranura con r
         i es i mas 1
     fin
     pon_le32 con pen_sobre y 9 y pen_seq mas 1
-    copia_region con pen_sobre y 13 y cerrojo y 1 y TOPE_CERROJO
+    suyo es cerrojo
+    suyo_rescate es rescate
+    suyo_panico es panico
+    otro es cerrojo_dos
+    otro_rescate es rescate_dos
+    otro_panico es panico_dos
+    si r es 1
+        suyo es cerrojo_dos
+        suyo_rescate es rescate_dos
+        suyo_panico es panico_dos
+        otro es cerrojo
+        otro_rescate es rescate
+        otro_panico es panico
+    fin
+    copia_region con pen_sobre y 13 y suyo y 1 y TOPE_CERROJO
     saca_sal con pen_sobre y 97
     para cada i desde 109 hasta 112
         elemento i de pen_sobre es 0
     fin
     claves_para con PARA_EL_PENDRIVE
-    relleno_en con pen_sobre y 177 y MIDE_SOBRE menos 176
+    relleno_en con pen_sobre y 177 y MIDE_SOBRE menos 176 y r
     para cada i desde 0 hasta 3
         elemento 177 mas i de pen_sobre es 0
         elemento 261 mas i de pen_sobre es 0
@@ -9501,13 +9912,13 @@ funcion escribe_ranura con r
         copia_region con pen_sobre y 145 y sello_guardado y 1 y 32
     fin
     si hay_rescate
-        copia_region con pen_sobre y 177 y rescate y 1 y TOPE_RESCATE
+        copia_region con pen_sobre y 177 y suyo_rescate y 1 y TOPE_RESCATE
     fin
     si hay_panico
-        si lleva_esta con panico y 1 y MARCA_PANICO
-            copia_region con pen_sobre y 261 y panico y 1 y TOPE_PANICO
+        si lleva_esta con suyo_panico y 1 y MARCA_PANICO
+            copia_region con pen_sobre y 261 y suyo_panico y 1 y TOPE_PANICO
         si no
-            copia_region con pen_sobre y 261 y panico y 1 y 84
+            copia_region con pen_sobre y 261 y suyo_panico y 1 y 84
         fin
     fin
     si hay_letrero
@@ -9516,6 +9927,10 @@ funcion escribe_ranura con r
         copia_region con pen_sobre y 425 y cuenta_vista y 1 y 4
     fin
     copia_region con pen_sobre y MIDE_SOBRE mas 1 y pen_copia y 1 y MIDE_CARGA
+    gemela es MIDE_SOBRE mas SITIO_GEMELA
+    copia_region con pen_sobre y gemela y otro y 1 y TOPE_CERROJO
+    copia_region con pen_sobre y gemela mas TOPE_CERROJO y otro_rescate y 1 y TOPE_RESCATE
+    copia_region con pen_sobre y gemela mas TOPE_CERROJO mas TOPE_RESCATE y otro_panico y 1 y TOPE_PANICO
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas MIDE_RANURA mas 96 y 12) y pen_sobre y MIDE_SOBRE mas 1 y MIDE_CARGA
     mezcla_la_cabeza con pen_sobre
     firma_de con pen_sobre
@@ -10045,6 +10460,11 @@ funcion abre_pendrive
     chacha20 con taller_chacha y claves_programa y (region con pen_zona mas 2 por MIDE_RANURA mas 96 y 12) y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
     olvida_claves_programa
     copia_region con pen_copia y 1 y pen_lectura y MIDE_SOBRE mas 1 y MIDE_CARGA
+    copia_region con cerrojo y 1 y pen_lectura y 13 y TOPE_CERROJO
+    lee_la_gemela
+    si buena es 1
+        cambia_las_gemelas
+    fin
     lee_los_minutos
     pen_seq es le32_de con pen_lectura y 9
     copia_region con firma_tuya y 1 y pen_firma y 1 y 32
@@ -10089,6 +10509,20 @@ funcion abre_pendrive
     escribe pen_seq
     lee_siempre
     comprueba_el_falos
+fin
+
+funcion lee_la_gemela
+    g es SITIO_GEMELA
+    si (lleva_esta con pen_copia y g y "CER") y (elemento g mas 3 de pen_copia) es 51
+        copia_region con cerrojo_dos y 1 y pen_copia y g y TOPE_CERROJO
+        copia_region con rescate_dos y 1 y pen_copia y g mas TOPE_CERROJO y TOPE_RESCATE
+        copia_region con panico_dos y 1 y pen_copia y g mas TOPE_CERROJO mas TOPE_RESCATE y TOPE_PANICO
+    si no
+        pasa_a_la_gemela
+    fin
+    para cada i desde g hasta g mas TOPE_CERROJO mas TOPE_RESCATE mas TOPE_PANICO menos 1
+        elemento i de pen_copia es 0
+    fin
 fin
 
 funcion lee_los_minutos
@@ -10319,14 +10753,7 @@ funcion mira_el_pendrive
         devuelve nada
     fin
     toma_la_cabeza con 0
-    pen_dos es falso
-    para cada i desde 17 hasta 424
-        si (elemento i de cabezas) no es igual a (elemento MIDE_SOBRE mas i de cabezas)
-            si (i es menor que 97 o i es mayor que 180) y (i es menor que 261 o i es mayor que 264)
-                pen_dos es verdadero
-            fin
-        fin
-    fin
+    pen_dos es verdadero
     para cada r desde 0 hasta 1
         si no hay_letrero
             copia_region con pen_lectura y 1 y cabezas y r por MIDE_SOBRE mas 1 y MIDE_SOBRE
@@ -10797,6 +11224,7 @@ funcion borra_pendrive
         hay_cerrojo es falso
         para cada i desde 1 hasta TOPE_CERROJO
             elemento i de cerrojo es 0
+            elemento i de cerrojo_dos es 0
         fin
         pinta_linea con "  Borrado: el pendrive vuelve a ser ruido al azar. Si había algo guardado"
         pinta_linea con "  con contraseña, ya no lo abre nadie, ni yo. Ya no eres invitado."
@@ -12314,6 +12742,7 @@ funcion quita_cerrojo
     hay_cerrojo es falso
     para cada i desde 1 hasta TOPE_CERROJO
         elemento i de cerrojo es 0
+        elemento i de cerrojo_dos es 0
     fin
     desactiva_interrupciones
     apunta con R_SIN_CERROJO y "FalOS" y BLANCO y 0
@@ -12375,6 +12804,11 @@ funcion guarda_cerrojo
         devuelve nada
     fin
     copia_region con cerrojo y 1 y fichero y 1 y TOPE_CERROJO
+    si pen_posible
+        copia_region con cerrojo_dos y 1 y fichero y 1 y 4
+        saca_sal con cerrojo_dos y 5
+        huella_en con cerrojo_en y 132 y llave
+    fin
     para cada i desde 1 hasta TOPE_CERROJO
         elemento i de fichero es 0
     fin
@@ -12383,6 +12817,7 @@ funcion guarda_cerrojo
         hay_panico es falso
         para cada i desde 1 hasta TOPE_PANICO
             elemento i de panico es 0
+            elemento i de panico_dos es 0
         fin
         pinta_linea con "  La de pánico iba con la de antes, así que la quito. Para otra: cerrojo panico"
     fin
@@ -12704,45 +13139,65 @@ funcion abre_cerrojo
     buena es falso
     vueltas es 1
     de_la_copia es 0
+    secreto es 0
     si sin_abrir_aun y pen_dos
         vueltas es 2
     fin
+    para cada i desde 1 hasta 6
+        elemento i de aciertos es 0
+    fin
     huellas_hechas es 0
     para cada vuelta desde 1 hasta vueltas
-        si vuelta es 2
-            toma_la_cabeza con 1
+        si vueltas es 2
+            toma_la_cabeza con vuelta menos 1
         fin
-        si (comprueba_la_clave) y no buena
-            buena es verdadero
-            de_la_copia es vuelta menos 1
-            saca_la_llave con cerrojo
+        acierto es comprueba_la_clave
+        si acierto
+            elemento vuelta de aciertos es 1
+            si no buena
+                buena es verdadero
+                de_la_copia es vuelta menos 1
+                saca_la_llave con cerrojo
+            fin
         fin
         si hay_panico
-            si (es_el_panico) y no buena
-                buena es verdadero
-                por_panico es verdadero
-                de_la_copia es vuelta menos 1
-                saca_la_llave con panico
+            acierto es es_el_panico
+            si acierto
+                elemento 2 mas vuelta de aciertos es 1
+                si no buena
+                    buena es verdadero
+                    por_panico es verdadero
+                    secreto es 1
+                    de_la_copia es vuelta menos 1
+                    saca_la_llave con panico
+                fin
             fin
         fin
     fin
     si no buena y hay_rescate y (codigo_escrito)
         para cada vuelta desde 1 hasta vueltas
-            si no buena
-                si vueltas es 2
-                    toma_la_cabeza con vuelta menos 1
-                fin
-                por_codigo es es_el_codigo
-                buena es por_codigo
-                si buena
+            si vueltas es 2
+                toma_la_cabeza con vuelta menos 1
+            fin
+            acierto es es_el_codigo
+            si acierto
+                elemento 4 mas vuelta de aciertos es 1
+                si no buena
+                    buena es verdadero
+                    por_codigo es verdadero
+                    secreto es 2
                     de_la_copia es vuelta menos 1
                     saca_la_llave con rescate
                 fin
             fin
         fin
     fin
-    si vueltas es 2 y de_la_copia es 0
-        toma_la_cabeza con 0
+    si vueltas es 2
+        si buena
+            toma_las_dos con de_la_copia y secreto
+        si no
+            toma_la_cabeza con 0
+        fin
     fin
     al_serie con "cerrojo: huellas "
     escribe huellas_hechas
@@ -12753,7 +13208,7 @@ funcion abre_cerrojo
     para cada i desde 1 hasta 32
         elemento i de llave_hallada es 0
     fin
-    si buena y vueltas es 2 y no (la_ultima_es_esta con de_la_copia)
+    si buena y vueltas es 2 y no (la_ultima_es_esta con secreto)
         olvida_llave
         toma_la_cabeza con 0
         buena es falso
@@ -12775,6 +13230,7 @@ funcion abre_cerrojo
             usada es la_llave_abre_alguna
             si usada
                 pon_esta con panico y 1 y MARCA_PANICO_USADA
+                pon_esta con panico_dos y 1 y MARCA_PANICO_USADA
             fin
         fin
         si no usada
@@ -12866,7 +13322,7 @@ funcion lleva_panico con hoja
     devuelve (lleva_esta con hoja y 261 y MARCA_PANICO) o (lleva_esta con hoja y 261 y MARCA_PANICO_USADA)
 fin
 
-funcion la_ultima_es_esta con r
+funcion la_ultima_es_esta con secreto
     mejor es 0 menos 1
     mejor_seq es 0
     para cada c desde 0 hasta 1
@@ -12880,17 +13336,10 @@ funcion la_ultima_es_esta con r
             fin
         fin
     fin
-    si mejor es menor que 0 o mejor es r
+    si mejor es menor que 0
         devuelve verdadero
     fin
-    para cada i desde 17 hasta 424
-        si (i es menor que 97 o i es mayor que 180) y (i es menor que 261 o i es mayor que 264)
-            si (elemento r por MIDE_SOBRE mas i de cabezas) no es igual a (elemento mejor por MIDE_SOBRE mas i de cabezas)
-                devuelve falso
-            fin
-        fin
-    fin
-    devuelve verdadero
+    devuelve (elemento secreto por 2 mas mejor mas 1 de aciertos) es 1
 fin
 
 funcion la_llave_abre_alguna
@@ -12975,25 +13424,23 @@ funcion guarda_panico
         devuelve nada
     fin
     copia_region con panico_viejo y 1 y panico y 1 y TOPE_PANICO
+    copia_region con panico_dos_viejo y 1 y panico_dos y 1 y TOPE_PANICO
     habia es hay_panico
-    pinta_linea con "  Calculando las dos huellas..."
+    pinta_linea con "  Calculando las cuatro huellas..."
     pon_esta con panico y 1 y MARCA_PANICO
+    pon_esta con panico_dos y 1 y MARCA_PANICO
     saca_sal con panico y 5
     saca_sal con panico y 85
+    saca_sal con panico_dos y 5
+    saca_sal con panico_dos y 85
     saca_sal con llave_vacia y 1
     saca_sal con llave_vacia y 17
-    huella_de con (region con panico_en mas 4 y 16) y comprobada y 51
-    para cada i desde 1 hasta 32
-        elemento 20 mas i de panico es elemento i de comprobada
-        elemento 52 mas i de panico es o_exclusivo con (elemento i de llave_vacia) y (elemento 32 mas i de comprobada)
-    fin
+    huella_en con panico_en y 4 y llave_vacia
+    huella_en con panico_en y 772 y llave_vacia
     copia_region con clave_escrita y 1 y clave_de_ahora y 1 y TOPE_CLAVE
     clave_mide es ahora_mide
-    huella_de con (region con panico_en mas 84 y 16) y comprobada y 51
-    para cada i desde 1 hasta 32
-        elemento 100 mas i de panico es elemento i de comprobada
-        elemento 132 mas i de panico es o_exclusivo con (elemento i de llave_vacia) y (elemento 32 mas i de comprobada)
-    fin
+    huella_en con panico_en y 84 y llave_vacia
+    huella_en con panico_en y 852 y llave_vacia
     olvida_lo_escrito
     olvida_la_de_ahora
     hay_panico es verdadero
@@ -13001,6 +13448,7 @@ funcion guarda_panico
     hecho es escribe_pendrive con verdadero
     si hecho es menor que 0
         copia_region con panico y 1 y panico_viejo y 1 y TOPE_PANICO
+        copia_region con panico_dos y 1 y panico_dos_viejo y 1 y TOPE_PANICO
         hay_panico es habia
         fallo_de_disco con hecho
         pinta_linea con "  No la he guardado. La de antes, si había una, puede seguir valiendo."
@@ -13008,6 +13456,7 @@ funcion guarda_panico
     fin
     para cada i desde 1 hasta TOPE_PANICO
         elemento i de panico_viejo es 0
+        elemento i de panico_dos_viejo es 0
     fin
     al_serie con "cerrojo: panico puesta"
     escribe ""
@@ -13045,14 +13494,18 @@ funcion entra_de_cero
     comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero y pen_abierto_antes
     para cada i desde 5 hasta TOPE_CERROJO
         elemento i de cerrojo es elemento 80 mas i de panico
+        elemento i de cerrojo_dos es elemento 80 mas i de panico_dos
     fin
     pon_esta con panico y 1 y MARCA_PANICO_USADA
+    pon_esta con panico_dos y 1 y MARCA_PANICO_USADA
     para cada i desde 85 hasta TOPE_PANICO
         elemento i de panico es 0
+        elemento i de panico_dos es 0
     fin
     hay_rescate es falso
     para cada i desde 1 hasta TOPE_RESCATE
         elemento i de rescate es 0
+        elemento i de rescate_dos es 0
     fin
     hay_letrero es falso
     para cada i desde 1 hasta TOPE_LETRERO
@@ -13218,6 +13671,7 @@ fin
 funcion haz_el_codigo
     comparte hay_rescate y clave_mide
     copia_region con rescate_viejo y 1 y rescate y 1 y TOPE_RESCATE
+    copia_region con rescate_dos_viejo y 1 y rescate_dos y 1 y TOPE_RESCATE
     habia es hay_rescate
     saca_sal con azar_codigo y 1
     saca_sal con azar_codigo y 17
@@ -13238,19 +13692,19 @@ funcion haz_el_codigo
         elemento j de codigo_texto es elemento i de clave_escrita
     fin
     pon_esta con rescate y 1 y MARCA_RESCATE
+    pon_esta con rescate_dos y 1 y MARCA_RESCATE
     saca_sal con rescate y 5
-    pinta_linea con "  Calculando su huella..."
-    huella_de con (region con rescate_en mas 4 y 16) y comprobada y 51
-    para cada i desde 1 hasta 32
-        elemento 20 mas i de rescate es elemento i de comprobada
-        elemento 52 mas i de rescate es o_exclusivo con (elemento i de llave) y (elemento 32 mas i de comprobada)
-    fin
+    saca_sal con rescate_dos y 5
+    pinta_linea con "  Calculando sus dos huellas..."
+    huella_en con rescate_en y 4 y llave
+    huella_en con rescate_en y 644 y llave
     olvida_lo_escrito
     hay_rescate es verdadero
     pinta_linea con "  Escribiendo en el pendrive. No lo quites todavía..."
     hecho es escribe_pendrive con verdadero
     si hecho es menor que 0
         copia_region con rescate y 1 y rescate_viejo y 1 y TOPE_RESCATE
+        copia_region con rescate_dos y 1 y rescate_dos_viejo y 1 y TOPE_RESCATE
         hay_rescate es habia
         para cada i desde 1 hasta 29
             elemento i de codigo_texto es 0
@@ -13262,6 +13716,7 @@ funcion haz_el_codigo
     fin
     para cada i desde 1 hasta TOPE_RESCATE
         elemento i de rescate_viejo es 0
+        elemento i de rescate_dos_viejo es 0
     fin
     desactiva_interrupciones
     apunta con R_CODIGO y "FalOS" y BLANCO y 0
@@ -13813,7 +14268,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 48"
+    pinta con "día 49"
     pon_color con GRIS y NEGRO
 fin
 

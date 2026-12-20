@@ -131,6 +131,10 @@ def parece_ruido(trozo):
     for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
         assert marca not in trozo, "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
+    vistos = set()
+    for i in range(0, len(trozo) - 15, 16):
+        assert trozo[i:i + 16] not in vistos, "en el pendrive se repiten los 16 bytes del %d" % i
+        vistos.add(trozo[i:i + 16])
     cuenta = [0] * 256
     for b in trozo:
         cuenta[b] += 1
@@ -461,8 +465,8 @@ def con_marca(imagen):
     return ranuras(imagen)
 
 
-def relleno(llave):
-    return chacha20(claves_pen(llave)[:32], b"r" * 12, bytes(336))
+def relleno(llave, n):
+    return chacha20(claves_pen(llave)[:32], b"r" * 11 + bytes([114 + n]), bytes(336))
 
 
 def llave_vacia(ranura, panico, normal):
@@ -477,17 +481,21 @@ def llave_vacia(ranura, panico, normal):
 
 
 def vacio_despues(imagen, panico, vacia):
-    for r in con_marca(imagen):
+    for n, r in enumerate(con_marca(imagen)):
         claro = cabeza_clara(r, vacia)
-        assert claro[176:180] == bytes(4) and r[180:260] == relleno(vacia)[4:84], "el código de recuperación sigue en el pendrive"
-        assert claro[260:264] == b"PAN2" and r[344:424] == relleno(vacia)[168:248], claro[260:264]
+        assert claro[176:180] == bytes(4) and r[180:260] == relleno(vacia, n)[4:84], "el código de recuperación sigue en el pendrive"
+        assert claro[260:264] == b"PAN2" and r[344:424] == relleno(vacia, n)[168:248], claro[260:264]
         h = argon(CLAVE, r[16:32])
         assert h[:32] == r[32:64], "la normal ya no entra"
         assert xor(h[32:], r[64:96]) == vacia, "la normal abre otra llave que la vacía"
         hp = argon(panico, r[264:280])
         assert hp[:32] == r[280:312] and xor(hp[32:], r[312:344]) == vacia
         claves = hashlib.blake2b(b"pendrive:", key=vacia, digest_size=64).digest()
-        assert chacha20(claves[:32], r[96:108], r[512:]) == bytes(16384 - 512), "queda algo guardado"
+        carga = chacha20(claves[:32], r[96:108], r[512:])
+        assert carga[:15460] + carga[15792:] == bytes(16384 - 512 - 332), "queda algo guardado"
+        otra = con_marca(imagen)[1 - n]
+        assert carga[15460:15544] == b"CER3" + otra[16:96], "la copia no lleva la cabecera de la otra"
+        assert otra[16:96] != r[16:96], "las dos copias llevan la misma sal"
     assert len(con_marca(imagen)) == 2
     parece_ruido(zona(imagen))
     assert abiertos(imagen, vacia) == [], "quedan programas en el pendrive"
