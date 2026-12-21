@@ -5,7 +5,7 @@ un lenguaje de programación en español. Se construye en público, un día cada
 vez: cada día, un paso que se pueda ver, subido aquí y contado en
 [TikTok](https://www.tiktok.com/@fal.lang).
 
-![busca pide permiso para preguntar al DNS, y con deja 1 le llegan las direcciones de fal-lang.org](capturas/dia-16.png)
+![FalOS recién arrancado: Fal, el cernícalo del lenguaje, delante de un ThinkPad L450, y el texto de bienvenida](capturas/dia-50-cernicalo.png)
 
 ## Por qué
 
@@ -688,6 +688,8 @@ lanza chivato
 niega 2
 registro
 ```
+
+![busca pide permiso para preguntar al DNS, y con deja 1 le llegan las direcciones de fal-lang.org](capturas/dia-16.png)
 
 También por TCP, con el mismo permiso, y la conexión se puede quedar abierta: el
 programa manda y recibe lo que haga falta, de 4 KB en 4 KB, hasta que la cierra.
