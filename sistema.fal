@@ -14776,20 +14776,20 @@ funcion portada
     barra
     ve_a con 3 y 3
     pon_color con BLANCO y NEGRO
-    pinta_linea con "Hola. Soy FalOS, un sistema operativo escrito"
-    pinta_linea con "  en Fal."
+    pinta_linea con "Hola. Soy FalOS, un sistema operativo escrito en"
+    pinta_linea con "  Fal, un lenguaje de programación en español."
     pon_color con GRIS y NEGRO
     pinta_linea con ""
     si hay_graficos
-        pinta_linea con "  La letra y el cernícalo los pinta, píxel a"
-        pinta_linea con "  píxel, un programa sin permisos."
+        pinta_linea con "  La letra y el cernícalo los pinta, píxel a píxel,"
+        pinta_linea con "  un programa que no tiene permisos."
     si no
-        pinta_linea con "  Esta tarjeta no me deja pintar píxeles, así"
-        pinta_linea con "  que esto va casilla a casilla, sin dibujos."
+        pinta_linea con "  Esta tarjeta no me deja pintar píxeles, así que"
+        pinta_linea con "  esto va casilla a casilla, sin dibujos."
     fin
     pinta_linea con ""
-    pinta_linea con "  Aquí ningún programa guarda, sale a la red ni"
-    pinta_linea con "  ve tus teclas si tú no le dejas. Y si intenta"
+    pinta_linea con "  Aquí ningún programa guarda, sale a la red ni ve"
+    pinta_linea con "  tus teclas si tú no le dejas. Y si alguno intenta"
     pinta_linea con "  algo más, lo cierro."
     pinta_linea con ""
     si disco_en_memoria
