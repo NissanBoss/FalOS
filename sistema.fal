@@ -5274,7 +5274,9 @@ funcion borra_y_sal con frase y puerto y valor
         fin
         p es p mas 1
     fin
-    pon_a_cero con final_del_nucleo y libre_desde menos final_del_nucleo
+    si libre_desde es mayor que final_del_nucleo
+        pon_a_cero con final_del_nucleo y libre_desde menos final_del_nucleo
+    fin
     borra_el_nucleo_y_sal con puerto y valor
 fin
 

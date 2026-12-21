@@ -3,13 +3,18 @@ import os, re, subprocess, sys, time
 MEGAS = 256
 MARCA = "qzxmarcaxzq"
 
+DISCOS = {
+    "memoria": ["-machine", "q35", "-initrd", "disco.img", "-device", "intel-iommu,intremap=on"],
+    "ide": ["-machine", "pc", "-drive", "file=disco.img,format=raw,if=ide,snapshot=on"],
+}
+
 def formas(texto):
     b = texto.encode()
     return [re.escape(b), b"".join(re.escape(bytes([c])) + b"." for c in b),
             b"".join(re.escape(bytes([c])) + b"\0{7}" for c in b)]
 
 class Ordenador:
-    def __init__(self, nombre):
+    def __init__(self, nombre, disco):
         self.nombre = nombre
         self.serie, self.monitor = nombre + ".txt", nombre + ".mon"
         for f in (self.serie, self.monitor):
@@ -17,10 +22,8 @@ class Ordenador:
                 os.remove(f)
         self.salida = open(self.monitor, "wb")
         self.qemu = subprocess.Popen(
-            ["qemu-system-x86_64", "-m", str(MEGAS), "-machine", "q35", "-cpu", "max", "-kernel", "sistema.bin",
-             "-initrd", "disco.img", "-display", "none", "-serial", "file:" + self.serie,
-             "-monitor", "stdio", "-no-reboot", "-action", "shutdown=pause",
-             "-device", "intel-iommu,intremap=on"],
+            ["qemu-system-x86_64", "-m", str(MEGAS), "-cpu", "max", "-kernel", "sistema.bin", "-display", "none", "-serial", "file:" + self.serie,
+             "-monitor", "stdio", "-no-reboot", "-action", "shutdown=pause"] + DISCOS[disco],
             stdin=subprocess.PIPE, stdout=self.salida)
         self.espera("pantalla lista", 1, 60)
         time.sleep(3)
@@ -72,8 +75,8 @@ class Ordenador:
 def numeros(dicho, frase):
     return [int(n) for n in re.findall(re.escape(frase) + r" (\d+)", dicho)]
 
-def prueba(orden):
-    o = Ordenador("borrado_" + orden)
+def prueba(orden, disco):
+    o = Ordenador("borrado_" + orden + "_" + disco, disco)
     dicho = o.dicho()
     assert "apagar: puerto 1540" in dicho and "apagar: valor 8192" in dicho, dicho
     o.teclea(MARCA)
@@ -99,7 +102,8 @@ def prueba(orden):
     for f in formas(MARCA):
         assert not re.search(f, despues, re.S), "la marca sigue en la memoria tras " + orden
     tramos = list(zip(numeros(dicho, "memoria: paginas"), numeros(dicho, "memoria: hasta")))
-    tramos.append((numeros(dicho, "memoria: tras el nucleo")[0], numeros(dicho, "memoria: hasta")[-2]))
+    if disco == "memoria":
+        tramos.append((numeros(dicho, "memoria: tras el nucleo")[0], numeros(dicho, "memoria: hasta")[-2]))
     tramos.append((numeros(dicho, "memoria: nucleo")[0], numeros(dicho, "memoria: hasta")[-1]))
     for desde, hasta in tramos:
         assert desde < hasta <= MEGAS << 20, (desde, hasta)
@@ -108,9 +112,10 @@ def prueba(orden):
     megas = numeros(dicho, "memoria: megas")[0]
     assert megas >= MEGAS * 3 // 4, megas
     llenos = sum(1 for i in range(0, len(despues), 4096) if despues[i:i + 4096].strip(b"\0"))
-    print("%s: %d megas borrados, quedan %d paginas con algo de %d, %d antes" % (
-        orden, megas, llenos, len(despues) // 4096,
+    print("%s con el disco en %s: %d megas borrados, quedan %d paginas con algo de %d, %d antes" % (
+        orden, disco, megas, llenos, len(despues) // 4096,
         sum(1 for i in range(0, len(antes), 4096) if antes[i:i + 4096].strip(b"\0"))))
 
 for orden in sys.argv[1:] or ["apaga", "reinicia"]:
-    prueba(orden)
+    for disco in DISCOS:
+        prueba(orden, disco)

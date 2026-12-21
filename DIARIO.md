@@ -55,6 +55,13 @@ reiniciando. Ahora manda el bloqueo: lo que estuviera a medias se deja y nada ca
 También salió que una página podía cerrar la ventana de `web` con un número
 de 60 cifras; FalOS seguía, pero ya no pasa.
 
+Y grabando versiones viejas para enseñarlas salió uno del día 43. Arrancando con el
+comando del README, `apaga` borraba la memoria y se quedaba en una pantalla roja en
+vez de apagarse. Entre el sistema y la memoria libre está el disco cuando viaja en
+memoria, como en el pendrive; con el disco aparte ahí no hay nada, y FalOS pedía
+borrar cero bytes, que no es una región. La prueba del día 43 solo arrancaba de la
+otra forma. Ahora arranca de las dos.
+
 Casi todas las webs contestan que vayas a su versión cifrada,
 fal-lang.org la primera, y la ventana se quedaba con un 301 que no decía nada.
 Ahora `web` lo mira y te dice que esa aún no la sabe abrir. Y el permiso del DNS
