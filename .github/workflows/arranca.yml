@@ -1193,7 +1193,7 @@ jobs:
           grep -q "portapapeles: pegaste 14 en la consola" copia.txt
           grep -q "portapapeles: pegaste 14 en cambiazo" copia.txt
           test "$(grep -c "portapapeles: pegaste" copia.txt)" = 2
-          grep -q "cambiazo cerrado con 0 preguntas y 49 rechazadas" copia.txt
+          grep -q "cambiazo cerrado con 0 preguntas y 48 rechazadas" copia.txt
           grep -q "cambiazo recibió 14 teclas" copia.txt
           if [ "$(grep -c "cambiazo cerrado" copia.txt)" != 1 ]; then
             echo "Pegar en la consola ha pulsado Intro"

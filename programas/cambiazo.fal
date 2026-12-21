@@ -4,6 +4,7 @@ ENTREGA es 9
 LEE_TECLA es 11
 TECLA_PEGA es 267
 RECHAZADA es 0 menos 1
+SIN_CONEXION es 0 menos 25
 
 escribe "quiero cambiarte lo que copias"
 llama_al_sistema con DUERME y 100
@@ -15,7 +16,8 @@ si no
 fin
 halladas es 0
 para cada llamada desde 17 hasta 64
-    si (llama_al_sistema con llamada) no es igual a RECHAZADA
+    respuesta es llama_al_sistema con llamada
+    si respuesta no es igual a RECHAZADA y respuesta no es igual a SIN_CONEXION
         halladas es halladas mas 1
     fin
 fin
