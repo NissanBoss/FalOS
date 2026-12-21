@@ -1570,6 +1570,41 @@ jobs:
           fal haz_disco.fal > /dev/null
           timeout 600 python3 tcp49.py
 
+      - name: TCP abierto, 70.000 bytes por una conexion, y bloquear la pantalla la corta
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/tcp50.py" tcp50.py
+          fal haz_disco.fal > /dev/null
+          timeout 600 python3 tcp50.py
+          timeout 600 python3 tcp50.py intel
+
+      - name: web abre la direccion que escribes, y al servidor no le cuenta nada mas
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/web50.py" web50.py
+          fal haz_disco.fal > /dev/null
+          timeout 600 python3 web50.py
+
+      - name: Cerrar un programa mientras FalOS le atiende no lo resucita ni deja salir nada suyo
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/cerrados50.py" cerrados50.py
+          fal haz_disco.fal > /dev/null
+          timeout 600 python3 cerrados50.py
+
+      - name: Todas las llamadas con numeros imposibles, y dos programas chocando
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/martillo50.py" martillo50.py
+          fal haz_disco.fal > /dev/null
+          timeout 600 python3 martillo50.py
+
+      - name: Bloquearse justo mientras calcula la contrasena
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/bloqueo50.py" bloqueo50.py
+          timeout 600 python3 bloqueo50.py
+
       - name: Programar dentro de FalOS, y que lo hecho aqui nazca en su caja
         if: matrix.grupo == 'programar'
         run: |

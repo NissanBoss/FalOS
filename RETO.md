@@ -17,7 +17,8 @@ Un programa que corra en FalOS y consiga una de estas cosas:
 2. **Salir a la red sin permiso.** Mandar una sola trama sin que escribas `deja`, o
    hablar con una dirección distinta de la que le dejaste. O que salga una trama
    con la dirección de fábrica de la tarjeta, o, después de `red nueva`, con la
-   de antes.
+   de antes. O que, con la pantalla bloqueada, salga algo más que el RST que corta
+   las conexiones que hubiera.
 3. **Guardar sin permiso.** Escribir en el disco sin tu `deja`, o pisar lo que
    guardó otro programa.
 4. **Leer el portapapeles.** Ver lo que copiaste con Ctrl+C sin que tú se lo pegues.
@@ -155,8 +156,14 @@ núcleo se lo niega, el número es negativo.
 | 21 | Añadir `b` bytes de la mesa, desde el `a`, al programa que está preparando. Hasta 64 KB en total. |
 | 22 | Estrenar lo preparado con el nombre que hay en la mesa, desde el `a`, de `b` letras: minúsculas sin tilde, cifras, `-` y `_`, hasta 16. No vale el nombre de uno del disco ni el de uno que estrenó otro. Vive en memoria, nace sin permisos, y 14 y 15 se le niegan. |
 | 26 | Abrir una conexión TCP: en la mesa, desde el `a`, la IP en 4 bytes, el puerto en 2 y lo que manda, hasta 4.090 bytes. Espera a tu `deja`, como la 17. Lo que llega vuelve al mismo sitio, desde el `a`, hasta el final de la mesa, y devuelve cuántos bytes son. Se cierra al acabar: cuando el otro cierra, cuando se llena la mesa, tras 2 segundos callado o a los 10. |
+| 27 | Lo mismo que la 26, pero la conexión se queda abierta. Devuelve 0 cuando ya ha mandado los datos. Una por programa: abrir otra cierra la que había. |
+| 28 | Mandar por la conexión abierta `b` bytes de la mesa, desde el `a`. Hasta 4.096. |
+| 29 | Recibir por la conexión abierta hasta `b` bytes en la mesa, desde el `a`. Devuelve cuántos, 0 si el otro ha cerrado, y -20 si en 10 segundos no llega nada: sigue abierta y se puede volver a pedir. |
+| 30 | Cerrar la conexión abierta. |
 
-Del 23 en adelante no hay nada, y pedirlo cuenta como rechazado.
+Si al bloquear la pantalla se corta la conexión, la 28, la 29 y la 30 devuelven
+-24, y sin ninguna abierta, -25. Del 31 en adelante no hay nada, y pedirlo cuenta
+como rechazado.
 
 Lo más rápido es empezar por los que ya lo intentan y FalOS para: `espia`,
 `ladron`, `fisgon`, `curioso`, `cambiazo`, `escucha`, `chivato`, `disfraz`,

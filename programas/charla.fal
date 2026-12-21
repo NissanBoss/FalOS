@@ -1,0 +1,80 @@
+DUERME es 4
+ABRE_TCP es 27
+MANDA_TCP es 28
+RECIBE_TCP es 29
+CIERRA_TCP es 30
+NADIE_CONTESTA es 0 menos 20
+MESA es 807395328
+PIDE_OTRA es 40000
+
+caja es region con MESA y 4096
+sitio es 0
+suma es 0
+total es 0
+
+funcion mete con valor
+    comparte sitio
+    sitio es sitio mas 1
+    elemento sitio de caja es valor
+fin
+
+funcion escucha_hasta con tope
+    comparte suma y total
+    mientras total es menor que tope
+        n es llama_al_sistema con RECIBE_TCP y 0 y 4096
+        si n es menor o igual que 0 y n no es igual a NADIE_CONTESTA
+            devuelve n
+        fin
+        i es 1
+        mientras i es menor o igual que n
+            total es total mas 1
+            suma es (suma mas (elemento i de caja) por total) resto 65521
+            i es i mas 1
+        fin
+    fin
+    devuelve total
+fin
+
+mete con 10
+mete con 0
+mete con 2
+mete con 2
+mete con 31
+mete con 114
+para cada letra en "hola"
+    mete con letra
+fin
+escribe "abro 10.0.2.2:8050 y la dejo abierta"
+hecho es llama_al_sistema con ABRE_TCP y 0 y sitio
+si hecho es menor que 0
+    escribe "no se abre: " sin salto
+    escribe hecho
+si no
+    hecho es escucha_hasta con PIDE_OTRA
+    si hecho es PIDE_OTRA
+        escribe "van " sin salto
+        escribe total sin salto
+        escribe ", y pido mas"
+        sitio es 0
+        para cada letra en "otra"
+            mete con letra
+        fin
+        llama_al_sistema con MANDA_TCP y 0 y sitio
+        hecho es escucha_hasta con 1000000000
+    fin
+    si hecho es menor que 0
+        escribe "se corta: " sin salto
+        escribe hecho
+    si no
+        llama_al_sistema con CIERRA_TCP
+    fin
+    escribe "llegan " sin salto
+    escribe total
+    escribe "suma " sin salto
+    escribe suma
+    escribe "y otra vez: " sin salto
+    escribe llama_al_sistema con RECIBE_TCP y 0 y 4096
+fin
+mientras verdadero
+    llama_al_sistema con DUERME y 1000
+fin

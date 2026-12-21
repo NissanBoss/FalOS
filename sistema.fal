@@ -237,6 +237,7 @@ pista es 1
 modulo_desde es 0
 modulo_hasta es 0
 libre_desde es 0
+nadie_corta es verdadero
 ARRANQUE_CERCA es 67108864
 
 funcion bit_de_arranque con cual
@@ -365,14 +366,28 @@ funcion reparte_memoria
     fin
 fin
 
+funcion empieza_reparto
+    si no nadie_corta
+        desactiva_interrupciones
+    fin
+fin
+
+funcion acaba_reparto
+    si no nadie_corta
+        activa_interrupciones
+    fin
+fin
+
 funcion pide_pagina
     comparte pista
+    empieza_reparto
     p es pista
     vistas es 0
     mientras vistas es menor que total_paginas
         si (elemento p de estados) es LIBRE
             elemento p de estados es PRESTADA
             pista es p
+            acaba_reparto
             direccion es (p menos 1) por PAGINA
             hoja es region con direccion y 512 y 8
             para cada i desde 1 hasta 512
@@ -397,6 +412,7 @@ funcion pide_seguidas con dobles
     mientras primera mas seguidas menos 1 es menor o igual que total_paginas
         libres es verdadero
         i es 0
+        empieza_reparto
         mientras libres y i es menor que seguidas
             si (elemento primera mas i de estados) no es igual a LIBRE
                 libres es falso
@@ -409,6 +425,7 @@ funcion pide_seguidas con dobles
                 elemento primera mas i de estados es PRESTADA
                 i es i mas 1
             fin
+            acaba_reparto
             direccion es (primera menos 1) por PAGINA
             todo es region con direccion y dobles por (cociente con DOS_MEGAS y 8) y 8
             i es 1
@@ -418,6 +435,7 @@ funcion pide_seguidas con dobles
             fin
             devuelve direccion
         fin
+        acaba_reparto
         primera es primera mas salto
     fin
     devuelve 0
@@ -1736,6 +1754,10 @@ TROZO_DE_CODIGO es 23
 LEE_CODIGO es 24
 GUARDA_HECHO es 25
 CONECTA_TCP es 26
+ABRE_TCP es 27
+MANDA_TCP es 28
+RECIBE_TCP es 29
+CIERRA_TCP es 30
 
 MAX_TAREAS es 4
 CONSOLA es 5
@@ -1864,6 +1886,7 @@ desde_de es region con pide_pagina y 512 y 8
 cuantos_de es region con pide_pagina y 512 y 8
 permiso_disco es region con pide_pagina y 512 y 8
 permiso_red es region con pide_pagina y 512 y 8
+permiso_dns es region con pide_pagina y 512 y 8
 destino_de es region con pide_pagina y 512 y 8
 destino_permiso es region con pide_pagina y 512 y 8
 directorios es region con pide_pagina y 512 y 8
@@ -2034,6 +2057,7 @@ R_CAMBIASTE es 53
 R_CODIGO es 54
 R_ENTRASTE_CODIGO es 55
 R_TE_LO_LLEVASTE es 56
+R_CORTE es 57
 
 TOPE_LLAVE es 36
 MARCA_LLAVE es "LLA1"
@@ -2185,6 +2209,8 @@ foco es CONSOLA
 esperando es falso
 hay_cerradas es falso
 hay_encargos es falso
+hay_cortes es falso
+sirviendo es 0
 hay_orden es falso
 orden_pedida es 0
 consola_olvida es falso
@@ -3318,7 +3344,7 @@ fin
 
 funcion se_puede_correr con t
     si t es CONSOLA
-        devuelve no esperando o entra no es igual a sale o hay_cerradas o hay_orden o hay_encargos o falta_codigo o disco_listo o red_lista o pen_listo o (despierta_consola_en no es igual a 0 y tics es mayor o igual que despierta_consola_en)
+        devuelve no esperando o entra no es igual a sale o hay_cerradas o hay_orden o hay_encargos o hay_cortes o falta_codigo o disco_listo o red_lista o pen_listo o (despierta_consola_en no es igual a 0 y tics es mayor o igual que despierta_consola_en)
     fin
     si (elemento t de estados_tarea) es DORMIDA y tics es mayor o igual que elemento t de hora_de_despertar
         elemento t de estados_tarea es EN_MARCHA
@@ -3382,6 +3408,14 @@ funcion despierta_con con t y valor
     elemento t de estados_tarea es EN_MARCHA
 fin
 
+funcion despierta_si_sigue con t y estaba y valor
+    desactiva_interrupciones
+    si (elemento t de estados_tarea) es estaba
+        despierta_con con t y valor
+    fin
+    activa_interrupciones
+fin
+
 funcion avisa_a con t y aviso
     si (elemento t de estados_tarea) es EN_ESPERA
         elemento t de paciencia_gastada es 0
@@ -3396,6 +3430,9 @@ funcion cierra_tarea con t y causa
     si foco es t
         foco es CONSOLA
         ensucia
+    fin
+    si t es menor o igual que MAX_TAREAS
+        rompe_conexion con t y CORTE_CON_RST
     fin
     elemento t de causas es causa
     elemento t de estados_tarea es CERRADA
@@ -4093,12 +4130,13 @@ funcion encarga con pedido y desde y cuantos
     devuelve 0
 fin
 
-funcion pide_red con desde y cuantos y por_tcp
+funcion pide_red con numero y desde y cuantos
     comparte hay_encargos
     t es actual
     si es_controlador con t
         devuelve rechaza_a_actual
     fin
+    por_tcp es numero no es igual a CONECTA
     minimo es 7
     tope es 6 mas TOPE_DATOS_RED
     si por_tcp
@@ -4114,10 +4152,7 @@ funcion pide_red con desde y cuantos y por_tcp
     si puerto es 0 o (ip es 0 y (por_tcp o puerto no es igual a 53))
         devuelve rechaza_a_actual
     fin
-    elemento t de pedido_de es CONECTA
-    si por_tcp
-        elemento t de pedido_de es CONECTA_TCP
-    fin
+    elemento t de pedido_de es numero
     elemento t de desde_de es desde
     elemento t de cuantos_de es cuantos
     elemento t de destino_de es ip por 65536 mas puerto
@@ -4127,7 +4162,31 @@ funcion pide_red con desde y cuantos y por_tcp
     devuelve 0
 fin
 
+funcion pide_abierta con numero y desde y cuantos
+    comparte hay_encargos
+    t es actual
+    si es_controlador con t
+        devuelve rechaza_a_actual
+    fin
+    si numero no es igual a CIERRA_TCP y (desde es menor que 0 o cuantos es menor que 1 o cuantos es mayor que PAGINA o desde es mayor que PAGINA menos cuantos)
+        devuelve rechaza_a_actual
+    fin
+    si (elemento t de tcp_estado) no es igual a TCP_ABIERTA
+        devuelve elemento t de tcp_queda
+    fin
+    elemento t de pedido_de es numero
+    elemento t de desde_de es desde
+    elemento t de cuantos_de es cuantos
+    elemento t de tcp_limite es tics mas PLAZO_TCP
+    elemento t de estados_tarea es CON_LA_RED
+    hay_encargos es verdadero
+    cambia_de_tarea
+    devuelve 0
+fin
+
 funcion al_llamar
+    comparte nadie_corta
+    nadie_corta es verdadero
     marco es region con contexto y 20 y 8
     numero es elemento EN_RAX de marco
     a es elemento EN_RDI de marco
@@ -4178,10 +4237,10 @@ funcion al_llamar
         elemento EN_RAX de marco es rechaza_a_actual
     si no si numero es GUARDA o numero es LEE_GUARDADO
         elemento EN_RAX de marco es encarga con numero y a y (elemento EN_RSI de marco)
-    si no si numero es CONECTA
-        elemento EN_RAX de marco es pide_red con a y (elemento EN_RSI de marco) y falso
-    si no si numero es CONECTA_TCP
-        elemento EN_RAX de marco es pide_red con a y (elemento EN_RSI de marco) y verdadero
+    si no si numero es CONECTA o numero es CONECTA_TCP o numero es ABRE_TCP
+        elemento EN_RAX de marco es pide_red con numero y a y (elemento EN_RSI de marco)
+    si no si numero es MANDA_TCP o numero es RECIBE_TCP o numero es CIERRA_TCP
+        elemento EN_RAX de marco es pide_abierta con numero y a y (elemento EN_RSI de marco)
     si no si numero es AVISA_TECLADO
         elemento EN_RAX de marco es recibe_teclado con a y (elemento EN_RSI de marco)
     si no si numero es AVISA_PENDRIVE
@@ -4199,6 +4258,7 @@ funcion al_llamar
     si no
         elemento EN_RAX de marco es rechaza_a_actual
     fin
+    nadie_corta es falso
 fin
 
 funcion al_fallar con numero y codigo y direccion
@@ -4382,7 +4442,7 @@ funcion al_tic
         aviso_pegado_hasta es 0
         pantalla_sucia es verdadero
     fin
-    si aviso_red_hasta no es igual a 0 y tics es mayor o igual que aviso_red_hasta y no usando_red y udp_tarea es 0
+    si aviso_red_hasta no es igual a 0 y tics es mayor o igual que aviso_red_hasta y no usando_red y udp_tarea es 0 y tcp_abiertas es 0
         aviso_red_hasta es 0
         pantalla_sucia es verdadero
     fin
@@ -4436,10 +4496,13 @@ funcion al_tic
 fin
 
 funcion siguiente_tecla
-    comparte sale y esperando
+    comparte sale y esperando y despierta_consola_en
     desactiva_interrupciones
-    mientras sale es entra o hay_orden
-        si hay_cerradas
+    mientras sale es entra o hay_orden o hay_cortes
+        si hay_cortes
+            activa_interrupciones
+            atiende_cortes
+        si no si hay_cerradas
             activa_interrupciones
             recoge_tareas con verdadero
         si no si hay_orden
@@ -4451,10 +4514,17 @@ funcion siguiente_tecla
         si no si falta_codigo
             activa_interrupciones
             nuevo_codigo
+        si no si tcp_abiertas es mayor que 0 y tics es mayor o igual que mira_red_en
+            activa_interrupciones
+            bombea_red
         si no
+            si tcp_abiertas es mayor que 0
+                despierta_consola_en es mira_red_en
+            fin
             esperando es verdadero
             espera_interrupcion
             esperando es falso
+            despierta_consola_en es 0
         fin
         desactiva_interrupciones
     fin
@@ -4475,6 +4545,7 @@ funcion atiende con tecla
 fin
 
 funcion prepara_interrupciones
+    comparte nadie_corta
     pon_en_puerto con CONTROLADOR y 17
     pon_en_puerto con ESCLAVO y 17
     pon_en_puerto con CONTROLADOR_DATOS y 32
@@ -4494,6 +4565,7 @@ funcion prepara_interrupciones
     atiende_interrupcion con 47 y al_falso_del_esclavo
     atiende_llamadas con al_llamar
     atiende_fallos con al_fallar
+    nadie_corta es falso
     activa_interrupciones
 fin
 
@@ -5420,6 +5492,10 @@ funcion reserva_tarea con t y archivo y total y entrada
     elemento t de teclas_recibidas es 0
     elemento t de permiso_disco es DISCO_SIN_PEDIR
     elemento t de permiso_red es DISCO_SIN_PEDIR
+    elemento t de permiso_dns es DISCO_SIN_PEDIR
+    si t es menor o igual que MAX_TAREAS
+        elemento t de tcp_queda es SIN_CONEXION
+    fin
     elemento t de hecho_de es 0
     elemento t de destino_permiso es 0
     elemento t de raices es monta_programa con t y archivo y total
@@ -5824,6 +5900,7 @@ funcion estrena_hecho con t
         suelta_preparado con t
         devuelve NO_CABEN
     fin
+    elemento h de hechos_mide es 0
     suelta_hojas con hechos_hojas y (h menos 1) por HOJAS_HECHO y HOJAS_HECHO
     suelta_hojas con hechos_fuente_hojas y (h menos 1) por HOJAS_FUENTE y HOJAS_FUENTE
     para cada p desde 1 hasta HOJAS_HECHO
@@ -5893,7 +5970,7 @@ fin
 
 funcion da_codigo con trozo y cuantos
     t es actual
-    si es_controlador con t o trozo es menor que 0 o trozo por TROZO_CODIGO es mayor o igual que TOPE_FUENTE o cuantos es menor que 1 o cuantos es mayor que NOMBRE_HECHO
+    si es_controlador con t o trozo es menor que 0 o trozo es mayor que (cociente con TOPE_FUENTE y TROZO_CODIGO) o cuantos es menor que 1 o cuantos es mayor que NOMBRE_HECHO
         devuelve rechaza_a_actual
     fin
     hoja es region con (elemento t de mesas) y PAGINA
@@ -5940,6 +6017,7 @@ funcion nombres_de_los_suyos con t y hoja
 fin
 
 funcion suelta_hecho con h
+    elemento h de hechos_mide es 0
     suelta_hojas con hechos_hojas y (h menos 1) por HOJAS_HECHO y HOJAS_HECHO
     suelta_hojas con hechos_fuente_hojas y (h menos 1) por HOJAS_FUENTE y HOJAS_FUENTE
     para cada i desde 1 hasta 32
@@ -5948,7 +6026,6 @@ funcion suelta_hecho con h
     fin
     elemento h de hechos_largo es 0
     elemento CUPO_HECHOS mas h de hechos_largo es 0
-    elemento h de hechos_mide es 0
     elemento h de hechos_fuente_mide es 0
     elemento h de hechos_en_disco es 0
 fin
@@ -6520,9 +6597,7 @@ funcion atiende_guarda_hecho con t
         apunta_de con R_NEGADO y t y 0
         activa_interrupciones
     fin
-    desactiva_interrupciones
-    despierta_con con t y respuesta
-    activa_interrupciones
+    despierta_si_sigue con t y CON_EL_DISCO y respuesta
 fin
 
 funcion olvida_hecho con h
@@ -6801,6 +6876,9 @@ funcion permisos
                 ninguna es falso
                 pinta con "por la red, con "
                 pinta_destino con (elemento t de destino_permiso)
+                si (elemento t de permiso_dns) es DISCO_SI y (elemento t de destino_permiso) es mayor o igual que 65536
+                    pinta con ", y con el DNS"
+                fin
             fin
             si ninguna
                 pinta con "sin permisos"
@@ -7217,7 +7295,9 @@ funcion recoge_tareas con en_el_indicador
     hay_cerradas es falso
     alguna es falso
     para cada t desde 1 hasta ULTIMA_TAREA
-        si t no es igual a CONSOLA y (elemento t de estados_tarea) es CERRADA
+        si t es sirviendo y (elemento t de estados_tarea) es CERRADA
+            hay_cerradas es verdadero
+        si no si t no es igual a CONSOLA y (elemento t de estados_tarea) es CERRADA
             si en_el_indicador y no alguna
                 base es (fila menos 1) por ANCHO
                 para cada c desde 1 hasta ANCHO
@@ -7322,6 +7402,12 @@ TCP_ABIERTA es 2
 MSS_TCP es 1460
 VUELTA_TCP es 4294967296
 CERRADO_ALLI es 0 menos 23
+SE_CORTO es 0 menos 24
+SIN_CONEXION es 0 menos 25
+CABE_TCP es 16384
+SIN_CORTE es 0
+CORTE_CON_RST es 1
+CORTE_CALLADO es 2
 PLAZO_TCP es 10 por TICS_POR_SEGUNDO
 SILENCIO_TCP es 2 por TICS_POR_SEGUNDO
 DHCP_PREGUNTA es 1
@@ -7379,24 +7465,36 @@ udp_tarea es 0
 udp_recibidos es 0
 aviso_ip_mide es 0
 tcp_salida es region con pide_pagina y PAGINA
-tcp_tarea es 0
-tcp_estado es TCP_NADA
-tcp_inicio es 0
-tcp_envia es 0
-tcp_sin_ack es 0
-tcp_espera es 0
-tcp_ventana es 0
-tcp_mss es 536
-tcp_cabe es 0
-tcp_recibidos es 0
-tcp_ultimo es 0
-tcp_fin es falso
-tcp_roto es falso
-tcp_lleno es falso
+tcp_en es pide_pagina
+tcp_estado es region con tcp_en y MAX_TAREAS y 8
+tcp_ip es region con tcp_en mas 32 y MAX_TAREAS y 8
+tcp_puerto es region con tcp_en mas 64 y MAX_TAREAS y 8
+tcp_local es region con tcp_en mas 96 y MAX_TAREAS y 8
+tcp_envia es region con tcp_en mas 128 y MAX_TAREAS y 8
+tcp_sin_ack es region con tcp_en mas 160 y MAX_TAREAS y 8
+tcp_espera es region con tcp_en mas 192 y MAX_TAREAS y 8
+tcp_ventana es region con tcp_en mas 224 y MAX_TAREAS y 8
+tcp_mss es region con tcp_en mas 256 y MAX_TAREAS y 8
+tcp_cabe es region con tcp_en mas 288 y MAX_TAREAS y 8
+tcp_recibidos es region con tcp_en mas 320 y MAX_TAREAS y 8
+tcp_total es region con tcp_en mas 352 y MAX_TAREAS y 8
+tcp_ultimo es region con tcp_en mas 384 y MAX_TAREAS y 8
+tcp_limite es region con tcp_en mas 416 y MAX_TAREAS y 8
+tcp_fin es region con tcp_en mas 448 y MAX_TAREAS y 8
+tcp_roto es region con tcp_en mas 480 y MAX_TAREAS y 8
+tcp_lleno es region con tcp_en mas 512 y MAX_TAREAS y 8
+tcp_corte es region con tcp_en mas 544 y MAX_TAREAS y 8
+tcp_sigue es region con tcp_en mas 576 y MAX_TAREAS y 8
+tcp_queda es region con tcp_en mas 608 y MAX_TAREAS y 8
+tcp_bolsas es 0
+tcp_abiertas es 0
+despidiendo es falso
+en_reposo es falso
+mira_red_en es 0
 
 funcion pide_a_la_red con peticion
     comparte peticion_red y red_lista y esperando
-    recoge_tareas con falso
+    recoge_tareas con en_reposo
     si no hay_red
         devuelve NO_HAY_TARJETA
     fin
@@ -7515,6 +7613,9 @@ fin
 
 funcion envia_trama con largo
     comparte tramas_enviadas y red_arrancada
+    si bloqueado y no despidiendo
+        devuelve NO_SALE
+    fin
     zona es buzon_red
     elemento 41 de zona es cociente con largo y 256
     elemento 42 de zona es largo resto 256
@@ -7596,6 +7697,9 @@ fin
 
 funcion mira_lo_que_llega
     comparte tramas_recibidas
+    si bloqueado
+        devuelve LLEGA_NADA
+    fin
     largo es pide_a_la_red con ORDEN_RECIBE_RED
     si largo es menor que 42 o largo es mayor que TOPE_TRAMA
         devuelve LLEGA_NADA
@@ -7658,7 +7762,7 @@ fin
 
 funcion espera_que_llegue con que y plazo
     limite es tics mas plazo
-    mientras tics es menor que limite
+    mientras tics es menor que limite y no bloqueado
         van es tramas_recibidas
         visto es mira_lo_que_llega
         si visto es que
@@ -7879,6 +7983,9 @@ funcion pide_direccion
             hecho es envia_dhcp con DHCP_PIDE
             si hecho es mayor que 0 y (espera_que_llegue con LLEGA_DHCP y plazo) y dhcp_tipo es DHCP_ACEPTA
                 dhcp_espera es 0
+                si dhcp_ip no es igual a mi_ip
+                    rompe_conexiones con CORTE_CALLADO
+                fin
                 mi_ip es dhcp_ip
                 salida_ip es dhcp_salida
                 dns_ip es dhcp_dns
@@ -7920,6 +8027,7 @@ funcion olvida_direccion
     salida_ip es 0
     dns_ip es 0
     red_arrancada es 0
+    rompe_conexiones con CORTE_CALLADO
     inventa_mac
 fin
 
@@ -8102,7 +8210,7 @@ funcion sin_tarjeta
     escribe ""
 fin
 
-funcion conexion_de con t
+funcion conexion_de con t y destino
     mide es 0
     nombre es nombre_de con t
     para cada b en nombre
@@ -8111,7 +8219,6 @@ funcion conexion_de con t
     fin
     mide es mide mas 1
     elemento mide de conexion es 32
-    destino es elemento t de destino_de
     si destino es menor que 65536
         para cada b en "el DNS de la red"
             mide es mide mas 1
@@ -8187,7 +8294,7 @@ funcion pide_permiso_red con t
         pinta con " quiere conectarse a "
         pinta con (escribe_ip con (cociente con destino y 65536))
     fin
-    si (elemento t de pedido_de) es CONECTA_TCP
+    si (elemento t de pedido_de) no es igual a CONECTA
         pinta con " por TCP"
     fin
     pinta con ", puerto "
@@ -8198,10 +8305,17 @@ funcion pide_permiso_red con t
     pinta con "  Mandaría "
     pinta_numero con mandaria
     si mandaria es 1
-        pinta con " byte. Si le dejas: deja "
+        pinta con " byte"
     si no
-        pinta con " bytes. Si le dejas: deja "
+        pinta con " bytes"
     fin
+    si (elemento t de pedido_de) es ABRE_TCP
+        pinta_linea con ", y luego lo que quiera mientras siga abierta."
+        pinta con "  "
+    si no
+        pinta con ". "
+    fin
+    pinta con "Si le dejas: deja "
     pinta_numero con t
     pinta con ". Si no: niega "
     pinta_numero con t
@@ -8219,9 +8333,12 @@ fin
 
 funcion decide_red con t y permiso
     comparte hay_encargos
-    texto es conexion_de con t
+    texto es conexion_de con t y (elemento t de destino_de)
     desactiva_interrupciones
     elemento t de permiso_red es permiso
+    si (elemento t de destino_de) es menor que 65536
+        elemento t de permiso_dns es permiso
+    fin
     hay_encargos es verdadero
     si permiso es DISCO_SI
         apunta con R_DEJASTE_RED y texto y (color_de con t) y 0
@@ -8236,7 +8353,11 @@ funcion decide_red con t y permiso
         pinta con (nombre_de con t)
         pinta con " puede hablar con "
         pinta_destino con destino
-        pinta_linea con " hasta que se cierre. Con nadie más."
+        si destino es mayor o igual que 65536 y (elemento t de permiso_dns) es DISCO_SI
+            pinta_linea con ", y con el DNS, hasta que se cierre."
+        si no
+            pinta_linea con " hasta que se cierre. Con nadie más."
+        fin
     si no
         pon_color con ROJO_CLARO y NEGRO
         pinta con (nombre_de con t)
@@ -8249,24 +8370,42 @@ funcion decide_red con t y permiso
 fin
 
 funcion atiende_red con t
+    si es_de_la_abierta con t
+        sirve_conexion con t
+        devuelve nada
+    fin
+    si bloqueado
+        devuelve nada
+    fin
     destino es elemento t de destino_de
     permiso es elemento t de permiso_red
     si destino no es igual a (elemento t de destino_permiso)
         permiso es DISCO_SIN_PEDIR
+        si destino es menor que 65536 y (elemento t de permiso_dns) es DISCO_SI
+            permiso es DISCO_SI
+        fin
     fin
     si permiso es DISCO_SIN_PEDIR
         elemento t de permiso_red es DISCO_PEDIDO
         elemento t de destino_permiso es destino
         pide_permiso_red con t
     si no si permiso es DISCO_SI
-        termina_conexion con t y (conecta_de con t)
+        hecho es conecta_de con t
+        si hecho es menor que 0 y bloqueado
+            hecho es SE_CORTO
+        fin
+        si hecho es 0 y (elemento t de pedido_de) es ABRE_TCP
+            contesta_red con t y 0
+        si no
+            termina_conexion con t y hecho
+        fin
     si no si permiso es DISCO_NO
         termina_conexion con t y NEGADO
     fin
 fin
 
 funcion conecta_de con t
-    comparte udp_ip y udp_puerto y udp_local y udp_tarea y udp_recibidos y red_lo_usa y aviso_red_hasta y aviso_ip_mide
+    comparte udp_ip y udp_puerto y udp_local y udp_tarea y udp_recibidos y aviso_red_hasta
     si no hay_red
         devuelve NO_HAY_TARJETA
     fin
@@ -8285,13 +8424,8 @@ funcion conecta_de con t
     udp_puerto es destino resto 65536
     udp_local es 49152 mas cuatro_de_azar resto 16384
     udp_recibidos es 0
-    texto es escribe_ip con udp_ip
-    copia_region con aviso_ip y 1 y texto y 1 y largo de texto
-    aviso_ip_mide es largo de texto
-    red_lo_usa es t
+    ensena_conexion con t y udp_ip
     plazo es 3 por TICS_POR_SEGUNDO
-    aviso_red_hasta es tics mas plazo
-    ensucia
     salto es salida_ip
     si es_de_aqui con udp_ip
         salto es udp_ip
@@ -8303,7 +8437,10 @@ funcion conecta_de con t
     si hecho es menor que 0
         devuelve hecho
     fin
-    si (elemento t de pedido_de) es CONECTA_TCP
+    si (elemento t de estados_tarea) no es igual a CON_LA_RED
+        devuelve SIN_CONEXION
+    fin
+    si (elemento t de pedido_de) no es igual a CONECTA
         hecho es habla_tcp con t
         aviso_red_hasta es tics mas plazo
         devuelve hecho
@@ -8390,21 +8527,26 @@ funcion lleva_bandera con senales y cual
     devuelve ((cociente con senales y cual) resto 2) es 1
 fin
 
-funcion envia_tcp con senales y seq y desde y datos
+funcion mac_de_tcp con t
+    devuelve region con tcp_en mas 1024 mas t por 8 y 6
+fin
+
+funcion bolsa_de con t
+    devuelve region con tcp_bolsas mas (t menos 1) por CABE_TCP y CABE_TCP
+fin
+
+funcion envia_tcp con t y senales y seq y desde y datos
     zona es buzon_red
     opciones es 0
     si senales es BANDERA_SYN
         opciones es 4
     fin
     largo_tcp es 20 mas opciones mas datos
-    ventana es tcp_cabe menos tcp_recibidos
-    si ventana es mayor que 65535
-        ventana es 65535
-    fin
+    ventana es (elemento t de tcp_cabe) menos (elemento t de tcp_recibidos)
     si ventana es menor que 0
         ventana es 0
     fin
-    cabecera_ethernet con zona y mac_destino y 2048
+    cabecera_ethernet con zona y (mac_de_tcp con t) y 2048
     elemento 527 de zona es 69
     elemento 528 de zona es 0
     pon_numero_en con zona y 529 y 20 mas largo_tcp y 2
@@ -8414,14 +8556,14 @@ funcion envia_tcp con senales y seq y desde y datos
     elemento 536 de zona es 6
     pon_numero_en con zona y 537 y 0 y 2
     pon_numero_en con zona y 539 y mi_ip y 4
-    pon_numero_en con zona y 543 y udp_ip y 4
+    pon_numero_en con zona y 543 y (elemento t de tcp_ip) y 4
     pon_numero_en con zona y 537 y (suma_de_control con zona y 527 y 20) y 2
-    pon_numero_en con zona y 547 y udp_local y 2
-    pon_numero_en con zona y 549 y udp_puerto y 2
+    pon_numero_en con zona y 547 y (elemento t de tcp_local) y 2
+    pon_numero_en con zona y 549 y (elemento t de tcp_puerto) y 2
     pon_numero_en con zona y 551 y seq y 4
     ack es 0
     si lleva_bandera con senales y BANDERA_ACK
-        ack es tcp_espera
+        ack es elemento t de tcp_espera
     fin
     pon_numero_en con zona y 555 y ack y 4
     elemento 559 de zona es (5 mas cociente con opciones y 4) por 16
@@ -8442,9 +8584,12 @@ funcion envia_tcp con senales y seq y desde y datos
     devuelve envia_trama con 34 mas largo_tcp
 fin
 
+funcion confirma_tcp con t
+    envia_tcp con t y BANDERA_ACK y (elemento t de tcp_envia) y 1 y 0
+fin
+
 funcion lee_el_mss con zona y cabeza
-    comparte tcp_mss
-    tcp_mss es 536
+    mss es 536
     i es 567
     hasta es 547 mas cabeza
     mientras i es menor que hasta
@@ -8456,7 +8601,7 @@ funcion lee_el_mss con zona y cabeza
         si no si i mas 1 es menor que hasta
             mide es elemento i mas 1 de zona
             si clase es 2 y mide es 4 y i mas 3 es menor que hasta
-                tcp_mss es numero_de con zona y i mas 2 y 2
+                mss es numero_de con zona y i mas 2 y 2
             fin
             si mide es menor que 2
                 i es hasta
@@ -8467,23 +8612,34 @@ funcion lee_el_mss con zona y cabeza
             i es hasta
         fin
     fin
-    si tcp_mss es mayor que MSS_TCP
-        tcp_mss es MSS_TCP
+    si mss es mayor que MSS_TCP
+        devuelve MSS_TCP
     fin
-    si tcp_mss es menor que 64
-        tcp_mss es 536
+    si mss es menor que 64
+        devuelve 536
     fin
+    devuelve mss
+fin
+
+funcion de_que_conexion con zona
+    si (numero_de con zona y 543 y 4) no es igual a mi_ip
+        devuelve 0
+    fin
+    ip es numero_de con zona y 539 y 4
+    puerto es numero_de con zona y 547 y 2
+    mio es numero_de con zona y 549 y 2
+    para cada t desde 1 hasta MAX_TAREAS
+        si (elemento t de tcp_estado) no es igual a TCP_NADA y (elemento t de tcp_ip) es ip y (elemento t de tcp_puerto) es puerto y (elemento t de tcp_local) es mio
+            devuelve t
+        fin
+    fin
+    devuelve 0
 fin
 
 funcion mira_tcp con zona y largo
-    comparte tcp_estado y tcp_espera y tcp_sin_ack y tcp_envia y tcp_ventana y tcp_recibidos y tcp_ultimo y tcp_fin y tcp_roto y tcp_lleno
-    si tcp_tarea es 0 o tcp_estado es TCP_NADA
-        devuelve LLEGA_NADA
-    fin
-    si (numero_de con zona y 543 y 4) no es igual a mi_ip o (numero_de con zona y 539 y 4) no es igual a udp_ip
-        devuelve LLEGA_NADA
-    fin
-    si (numero_de con zona y 547 y 2) no es igual a udp_puerto o (numero_de con zona y 549 y 2) no es igual a udp_local
+    comparte tcp_abiertas
+    t es de_que_conexion con zona
+    si t es 0
         devuelve LLEGA_NADA
     fin
     largo_tcp es (numero_de con zona y 529 y 2) menos 20
@@ -8505,177 +8661,466 @@ funcion mira_tcp con zona y largo
     senales es elemento 560 de zona
     ventana es numero_de con zona y 561 y 2
     con_ack es lleva_bandera con senales y BANDERA_ACK
-    si tcp_estado es TCP_LLAMANDO
-        si no con_ack o ack no es igual a ((tcp_inicio mas 1) resto VUELTA_TCP)
+    si (elemento t de tcp_estado) es TCP_LLAMANDO
+        si no con_ack o ack no es igual a (((elemento t de tcp_envia) mas 1) resto VUELTA_TCP)
             devuelve LLEGA_NADA
         fin
         si lleva_bandera con senales y BANDERA_RST
-            tcp_roto es verdadero
+            elemento t de tcp_roto es 1
             devuelve LLEGA_TCP
         fin
         si no (lleva_bandera con senales y BANDERA_SYN)
             devuelve LLEGA_NADA
         fin
-        lee_el_mss con zona y cabeza
-        tcp_espera es (seq mas 1) resto VUELTA_TCP
-        tcp_sin_ack es ack
-        tcp_envia es ack
-        tcp_ventana es ventana
-        tcp_estado es TCP_ABIERTA
-        envia_tcp con BANDERA_ACK y tcp_envia y 1 y 0
+        elemento t de tcp_mss es lee_el_mss con zona y cabeza
+        elemento t de tcp_espera es (seq mas 1) resto VUELTA_TCP
+        elemento t de tcp_sin_ack es ack
+        elemento t de tcp_envia es ack
+        elemento t de tcp_ventana es ventana
+        elemento t de tcp_estado es TCP_ABIERTA
+        tcp_abiertas es tcp_abiertas mas 1
+        confirma_tcp con t
         devuelve LLEGA_TCP
     fin
     si lleva_bandera con senales y BANDERA_RST
-        si seq es tcp_espera
-            tcp_roto es verdadero
+        si seq es (elemento t de tcp_espera)
+            elemento t de tcp_roto es 1
             devuelve LLEGA_TCP
         fin
         devuelve LLEGA_NADA
     fin
     si lleva_bandera con senales y BANDERA_SYN
-        envia_tcp con BANDERA_ACK y tcp_envia y 1 y 0
+        confirma_tcp con t
         devuelve LLEGA_TCP
     fin
     si con_ack
-        avanza es distancia_tcp con ack y tcp_sin_ack
-        si avanza es mayor que 0 y avanza es menor o igual que (distancia_tcp con tcp_envia y tcp_sin_ack)
-            tcp_sin_ack es ack
+        avanza es distancia_tcp con ack y (elemento t de tcp_sin_ack)
+        si avanza es mayor que 0 y avanza es menor o igual que (distancia_tcp con (elemento t de tcp_envia) y (elemento t de tcp_sin_ack))
+            elemento t de tcp_sin_ack es ack
         fin
-        tcp_ventana es ventana
+        elemento t de tcp_ventana es ventana
     fin
     responde es falso
     tomados es 0
+    ya_acabo es (elemento t de tcp_fin) es 1
     si datos es mayor que 0
         responde es verdadero
-        si seq es tcp_espera y no tcp_fin
+        si seq es (elemento t de tcp_espera) y no ya_acabo
+            van es elemento t de tcp_recibidos
             tomados es datos
-            si tomados es mayor que tcp_cabe menos tcp_recibidos
-                tomados es tcp_cabe menos tcp_recibidos
-                tcp_lleno es verdadero
+            si tomados es mayor que (elemento t de tcp_cabe) menos van
+                tomados es (elemento t de tcp_cabe) menos van
+                elemento t de tcp_lleno es 1
             fin
-            suya es region con (elemento tcp_tarea de mesas) mas (elemento tcp_tarea de desde_de) y tcp_cabe
             si tomados es mayor que 0
-                copia_region con suya y tcp_recibidos mas 1 y zona y 547 mas cabeza y tomados
+                copia_region con (bolsa_de con t) y van mas 1 y zona y 547 mas cabeza y tomados
             fin
-            tcp_recibidos es tcp_recibidos mas tomados
-            tcp_espera es (tcp_espera mas tomados) resto VUELTA_TCP
-            tcp_ultimo es tics
+            elemento t de tcp_recibidos es van mas tomados
+            elemento t de tcp_total es (elemento t de tcp_total) mas tomados
+            elemento t de tcp_espera es ((elemento t de tcp_espera) mas tomados) resto VUELTA_TCP
+            elemento t de tcp_ultimo es tics
         fin
     fin
     si lleva_bandera con senales y BANDERA_FIN
-        si tcp_fin
+        si ya_acabo
             responde es verdadero
-        si no si tomados es datos y ((seq mas datos) resto VUELTA_TCP) es tcp_espera
-            tcp_fin es verdadero
-            tcp_espera es (tcp_espera mas 1) resto VUELTA_TCP
+        si no si tomados es datos y ((seq mas datos) resto VUELTA_TCP) es (elemento t de tcp_espera)
+            elemento t de tcp_fin es 1
+            elemento t de tcp_espera es ((elemento t de tcp_espera) mas 1) resto VUELTA_TCP
             responde es verdadero
         fin
     fin
     si responde
-        envia_tcp con BANDERA_ACK y tcp_envia y 1 y 0
+        confirma_tcp con t
     fin
     devuelve LLEGA_TCP
 fin
 
-funcion habla_tcp con t
-    comparte tcp_tarea y tcp_estado y tcp_inicio y tcp_envia y tcp_sin_ack y tcp_espera y tcp_ventana y tcp_mss y tcp_cabe y tcp_recibidos y tcp_ultimo y tcp_fin y tcp_roto y tcp_lleno
-    datos es (elemento t de cuantos_de) menos 6
-    pedida es region con (elemento t de mesas) mas (elemento t de desde_de) y (elemento t de cuantos_de)
-    si datos es mayor que 0
-        copia_region con tcp_salida y 1 y pedida y 7 y datos
+funcion esta_roto con t
+    devuelve (elemento t de tcp_roto) es 1
+fin
+
+funcion rompe_conexion con t y corte
+    comparte hay_cortes
+    si (elemento t de tcp_estado) es TCP_NADA o (elemento t de tcp_corte) no es igual a SIN_CORTE
+        devuelve nada
     fin
-    tcp_cabe es PAGINA menos (elemento t de desde_de)
-    tcp_recibidos es 0
-    tcp_fin es falso
-    tcp_roto es falso
-    tcp_lleno es falso
-    tcp_mss es 536
-    tcp_ventana es 0
-    tcp_espera es 0
-    tcp_inicio es cuatro_de_azar
-    tcp_envia es tcp_inicio
-    tcp_sin_ack es tcp_inicio
-    tcp_estado es TCP_LLAMANDO
-    tcp_tarea es t
-    limite es tics mas PLAZO_TCP
+    elemento t de tcp_roto es 1
+    elemento t de tcp_corte es corte
+    hay_cortes es verdadero
+fin
+
+funcion rompe_conexiones con corte
+    para cada t desde 1 hasta MAX_TAREAS
+        rompe_conexion con t y corte
+    fin
+fin
+
+funcion ensena_conexion con t y ip
+    comparte red_lo_usa y aviso_red_hasta y aviso_ip_mide
+    texto es escribe_ip con ip
+    copia_region con aviso_ip y 1 y texto y 1 y largo de texto
+    aviso_ip_mide es largo de texto
+    red_lo_usa es t
+    aviso_red_hasta es tics mas 3 por TICS_POR_SEGUNDO
+    ensucia
+fin
+
+funcion suelta_conexion con t y por_que y con_rst
+    comparte tcp_abiertas y tcp_bolsas y despidiendo y aviso_red_hasta
+    corte es elemento t de tcp_corte
+    si corte no es igual a SIN_CORTE
+        por_que es SE_CORTO
+        con_rst es corte es CORTE_CON_RST
+    fin
+    si (elemento t de tcp_estado) es TCP_ABIERTA
+        tcp_abiertas es tcp_abiertas menos 1
+        si con_rst
+            despidiendo es verdadero
+            envia_tcp con t y (BANDERA_RST mas BANDERA_ACK) y (elemento t de tcp_envia) y 1 y 0
+            despidiendo es falso
+        fin
+    fin
+    elemento t de tcp_estado es TCP_NADA
+    elemento t de tcp_corte es SIN_CORTE
+    elemento t de tcp_queda es por_que
+    bolsa es bolsa_de con t
+    i es 1
+    mientras i es menor o igual que CABE_TCP
+        elemento i de bolsa es 0
+        i es i mas 1
+    fin
+    otra es 0
+    para cada u desde 1 hasta MAX_TAREAS
+        si (elemento u de tcp_estado) no es igual a TCP_NADA
+            otra es u
+        fin
+    fin
+    si otra es 0
+        suelta_dos_megas con tcp_bolsas
+        tcp_bolsas es 0
+        aviso_red_hasta es tics mas 3 por TICS_POR_SEGUNDO
+    si no si red_lo_usa es t
+        ensena_conexion con otra y (elemento otra de tcp_ip)
+    fin
+    ensucia
+    devuelve por_que
+fin
+
+funcion acaba_conexion con t y por_que y con_rst
+    cuantos es elemento t de tcp_total
+    destino es (elemento t de tcp_ip) por 65536 mas (elemento t de tcp_puerto)
+    al_serie con (nombre_de con t)
+    si (elemento t de tcp_corte) es SIN_CORTE
+        escribe " cerró la conexión: " sin salto
+    si no
+        escribe " se queda sin conexión: " sin salto
+    fin
+    escribe cuantos
+    texto es conexion_de con t y destino
+    desactiva_interrupciones
+    si (elemento t de tcp_corte) es SIN_CORTE
+        apunta con R_HABLO y texto y (color_de con t) y cuantos
+    si no
+        apunta con R_CORTE y texto y (color_de con t) y cuantos
+    fin
+    activa_interrupciones
+    devuelve suelta_conexion con t y por_que y con_rst
+fin
+
+funcion contesta_red con t y hecho
+    despierta_si_sigue con t y CON_LA_RED y hecho
+fin
+
+funcion espera_tcp con t y hasta
+    si no (esta_roto con t) y tics es menor que hasta
+        espera_que_llegue con LLEGA_TCP y hasta menos tics
+    fin
+fin
+
+funcion llama_tcp con t y sigue
+    comparte tcp_bolsas
+    si (elemento t de tcp_estado) no es igual a TCP_NADA
+        acaba_conexion con t y SIN_CONEXION y verdadero
+    fin
+    si tcp_bolsas es 0
+        tcp_bolsas es pide_dos_megas
+        si tcp_bolsas es 0
+            devuelve SIN_MEMORIA
+        fin
+    fin
+    copia_region con (mac_de_tcp con t) y 1 y mac_destino y 1 y 6
+    elemento t de tcp_ip es udp_ip
+    elemento t de tcp_puerto es udp_puerto
+    elemento t de tcp_local es udp_local
+    elemento t de tcp_cabe es CABE_TCP
+    si no sigue
+        elemento t de tcp_cabe es PAGINA menos (elemento t de desde_de)
+    fin
+    elemento t de tcp_sigue es 0
+    elemento t de tcp_recibidos es 0
+    elemento t de tcp_total es 0
+    elemento t de tcp_fin es 0
+    elemento t de tcp_roto es 0
+    elemento t de tcp_lleno es 0
+    elemento t de tcp_corte es SIN_CORTE
+    elemento t de tcp_mss es 536
+    elemento t de tcp_ventana es 0
+    elemento t de tcp_espera es 0
+    inicio es cuatro_de_azar
+    elemento t de tcp_envia es inicio
+    elemento t de tcp_sin_ack es inicio
+    elemento t de tcp_estado es TCP_LLAMANDO
+    si (elemento t de estados_tarea) no es igual a CON_LA_RED
+        rompe_conexion con t y CORTE_CALLADO
+    fin
     intento es 0
-    mientras intento es menor que 3 y tcp_estado es TCP_LLAMANDO y no tcp_roto
+    mientras intento es menor que 3 y (elemento t de tcp_estado) es TCP_LLAMANDO y no (esta_roto con t)
         intento es intento mas 1
-        hecho es envia_tcp con BANDERA_SYN y tcp_inicio y 1 y 0
+        hecho es envia_tcp con t y BANDERA_SYN y inicio y 1 y 0
         si hecho es menor que 0
-            tcp_estado es TCP_NADA
-            tcp_tarea es 0
-            devuelve hecho
+            devuelve suelta_conexion con t y hecho y falso
         fin
         hasta es tics mas intento por TICS_POR_SEGUNDO
-        mientras tics es menor que hasta y tcp_estado es TCP_LLAMANDO y no tcp_roto
-            espera_que_llegue con LLEGA_TCP y hasta menos tics
+        mientras tics es menor que hasta y (elemento t de tcp_estado) es TCP_LLAMANDO y no (esta_roto con t)
+            espera_tcp con t y hasta
         fin
     fin
-    si tcp_estado no es igual a TCP_ABIERTA
-        tcp_estado es TCP_NADA
-        tcp_tarea es 0
-        si tcp_roto
-            devuelve CERRADO_ALLI
-        fin
-        devuelve NADIE_CONTESTA
+    si esta_roto con t
+        devuelve suelta_conexion con t y CERRADO_ALLI y falso
     fin
-    primero es tcp_sin_ack
+    si (elemento t de tcp_estado) no es igual a TCP_ABIERTA
+        devuelve suelta_conexion con t y NADIE_CONTESTA y falso
+    fin
+    devuelve 0
+fin
+
+funcion empuja_tcp con t y datos
+    limite es tics mas PLAZO_TCP
+    primero es elemento t de tcp_sin_ack
     final es (primero mas datos) resto VUELTA_TCP
-    mientras tcp_sin_ack no es igual a final y no tcp_roto y tics es menor que limite
-        tcp_envia es tcp_sin_ack
-        cabe es tcp_ventana
+    mientras (elemento t de tcp_sin_ack) no es igual a final y no (esta_roto con t) y tics es menor que limite
+        elemento t de tcp_envia es elemento t de tcp_sin_ack
+        cabe es elemento t de tcp_ventana
         si cabe es menor que 1
             cabe es 1
         fin
         mandados es 0
-        mientras tcp_envia no es igual a final y mandados es menor que cabe
-            trozo es distancia_tcp con final y tcp_envia
-            si trozo es mayor que tcp_mss
-                trozo es tcp_mss
+        mientras (elemento t de tcp_envia) no es igual a final y mandados es menor que cabe y no (esta_roto con t)
+            va es elemento t de tcp_envia
+            trozo es distancia_tcp con final y va
+            si trozo es mayor que (elemento t de tcp_mss)
+                trozo es elemento t de tcp_mss
             fin
             si trozo es mayor que cabe menos mandados
                 trozo es cabe menos mandados
             fin
-            envia_tcp con BANDERA_ACK mas BANDERA_PSH y tcp_envia y 1 mas (distancia_tcp con tcp_envia y primero) y trozo
-            tcp_envia es (tcp_envia mas trozo) resto VUELTA_TCP
+            envia_tcp con t y (BANDERA_ACK mas BANDERA_PSH) y va y 1 mas (distancia_tcp con va y primero) y trozo
+            elemento t de tcp_envia es (va mas trozo) resto VUELTA_TCP
             mandados es mandados mas trozo
         fin
         hasta es tics mas TICS_POR_SEGUNDO
-        mientras tics es menor que hasta y tcp_sin_ack no es igual a final y no tcp_roto
-            espera_que_llegue con LLEGA_TCP y hasta menos tics
+        mientras tics es menor que hasta y (elemento t de tcp_sin_ack) no es igual a final y no (esta_roto con t)
+            espera_tcp con t y hasta
         fin
     fin
-    tcp_envia es final
-    tcp_ultimo es tics
-    mientras no tcp_fin y no tcp_roto y no tcp_lleno y tics es menor que limite y (tcp_recibidos es 0 o tics menos tcp_ultimo es menor que SILENCIO_TCP o tcp_cabe menos tcp_recibidos es menor que tcp_mss)
-        espera_que_llegue con LLEGA_TCP y 10
+    si esta_roto con t
+        devuelve CERRADO_ALLI
     fin
-    si tcp_roto
-        tcp_estado es TCP_NADA
-        tcp_tarea es 0
-        si tcp_recibidos es 0
+    si (elemento t de tcp_sin_ack) no es igual a final
+        devuelve NADIE_CONTESTA
+    fin
+    devuelve datos
+fin
+
+funcion despide_tcp con t
+    si (esta_roto con t) o (elemento t de tcp_recibidos) es mayor que 0
+        devuelve falso
+    fin
+    va es elemento t de tcp_envia
+    envia_tcp con t y (BANDERA_FIN mas BANDERA_ACK) y va y 1 y 0
+    elemento t de tcp_envia es (va mas 1) resto VUELTA_TCP
+    hasta es tics mas TICS_POR_SEGUNDO
+    mientras tics es menor que hasta y no (esta_roto con t) y ((elemento t de tcp_sin_ack) no es igual a (elemento t de tcp_envia) o (elemento t de tcp_fin) es 0)
+        espera_tcp con t y hasta
+    fin
+    devuelve (elemento t de tcp_fin) es 1 y (elemento t de tcp_sin_ack) es (elemento t de tcp_envia)
+fin
+
+funcion saca_de_la_bolsa con t y desde y tope
+    van es elemento t de tcp_recibidos
+    n es van
+    si n es mayor que tope
+        n es tope
+    fin
+    si n es 0
+        devuelve 0
+    fin
+    bolsa es bolsa_de con t
+    suya es region con (elemento t de mesas) mas desde y n
+    copia_region con suya y 1 y bolsa y 1 y n
+    si van es mayor que n
+        copia_region con bolsa y 1 y bolsa y n mas 1 y van menos n
+    fin
+    elemento t de tcp_recibidos es van menos n
+    devuelve n
+fin
+
+funcion prepara_salida con t y primera y datos
+    si datos es mayor que 0
+        pedida es region con (elemento t de mesas) mas (elemento t de desde_de) y (elemento t de cuantos_de)
+        copia_region con tcp_salida y 1 y pedida y primera y datos
+    fin
+fin
+
+funcion habla_tcp con t
+    sigue es (elemento t de pedido_de) es ABRE_TCP
+    datos es (elemento t de cuantos_de) menos 6
+    hecho es llama_tcp con t y sigue
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    limite es tics mas PLAZO_TCP
+    prepara_salida con t y 7 y datos
+    hecho es empuja_tcp con t y datos
+    si sigue
+        si hecho es menor que 0
+            devuelve suelta_conexion con t y hecho y (no (esta_roto con t))
+        fin
+        elemento t de tcp_sigue es 1
+        al_serie con (nombre_de con t)
+        escribe " abrió una conexión"
+        devuelve 0
+    fin
+    elemento t de tcp_ultimo es tics
+    mientras (elemento t de tcp_fin) es 0 y no (esta_roto con t) y (elemento t de tcp_lleno) es 0 y tics es menor que limite y ((elemento t de tcp_recibidos) es 0 o tics menos (elemento t de tcp_ultimo) es menor que SILENCIO_TCP o (elemento t de tcp_cabe) menos (elemento t de tcp_recibidos) es menor que (elemento t de tcp_mss))
+        espera_tcp con t y tics mas 10
+    fin
+    si (elemento t de tcp_corte) no es igual a SIN_CORTE
+        devuelve suelta_conexion con t y SE_CORTO y verdadero
+    fin
+    n es saca_de_la_bolsa con t y (elemento t de desde_de) y (elemento t de tcp_cabe)
+    si esta_roto con t
+        suelta_conexion con t y SIN_CONEXION y falso
+        si n es 0
             devuelve CERRADO_ALLI
         fin
-        devuelve tcp_recibidos
+        devuelve n
     fin
-    si tcp_fin y no tcp_lleno
-        envia_tcp con BANDERA_FIN mas BANDERA_ACK y tcp_envia y 1 y 0
-        tcp_envia es (tcp_envia mas 1) resto VUELTA_TCP
-        hasta es tics mas TICS_POR_SEGUNDO
-        mientras tics es menor que hasta y tcp_sin_ack no es igual a tcp_envia y no tcp_roto
-            espera_que_llegue con LLEGA_TCP y hasta menos tics
+    bien es falso
+    si (elemento t de tcp_fin) es 1 y (elemento t de tcp_lleno) es 0
+        bien es despide_tcp con t
+    fin
+    suelta_conexion con t y SIN_CONEXION y (no bien)
+    devuelve n
+fin
+
+funcion sigue_abierta con t
+    devuelve (elemento t de tcp_estado) es TCP_ABIERTA y (elemento t de tcp_sigue) es 1
+fin
+
+funcion sirve_recibe con t
+    si (elemento t de tcp_corte) no es igual a SIN_CORTE
+        contesta_red con t y (acaba_conexion con t y SE_CORTO y verdadero)
+        devuelve nada
+    fin
+    habia es elemento t de tcp_recibidos
+    si habia es mayor que 0
+        n es saca_de_la_bolsa con t y (elemento t de desde_de) y (elemento t de cuantos_de)
+        mitad es cociente con CABE_TCP y 2
+        si CABE_TCP menos habia es menor que mitad y CABE_TCP menos habia mas n es mayor o igual que mitad
+            confirma_tcp con t
         fin
-    si no
-        envia_tcp con BANDERA_RST mas BANDERA_ACK y tcp_envia y 1 y 0
+        contesta_red con t y n
+    si no si esta_roto con t
+        contesta_red con t y (acaba_conexion con t y CERRADO_ALLI y falso)
+    si no si (elemento t de tcp_fin) es 1
+        contesta_red con t y 0
+    si no si tics es mayor o igual que elemento t de tcp_limite
+        contesta_red con t y NADIE_CONTESTA
     fin
-    tcp_estado es TCP_NADA
-    tcp_tarea es 0
-    devuelve tcp_recibidos
+fin
+
+funcion sirve_manda con t
+    datos es elemento t de cuantos_de
+    prepara_salida con t y 1 y datos
+    hecho es empuja_tcp con t y datos
+    si hecho es menor que 0
+        hecho es acaba_conexion con t y hecho y (no (esta_roto con t))
+    fin
+    contesta_red con t y hecho
+fin
+
+funcion sirve_cierra con t
+    bien es despide_tcp con t
+    acaba_conexion con t y SIN_CONEXION y (no bien y no (esta_roto con t))
+    contesta_red con t y 0
+fin
+
+funcion sirve_conexion con t
+    pedido es elemento t de pedido_de
+    si no (sigue_abierta con t)
+        contesta_red con t y (elemento t de tcp_queda)
+    si no si pedido es RECIBE_TCP
+        sirve_recibe con t
+    si no si pedido es MANDA_TCP
+        sirve_manda con t
+    si no
+        sirve_cierra con t
+    fin
+fin
+
+funcion es_de_la_abierta con t
+    pedido es elemento t de pedido_de
+    devuelve pedido es RECIBE_TCP o pedido es MANDA_TCP o pedido es CIERRA_TCP
+fin
+
+funcion atiende_cortes
+    comparte hay_cortes y en_reposo
+    en_reposo es verdadero
+    hay_cortes es falso
+    para cada t desde 1 hasta MAX_TAREAS
+        si (elemento t de tcp_corte) no es igual a SIN_CORTE
+            por_que es acaba_conexion con t y SE_CORTO y verdadero
+            si es_de_la_abierta con t
+                contesta_red con t y por_que
+            fin
+        fin
+    fin
+    en_reposo es falso
+fin
+
+funcion bombea_red
+    comparte mira_red_en y en_reposo
+    en_reposo es verdadero
+    vueltas es 0
+    hay_mas es verdadero
+    mientras hay_mas y vueltas es menor que 24
+        van es tramas_recibidas
+        visto es mira_lo_que_llega
+        hay_mas es visto no es igual a LLEGA_NADA o van no es igual a tramas_recibidas
+        vueltas es vueltas mas 1
+    fin
+    cada_cuanto es 10
+    para cada t desde 1 hasta MAX_TAREAS
+        si sigue_abierta con t
+            si (elemento t de estados_tarea) es CON_LA_RED y (elemento t de pedido_de) es RECIBE_TCP
+                sirve_recibe con t
+                cada_cuanto es 1
+            si no si (esta_roto con t) y (elemento t de tcp_recibidos) es 0 y (elemento t de tcp_corte) es SIN_CORTE
+                acaba_conexion con t y CERRADO_ALLI y falso
+            fin
+        fin
+    fin
+    si vueltas es mayor que 1
+        cada_cuanto es 1
+    fin
+    mira_red_en es tics mas cada_cuanto
+    en_reposo es falso
 fin
 
 funcion termina_conexion con t y hecho
-    texto es conexion_de con t
+    texto es conexion_de con t y (elemento t de destino_de)
     al_serie con (nombre_de con t)
     escribe " habló con la red: " sin salto
     escribe hecho
@@ -8687,10 +9132,8 @@ funcion termina_conexion con t y hecho
     si no
         apunta con R_HABLO y texto y (color_de con t) y 0
     fin
-    si (elemento t de estados_tarea) es CON_LA_RED
-        despierta_con con t y hecho
-    fin
     activa_interrupciones
+    contesta_red con t y hecho
 fin
 
 funcion pinta_direccion
@@ -9273,6 +9716,7 @@ funcion red_nueva
         olvida_direccion
     si no
         red_arrancada es 0
+        rompe_conexiones con CORTE_CALLADO
         inventa_mac
     fin
     si habia
@@ -11742,7 +12186,7 @@ funcion dile_sin_clave
 fin
 
 funcion atiende_encargos
-    comparte hay_encargos
+    comparte hay_encargos y sirviendo
     hay_encargos es falso
     si copia_estado no es igual a COPIA_NADA
         si pen_presente y pen_veces no es igual a copia_veces y no invitado
@@ -11752,6 +12196,7 @@ funcion atiende_encargos
         hecho es escribe_pendrive con verdadero
     fin
     para cada t desde 1 hasta MAX_TAREAS
+        sirviendo es t
         si (elemento t de estados_tarea) es CON_EL_DISCO y (elemento t de pedido_de) es ESTRENA
             estrenado es estrena_hecho con t
             si estrenado es 0 y hechos_se_quedan
@@ -11760,9 +12205,7 @@ funcion atiende_encargos
                 si estrenado es 0 y no invitado y pen_estado es PEN_NUEVO
                     dile_sin_clave
                 fin
-                desactiva_interrupciones
-                despierta_con con t y estrenado
-                activa_interrupciones
+                despierta_si_sigue con t y CON_EL_DISCO y estrenado
             fin
         fin
         si (elemento t de estados_tarea) es CON_EL_DISCO y (elemento t de pedido_de) es GUARDA_HECHO
@@ -11787,6 +12230,7 @@ funcion atiende_encargos
             atiende_red con t
         fin
     fin
+    sirviendo es 0
 fin
 
 funcion guarda_de_verdad
@@ -12139,7 +12583,7 @@ funcion pinta_apunte con k
     veces es elemento base mas 6 de apuntes
     nombre es region con apuntes_nombres_en mas (k resto CUPO_REGISTRO) por 32 y (elemento base mas 5 de apuntes)
     destino es nombre
-    si clase es mayor o igual que R_HABLO y clase es menor o igual que R_NEGASTE_RED
+    si clase es R_CORTE o (clase es mayor o igual que R_HABLO y clase es menor o igual que R_NEGASTE_RED)
         sitio_nombre es apuntes_nombres_en mas (k resto CUPO_REGISTRO) por 32
         largo_nombre es elemento base mas 5 de apuntes
         corte es 1
@@ -12280,6 +12724,9 @@ funcion pinta_apunte con k
         pinta con "habló con "
         pinta con destino
         pinta con ": nadie contestó"
+    si no si clase es R_CORTE
+        pinta con "le corté la conexión con "
+        pinta con destino
     si no si clase es R_RED_NEGADA
         pinta_de con "no le dejé hablar con " y ROJO_CLARO
         pinta_de con destino y ROJO_CLARO
@@ -12588,6 +13035,7 @@ funcion bloquea_ya con por_que
         apunta con R_SE_BLOQUEO y "FalOS" y BLANCO y 0
     fin
     vacia_portapapeles con AL_BLOQUEAR
+    rompe_conexiones con CORTE_CON_RST
     ensucia
 fin
 
@@ -12653,7 +13101,7 @@ funcion es_la_buena
 fin
 
 funcion pon_cerrojo
-    comparte modo_clave y para_codigo y para_panico
+    comparte para_codigo y para_panico
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
         si pen_estado es PEN_CERRADO y no pen_abierto_antes
@@ -12678,7 +13126,7 @@ funcion pon_cerrojo
         olvida_lo_escrito
         para_codigo es falso
         para_panico es falso
-        modo_clave es CLAVE_AHORA
+        pasa_al_modo con CLAVE_AHORA
         devuelve nada
     fin
     pinta_linea con "  No guardo tu contraseña: guardo su huella, hecha con Argon2id."
@@ -12686,7 +13134,7 @@ funcion pon_cerrojo
     avisa_mayus
     pinta con "  Contraseña nueva: "
     olvida_lo_escrito
-    modo_clave es CLAVE_NUEVA
+    pasa_al_modo con CLAVE_NUEVA
 fin
 
 funcion orden_bloquea
@@ -12760,6 +13208,7 @@ fin
 funcion guarda_cerrojo
     comparte hay_cerrojo y hay_panico
     fichero es region con clave_en mas 256 y TOPE_CERROJO
+    fichero_dos es region con clave_en mas 384 y TOPE_CERROJO
     i es 1
     para cada letra en MARCA_CERROJO
         elemento i de fichero es letra
@@ -12782,6 +13231,21 @@ funcion guarda_cerrojo
     para cada i desde 1 hasta 32
         elemento 52 mas i de fichero es o_exclusivo con (elemento 52 mas i de fichero) y (elemento i de llave)
     fin
+    si pen_posible
+        copia_region con fichero_dos y 1 y fichero y 1 y 4
+        saca_sal con fichero_dos y 5
+        huella_en con clave_en y 388 y llave
+    fin
+    si bloqueado
+        si estrenada
+            olvida_llave
+        fin
+        para cada i desde 1 hasta TOPE_CERROJO
+            elemento i de fichero es 0
+            elemento i de fichero_dos es 0
+        fin
+        devuelve nada
+    fin
     buzon es nombre_al_buzon con "cerrojo" y ".sis"
     elemento 41 de buzon es 0
     elemento 42 de buzon es TOPE_CERROJO
@@ -12798,6 +13262,7 @@ funcion guarda_cerrojo
         fin
         para cada i desde 1 hasta TOPE_CERROJO
             elemento i de fichero es 0
+            elemento i de fichero_dos es 0
         fin
         fallo_de_disco con respuesta
         pinta_linea con "  No la he guardado, así que todo sigue como estaba."
@@ -12805,12 +13270,11 @@ funcion guarda_cerrojo
     fin
     copia_region con cerrojo y 1 y fichero y 1 y TOPE_CERROJO
     si pen_posible
-        copia_region con cerrojo_dos y 1 y fichero y 1 y 4
-        saca_sal con cerrojo_dos y 5
-        huella_en con cerrojo_en y 132 y llave
+        copia_region con cerrojo_dos y 1 y fichero_dos y 1 y TOPE_CERROJO
     fin
     para cada i desde 1 hasta TOPE_CERROJO
         elemento i de fichero es 0
+        elemento i de fichero_dos es 0
     fin
     hay_cerrojo es verdadero
     si cambio y hay_panico
@@ -13017,7 +13481,7 @@ funcion comprueba_la_clave
 fin
 
 funcion comprueba_la_de_ahora
-    comparte modo_clave y fallos_pen y copia_cortada y para_codigo y ahora_mide y seguidas y espera_hasta
+    comparte fallos_pen y copia_cortada y para_codigo y ahora_mide y seguidas y espera_hasta
     si clave_mide es 0
         pinta_linea con "  Nada cambia."
         acaba_clave
@@ -13042,6 +13506,10 @@ funcion comprueba_la_de_ahora
     fin
     pinta_linea con "  Comprobándola..."
     buena es comprueba_la_clave
+    si bloqueado
+        olvida_lo_escrito
+        devuelve nada
+    fin
     si buena y para_panico
         copia_region con clave_de_ahora y 1 y clave_escrita y 1 y TOPE_CLAVE
         ahora_mide es clave_mide
@@ -13071,12 +13539,12 @@ funcion comprueba_la_de_ahora
         si para_panico
             avisa_mayus
             pinta con "  Contraseña de pánico: "
-            modo_clave es CLAVE_NUEVA
+            pasa_al_modo con CLAVE_NUEVA
             devuelve nada
         fin
         avisa_mayus
         pinta con "  Contraseña nueva: "
-        modo_clave es CLAVE_NUEVA
+        pasa_al_modo con CLAVE_NUEVA
         devuelve nada
     fin
     desactiva_interrupciones
@@ -13103,7 +13571,7 @@ funcion comprueba_la_de_ahora
 fin
 
 funcion abre_cerrojo
-    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta y huellas_hechas
+    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y hay_llave y fallos_pen y copia_cortada y seguidas y espera_hasta y huellas_hechas y hay_encargos
     si clave_mide es 0
         entra_invitado
         vuelve_la_consola
@@ -13261,6 +13729,7 @@ funcion abre_cerrojo
     modo_clave es SIN_CLAVE
     mensaje_cerrojo es NADA_QUE_DECIR
     ultima_actividad es tics
+    hay_encargos es verdadero
     apunta con R_ABRISTE y "FalOS" y BLANCO y 0
     activa_interrupciones
     si pen_estado es PEN_CERRADO
@@ -13310,7 +13779,7 @@ funcion abre_cerrojo
         avisa_mayus
         pinta con "  Contraseña nueva: "
         olvida_lo_escrito
-        modo_clave es CLAVE_NUEVA
+        pasa_al_modo con CLAVE_NUEVA
         ensucia
         devuelve nada
     fin
@@ -13368,6 +13837,15 @@ funcion es_el_panico
     devuelve distinto es 0
 fin
 
+funcion pasa_al_modo con cual
+    comparte modo_clave
+    desactiva_interrupciones
+    si no bloqueado
+        modo_clave es cual
+    fin
+    activa_interrupciones
+fin
+
 funcion olvida_la_de_ahora
     comparte ahora_mide y para_panico
     para cada i desde 1 hasta TOPE_CLAVE
@@ -13381,7 +13859,7 @@ funcion olvida_la_de_ahora
 fin
 
 funcion pide_el_panico
-    comparte modo_clave y para_codigo y para_panico
+    comparte para_codigo y para_panico
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
         pinta_linea con ""
@@ -13406,7 +13884,7 @@ funcion pide_el_panico
     olvida_lo_escrito
     para_codigo es falso
     para_panico es verdadero
-    modo_clave es CLAVE_AHORA
+    pasa_al_modo con CLAVE_AHORA
 fin
 
 funcion guarda_panico
@@ -13491,7 +13969,7 @@ funcion olvida_lo_del_pen
 fin
 
 funcion entra_de_cero
-    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero y pen_abierto_antes
+    comparte se_apaga_en y bloqueado y modo_clave y mensaje_cerrojo y malas y cortado y ultima_actividad y apuntados y consola_olvida y foco y agarrada y hay_rescate y pen_estado y pen_seq y pen_ranura y intentos_vistos y salio_a y volvio_a y copia_cortada y hay_letrero y pen_abierto_antes y hay_encargos
     para cada i desde 5 hasta TOPE_CERROJO
         elemento i de cerrojo es elemento 80 mas i de panico
         elemento i de cerrojo_dos es elemento 80 mas i de panico_dos
@@ -13566,6 +14044,7 @@ funcion entra_de_cero
     salio_a es 0 menos 1
     volvio_a es 0 menos 1
     ultima_actividad es tics
+    hay_encargos es verdadero
     apunta con R_ABRISTE y "FalOS" y BLANCO y 0
     activa_interrupciones
     lee_siempre
@@ -13641,7 +14120,7 @@ funcion es_el_codigo
 fin
 
 funcion pide_el_codigo
-    comparte modo_clave y para_codigo y para_panico
+    comparte para_codigo y para_panico
     si invitado
         pinta_linea con "  En modo invitado no se toca la contraseña."
         pinta_linea con ""
@@ -13665,7 +14144,7 @@ funcion pide_el_codigo
     olvida_lo_escrito
     para_codigo es verdadero
     para_panico es falso
-    modo_clave es CLAVE_AHORA
+    pasa_al_modo con CLAVE_AHORA
 fin
 
 funcion haz_el_codigo
@@ -14157,7 +14636,7 @@ funcion inventa_la_clave
 fin
 
 funcion termina_clave
-    comparte modo_clave y primera_mide y clave_mide
+    comparte primera_mide y clave_mide
     si modo_clave es CLAVE_ABRE
         abre_cerrojo
         devuelve nada
@@ -14183,7 +14662,7 @@ funcion termina_clave
         pinta_linea con "  Si prefieres otra, Intro sin escribir nada y no cambio nada."
         avisa_mayus
         pinta con "  Repítela: "
-        modo_clave es CLAVE_REPITE
+        pasa_al_modo con CLAVE_REPITE
         devuelve nada
     fin
     si clave_mide es 0
@@ -14211,10 +14690,9 @@ funcion termina_clave
 fin
 
 funcion acaba_clave
-    comparte modo_clave
     olvida_lo_escrito
     olvida_la_de_ahora
-    modo_clave es SIN_CLAVE
+    pasa_al_modo con SIN_CLAVE
     pinta_linea con ""
     vuelve_la_consola
 fin
@@ -14268,7 +14746,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 49"
+    pinta con "día 50"
     pon_color con GRIS y NEGRO
 fin
 

@@ -1,0 +1,96 @@
+SALIR es 0
+DUERME es 4
+ESCUCHA es 6
+TROZO_DE_PROGRAMA es 21
+ESTRENA es 22
+TROZO_DE_CODIGO es 23
+LEE_CODIGO es 24
+ULTIMA es 40
+MESA es 807395328
+DONDE_VAN es 805306368
+MAGIA es 20071938299543878
+RELLENO es 90
+MAXIMO es 9223372036854775807
+
+caja es region con MESA y 4096
+palabras es region con MESA y 9 y 8
+elemento 1 de palabras es 0 menos MAXIMO menos 1
+elemento 2 de palabras es 0 menos MAXIMO
+elemento 3 de palabras es 0 menos 4096
+elemento 4 de palabras es 0 menos 1
+elemento 5 de palabras es 4096
+elemento 6 de palabras es 4294967296
+elemento 7 de palabras es 4611686018427387904
+elemento 8 de palabras es MAXIMO menos 1
+elemento 9 de palabras es MAXIMO
+
+funcion pon_nombre
+    i es 1
+    para cada letra en "golpe"
+        elemento i de caja es letra
+        i es i mas 1
+    fin
+fin
+
+funcion cambia_golpe con paginas
+    elemento 1 de palabras es MAGIA
+    elemento 2 de palabras es DONDE_VAN mas 32
+    elemento 3 de palabras es 4096
+    elemento 4 de palabras es 4096
+    llama_al_sistema con TROZO_DE_PROGRAMA y 0 y 4096
+    para cada i desde 1 hasta 4096
+        elemento i de caja es RELLENO
+    fin
+    repite paginas veces
+        llama_al_sistema con TROZO_DE_CODIGO y 0 y 4096
+    fin
+    pon_nombre
+    llama_al_sistema con ESTRENA y 0 y 5
+fin
+
+funcion pide_y_suelta
+    repite 300 veces
+        llama_al_sistema con TROZO_DE_PROGRAMA y 0 y 4096
+        llama_al_sistema con TROZO_DE_PROGRAMA y 0 y 0
+    fin
+fin
+
+funcion mira_el_codigo
+    para cada trozo desde 0 hasta 7
+        pon_nombre
+        n es llama_al_sistema con LEE_CODIGO y trozo y 5
+        ajenos es 0
+        i es 1
+        mientras i es menor o igual que n
+            si (elemento i de caja) no es igual a RELLENO
+                ajenos es ajenos mas 1
+            fin
+            i es i mas 1
+        fin
+        si ajenos es mayor que 0
+            escribe "me han dado bytes de otro: " sin salto
+            escribe ajenos
+        fin
+    fin
+fin
+
+para cada llamada desde 1 hasta ULTIMA
+    si llamada no es igual a DUERME y llamada no es igual a ESCUCHA
+        para cada i desde 1 hasta 9
+            para cada k desde 1 hasta 9
+                llama_al_sistema con llamada y (elemento i de palabras) y (elemento k de palabras)
+                llama_al_sistema con llamada y (elemento i de palabras) y 1
+            fin
+        fin
+    fin
+fin
+escribe "He hecho todas las llamadas con números imposibles."
+escribe "Ahora cambio un programa mientras lo leo."
+
+mientras verdadero
+    cambia_golpe con 8
+    mira_el_codigo
+    cambia_golpe con 1
+    mira_el_codigo
+    pide_y_suelta
+fin

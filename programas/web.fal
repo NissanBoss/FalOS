@@ -1,15 +1,228 @@
 DUERME es 4
-CONECTA es 17
-CONECTA_TCP es 26
-PON_LETRA es 1
+LEE_TECLA es 11
 PIDE_VENTANA es 12
-MESA es 807395328
+PON_CASILLA es 13
+PIDE_MEMORIA es 16
+CONECTA es 17
+ABRE_TCP es 27
+RECIBE_TCP es 29
+CIERRA_TCP es 30
 NEGADO es 0 menos 10
+NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
-SITIO_WEB es "fal-lang.org"
+CORTADO es 0 menos 24
 
+TECLA_INTRO es 256
+TECLA_BORRA es 257
+TECLA_FIN es 261
+TECLA_INICIO es 260
+TECLA_ARRIBA es 263
+TECLA_ABAJO es 264
+
+COLUMNAS es 60
+RENGLONES es 18
+PRIMERO es 4
+A_LA_VISTA es 14
+CABEN es 58
+CUPO_DIRECCION es 200
+CUPO_PAGINA es 1048576
+CUPO_LINEAS es 8000
+
+GRIS es 7
+GRIS_OSCURO es 8
+VERDE_CLARO es 10
+CIAN_CLARO es 11
+ROJO_CLARO es 12
+AMARILLO es 14
+BLANCO es 15
+
+MESA es 807395328
 caja es region con MESA y 4096
 sitio es 0
+grande es llama_al_sistema con PIDE_MEMORIA
+traido es region con grande y CUPO_PAGINA
+folio es region con grande mas CUPO_PAGINA y CUPO_LINEAS por CABEN
+tintas es region con grande mas CUPO_PAGINA mas 512000 y CUPO_LINEAS por CABEN
+palabra es region con grande mas CUPO_PAGINA mas 1024000 y CABEN
+direccion es region con grande mas CUPO_PAGINA mas 1024100 y CUPO_DIRECCION
+etiqueta es region con grande mas CUPO_PAGINA mas 1024400 y 12
+largo_etiqueta es 0
+largo_direccion es 0
+servidor_mide es 0
+camino es 0
+puerto es 80
+traidos es 0
+lineas es 0
+van_en_linea es 0
+van_en_palabra es 0
+falta_hueco es falso
+tinta es GRIS
+arriba es 0
+
+funcion pon con renglon y columna y color y letra
+    llama_al_sistema con PON_CASILLA y renglon por 256 mas columna y color por 256 mas letra
+fin
+
+funcion en_437 con punto
+    si punto es menor que 128
+        devuelve punto
+    fin
+    si punto es 225
+        devuelve 160
+    si no si punto es 233
+        devuelve 130
+    si no si punto es 237
+        devuelve 161
+    si no si punto es 243
+        devuelve 162
+    si no si punto es 250
+        devuelve 163
+    si no si punto es 241
+        devuelve 164
+    si no si punto es 209
+        devuelve 165
+    si no si punto es 252
+        devuelve 129
+    si no si punto es 220
+        devuelve 154
+    si no si punto es 191
+        devuelve 168
+    si no si punto es 161
+        devuelve 173
+    si no si punto es 201
+        devuelve 144
+    si no si punto es 193
+        devuelve 65
+    si no si punto es 205
+        devuelve 73
+    si no si punto es 211
+        devuelve 79
+    si no si punto es 218
+        devuelve 85
+    si no si punto es 231
+        devuelve 135
+    si no si punto es 224
+        devuelve 133
+    si no si punto es 232
+        devuelve 138
+    si no si punto es 242
+        devuelve 149
+    si no si punto es 226
+        devuelve 131
+    si no si punto es 234
+        devuelve 136
+    si no si punto es 228
+        devuelve 132
+    si no si punto es 246
+        devuelve 148
+    si no si punto es 171
+        devuelve 174
+    si no si punto es 187
+        devuelve 175
+    si no si punto es 176
+        devuelve 248
+    si no si punto es 183
+        devuelve 250
+    si no si punto es 160
+        devuelve 32
+    si no si punto es 8216 o punto es 8217
+        devuelve 39
+    si no si punto es 8220 o punto es 8221
+        devuelve 34
+    si no si punto es 8211 o punto es 8212
+        devuelve 45
+    si no si punto es 8226
+        devuelve 250
+    fin
+    devuelve 63
+fin
+
+funcion texto_en con renglon y columna y texto y color
+    c es columna
+    antes es 0
+    para cada letra en texto
+        si letra es 194 o letra es 195
+            antes es letra
+        si no
+            si antes no es igual a 0
+                letra es en_437 con (antes menos 192) por 64 mas letra menos 128
+                antes es 0
+            fin
+            si c es menor que COLUMNAS
+                pon con renglon y c y color y letra
+            fin
+            c es c mas 1
+        fin
+    fin
+    devuelve c
+fin
+
+funcion limpia_renglon con renglon
+    para cada c desde 1 hasta COLUMNAS
+        pon con renglon y c y GRIS y 32
+    fin
+fin
+
+funcion di con texto y color
+    limpia_renglon con 2
+    devuelve texto_en con 2 y 2 y texto y color
+fin
+
+funcion numero_en con renglon y columna y n y color
+    tope es 1
+    mientras tope por 10 es menor o igual que n
+        tope es tope por 10
+    fin
+    mientras tope es mayor que 0
+        pon con renglon y columna y color y 48 mas (cociente con n y tope) resto 10
+        tope es cociente con tope y 10
+        columna es columna mas 1
+    fin
+    devuelve columna
+fin
+
+funcion pinta_la_direccion
+    limpia_renglon con 1
+    c es texto_en con 1 y 2 y "http://" y GRIS_OSCURO
+    desde es 1
+    si largo_direccion es mayor que 48
+        desde es largo_direccion menos 47
+    fin
+    i es desde
+    mientras i es menor o igual que largo_direccion
+        pon con 1 y c y BLANCO y (elemento i de direccion)
+        c es c mas 1
+        i es i mas 1
+    fin
+    pon con 1 y c y CIAN_CLARO y 95
+fin
+
+funcion pinta_la_pagina
+    i es 0
+    mientras i es menor que A_LA_VISTA
+        linea es arriba mas i
+        base es linea por CABEN
+        para cada c desde 1 hasta CABEN
+            si linea es menor que lineas y (elemento base mas c de folio) no es igual a 0
+                pon con PRIMERO mas i y c mas 1 y (elemento base mas c de tintas) y (elemento base mas c de folio)
+            si no
+                pon con PRIMERO mas i y c mas 1 y GRIS y 32
+            fin
+        fin
+        i es i mas 1
+    fin
+    limpia_renglon con RENGLONES
+    si lineas es mayor que A_LA_VISTA
+        ultima es arriba mas A_LA_VISTA
+        si ultima es mayor que lineas
+            ultima es lineas
+        fin
+        c es texto_en con RENGLONES y 2 y "Flechas para bajar y subir. Línea " y GRIS_OSCURO
+        c es numero_en con RENGLONES y c y ultima y GRIS_OSCURO
+        c es texto_en con RENGLONES y c y " de " y GRIS_OSCURO
+        numero_en con RENGLONES y c y lineas y GRIS_OSCURO
+    fin
+fin
 
 funcion mete con valor
     comparte sitio
@@ -23,17 +236,113 @@ funcion mete_texto con texto
     fin
 fin
 
-funcion mete_etiqueta con texto
-    mete con largo de texto
-    mete_texto con texto
+funcion fin_de_renglon
+    mete con 13
+    mete con 10
+fin
+
+funcion minuscula con letra
+    si letra es mayor o igual que 65 y letra es menor o igual que 90
+        devuelve letra mas 32
+    fin
+    devuelve letra
+fin
+
+funcion empieza_por con donde y desde y hasta y texto
+    i es desde
+    para cada letra en texto
+        si i es mayor que hasta
+            devuelve falso
+        fin
+        si (minuscula con (elemento i de donde)) no es igual a letra
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion quita_del_principio con cuantas
+    comparte largo_direccion
+    i es 1
+    mientras i mas cuantas es menor o igual que largo_direccion
+        elemento i de direccion es elemento i mas cuantas de direccion
+        i es i mas 1
+    fin
+    largo_direccion es largo_direccion menos cuantas
+fin
+
+funcion parte_la_direccion
+    comparte servidor_mide y camino y puerto
+    i es 1
+    puerto es 80
+    mientras i es menor o igual que largo_direccion y (elemento i de direccion) no es igual a 47 y (elemento i de direccion) no es igual a 58
+        letra es minuscula con (elemento i de direccion)
+        si no ((letra es mayor o igual que 97 y letra es menor o igual que 122) o (letra es mayor o igual que 48 y letra es menor o igual que 57) o letra es 45 o letra es 46)
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    servidor_mide es i menos 1
+    si servidor_mide es 0 o servidor_mide es mayor que 120
+        devuelve falso
+    fin
+    si i es menor o igual que largo_direccion y (elemento i de direccion) es 58
+        puerto es 0
+        i es i mas 1
+        mientras i es menor o igual que largo_direccion y (elemento i de direccion) no es igual a 47
+            letra es elemento i de direccion
+            si letra es menor que 48 o letra es mayor que 57
+                devuelve falso
+            fin
+            puerto es puerto por 10 mas letra menos 48
+            si puerto es mayor que 65535
+                devuelve falso
+            fin
+            i es i mas 1
+        fin
+        si puerto es 0
+            devuelve falso
+        fin
+    fin
+    camino es i
+    devuelve verdadero
+fin
+
+funcion ip_escrita
+    ip es 0
+    parte es 0
+    cifras es 0
+    puntos es 0
+    para cada i desde 1 hasta servidor_mide
+        letra es elemento i de direccion
+        si letra es 46 y cifras es mayor que 0
+            ip es ip por 256 mas parte
+            parte es 0
+            cifras es 0
+            puntos es puntos mas 1
+        si no si letra es mayor o igual que 48 y letra es menor o igual que 57
+            parte es parte por 10 mas letra menos 48
+            cifras es cifras mas 1
+            si parte es mayor que 255 o cifras es mayor que 3
+                devuelve 0
+            fin
+        si no
+            devuelve 0
+        fin
+    fin
+    si puntos no es igual a 3 o cifras es 0
+        devuelve 0
+    fin
+    devuelve ip por 256 mas parte
 fin
 
 funcion dos_de con donde
     devuelve (elemento donde de caja) por 256 mas elemento donde mas 1 de caja
 fin
 
-funcion salta_nombre con donde
-    mientras (elemento donde de caja) no es igual a 0
+funcion salta_nombre con donde y llegan
+    mientras donde es menor que llegan y (elemento donde de caja) no es igual a 0
         si (elemento donde de caja) es mayor o igual que 192
             devuelve donde mas 2
         fin
@@ -42,37 +351,7 @@ funcion salta_nombre con donde
     devuelve donde mas 1
 fin
 
-funcion pinta_renglon con desde y hasta
-    i es desde
-    mientras i es menor o igual que hasta y (elemento i de caja) no es igual a 13 y (elemento i de caja) no es igual a 10
-        llama_al_sistema con PON_LETRA y (elemento i de caja)
-        i es i mas 1
-    fin
-    escribe ""
-fin
-
-funcion empieza_por con desde y hasta y texto
-    i es desde
-    para cada letra en texto
-        si i es mayor que hasta
-            devuelve falso
-        fin
-        suya es elemento i de caja
-        si suya es mayor o igual que 97 y suya es menor o igual que 122
-            suya es suya menos 32
-        fin
-        si letra es mayor o igual que 97 y letra es menor o igual que 122
-            letra es letra menos 32
-        fin
-        si suya no es igual a letra
-            devuelve falso
-        fin
-        i es i mas 1
-    fin
-    devuelve verdadero
-fin
-
-funcion busca_la_ip
+funcion pregunta_al_dns
     comparte sitio
     sitio es 0
     repite 5 veces
@@ -88,94 +367,585 @@ funcion busca_la_ip
     repite 6 veces
         mete con 0
     fin
-    mete_etiqueta con "fal-lang"
-    mete_etiqueta con "org"
+    i es 1
+    mientras i es menor o igual que servidor_mide
+        j es i
+        mientras j es menor o igual que servidor_mide y (elemento j de direccion) no es igual a 46
+            j es j mas 1
+        fin
+        mide es j menos i
+        si mide es 0 o mide es mayor que 63
+            devuelve 0
+        fin
+        mete con mide
+        mientras i es menor que j
+            mete con (elemento i de direccion)
+            i es i mas 1
+        fin
+        i es j mas 1
+    fin
     mete con 0
     mete con 0
     mete con 1
     mete con 0
     mete con 1
     llegan es llama_al_sistema con CONECTA y 0 y sitio
-    si llegan es menor que 12
+    si llegan es menor que 0
         devuelve llegan
     fin
+    si llegan es menor que 12
+        devuelve 0
+    fin
+    si (elemento 1 de caja) no es igual a 87 o (elemento 2 de caja) no es igual a 69
+        devuelve 0
+    fin
     respuestas es dos_de con 7
-    donde es (salta_nombre con 13) mas 4
-    para cada r desde 1 hasta respuestas
-        donde es salta_nombre con donde
+    donde es (salta_nombre con 13 y llegan) mas 4
+    r es 0
+    mientras r es menor que respuestas y donde mas 11 es menor o igual que llegan
+        donde es salta_nombre con donde y llegan
+        si donde mas 13 es mayor que llegan
+            devuelve 0
+        fin
         clase es dos_de con donde
         mide es dos_de con donde mas 8
         donde es donde mas 10
-        si clase es 1 y mide es 4 y donde mas 3 es menor o igual que llegan
-            devuelve donde
+        si clase es 1 y mide es 4
+            devuelve (dos_de con donde) por 65536 mas dos_de con donde mas 2
         fin
         donde es donde mas mide
+        r es r mas 1
     fin
     devuelve 0
 fin
 
-llama_al_sistema con PIDE_VENTANA y 56 y 9
-escribe "pregunto al DNS por " sin salto
-escribe SITIO_WEB
-donde es busca_la_ip
-si donde es NEGADO
-    escribe "no me dejas preguntar al DNS"
-si no si donde es menor o igual que 0
-    escribe "el DNS no sabe donde esta"
-si no
-    a es elemento donde de caja
-    b es elemento donde mas 1 de caja
-    c es elemento donde mas 2 de caja
-    d es elemento donde mas 3 de caja
-    escribe "esta en " sin salto
-    escribe a sin salto
-    escribe "." sin salto
-    escribe b sin salto
-    escribe "." sin salto
-    escribe c sin salto
-    escribe "." sin salto
-    escribe d
-    sitio es 0
-    mete con a
-    mete con b
-    mete con c
-    mete con d
-    mete con 0
-    mete con 80
-    mete_texto con "GET / HTTP/1.0"
-    mete con 13
-    mete con 10
-    mete_texto con "Host: "
-    mete_texto con SITIO_WEB
-    mete con 13
-    mete con 10
-    mete con 13
-    mete con 10
-    escribe "le pido la portada por TCP, puerto 80"
-    llegan es llama_al_sistema con CONECTA_TCP y 0 y sitio
-    si llegan es NEGADO
-        escribe "no me dejas conectarme"
-    si no si llegan es CERRADO_ALLI
-        escribe "el puerto 80 esta cerrado"
-    si no si llegan es menor o igual que 0
-        escribe "no contesta: " sin salto
-        escribe llegan
-    si no
-        escribe "llegan " sin salto
-        escribe llegan sin salto
-        escribe " bytes:"
-        pinta_renglon con 1 y llegan
-        i es 1
-        mientras i es menor que llegan
-            si (elemento i de caja) es 10
-                si empieza_por con i mas 1 y llegan y "location:"
-                    pinta_renglon con i mas 1 y llegan
-                fin
-            fin
-            i es i mas 1
+funcion linea_nueva
+    comparte lineas y van_en_linea y falta_hueco
+    si lineas es menor que CUPO_LINEAS menos 1
+        lineas es lineas mas 1
+    fin
+    van_en_linea es 0
+    falta_hueco es falso
+fin
+
+funcion suelta_la_palabra
+    comparte van_en_linea y van_en_palabra y falta_hueco
+    si van_en_palabra es 0
+        devuelve nada
+    fin
+    hueco es 0
+    si falta_hueco y van_en_linea es mayor que 0
+        hueco es 1
+    fin
+    si van_en_linea mas hueco mas van_en_palabra es mayor que CABEN
+        linea_nueva
+        hueco es 0
+    fin
+    base es lineas por CABEN
+    si hueco es 1
+        van_en_linea es van_en_linea mas 1
+        elemento base mas van_en_linea de folio es 32
+        elemento base mas van_en_linea de tintas es tinta
+    fin
+    para cada i desde 1 hasta van_en_palabra
+        van_en_linea es van_en_linea mas 1
+        elemento base mas van_en_linea de folio es elemento i de palabra
+        elemento base mas van_en_linea de tintas es tinta
+    fin
+    van_en_palabra es 0
+    falta_hueco es falso
+fin
+
+funcion escribe_letra con letra
+    comparte van_en_palabra y falta_hueco
+    si letra es menor o igual que 32
+        suelta_la_palabra
+        falta_hueco es verdadero
+        devuelve nada
+    fin
+    si van_en_palabra es CABEN
+        suelta_la_palabra
+    fin
+    van_en_palabra es van_en_palabra mas 1
+    elemento van_en_palabra de palabra es letra
+fin
+
+funcion otro_parrafo con con_hueco
+    suelta_la_palabra
+    si van_en_linea es mayor que 0
+        linea_nueva
+    fin
+    si con_hueco y lineas es mayor que 0
+        base es (lineas menos 1) por CABEN
+        si (elemento base mas 1 de folio) no es igual a 0
+            linea_nueva
         fin
     fin
 fin
+
+funcion lee_etiqueta con i y hasta
+    comparte largo_etiqueta
+    largo_etiqueta es 0
+    mientras i es menor o igual que hasta y largo_etiqueta es menor que 12
+        letra es minuscula con (elemento i de traido)
+        si no ((letra es mayor o igual que 97 y letra es menor o igual que 122) o (letra es mayor o igual que 48 y letra es menor o igual que 57))
+            devuelve nada
+        fin
+        largo_etiqueta es largo_etiqueta mas 1
+        elemento largo_etiqueta de etiqueta es letra
+        i es i mas 1
+    fin
+fin
+
+funcion es_una_de con marcas
+    j es 1
+    va_bien es verdadero
+    para cada letra en marcas
+        si letra es 32
+            si va_bien y j menos 1 es largo_etiqueta
+                devuelve verdadero
+            fin
+            j es 1
+            va_bien es verdadero
+        si no
+            si j es mayor que largo_etiqueta
+                va_bien es falso
+            si no si (elemento j de etiqueta) no es igual a letra
+                va_bien es falso
+            fin
+            j es j mas 1
+        fin
+    fin
+    devuelve falso
+fin
+
+funcion busca con desde y hasta y texto
+    i es desde
+    mientras i es menor o igual que hasta
+        si empieza_por con traido y i y hasta y texto
+            devuelve i
+        fin
+        i es i mas 1
+    fin
+    devuelve hasta mas 1
+fin
+
+funcion atiende_marca con i y hasta
+    comparte tinta
+    cierra es (elemento i de traido) es 47
+    si cierra
+        i es i mas 1
+    fin
+    lee_etiqueta con i y hasta
+    si es_una_de con "a "
+        suelta_la_palabra
+        tinta es CIAN_CLARO
+        si cierra
+            tinta es GRIS
+        fin
+    si no si es_una_de con "h1 h2 h3 h4 h5 h6 "
+        otro_parrafo con verdadero
+        tinta es BLANCO
+        si cierra
+            tinta es GRIS
+        fin
+    si no si es_una_de con "li dt "
+        otro_parrafo con falso
+        si no cierra
+            escribe_letra con 45
+            escribe_letra con 32
+        fin
+    si no si es_una_de con "p ul ol dl table pre hr blockquote "
+        otro_parrafo con verdadero
+    si no si es_una_de con "br div tr dd section article header footer nav main "
+        otro_parrafo con falso
+    si no si es_una_de con "td th "
+        escribe_letra con 32
+    fin
+fin
+
+funcion entidad con i y hasta
+    fin_entidad es i mas 1
+    mientras fin_entidad es menor o igual que hasta y fin_entidad es menor que i mas 10 y (elemento fin_entidad de traido) no es igual a 59
+        fin_entidad es fin_entidad mas 1
+    fin
+    si fin_entidad es mayor que hasta o fin_entidad es i mas 10
+        escribe_letra con 38
+        devuelve i mas 1
+    fin
+    i es i mas 1
+    si empieza_por con traido y i y hasta y "amp;"
+        escribe_letra con 38
+    si no si empieza_por con traido y i y hasta y "lt;"
+        escribe_letra con 60
+    si no si empieza_por con traido y i y hasta y "gt;"
+        escribe_letra con 62
+    si no si empieza_por con traido y i y hasta y "quot;"
+        escribe_letra con 34
+    si no si empieza_por con traido y i y hasta y "nbsp;"
+        escribe_letra con 32
+    si no si (elemento i de traido) es 35
+        n es 0
+        j es i mas 1
+        mientras j es menor que fin_entidad
+            cifra es elemento j de traido
+            si cifra es mayor o igual que 48 y cifra es menor o igual que 57
+                n es n por 10 mas cifra menos 48
+            fin
+            j es j mas 1
+        fin
+        escribe_letra con (en_437 con n)
+    si no
+        escribe_letra con 63
+    fin
+    devuelve fin_entidad mas 1
+fin
+
+funcion sigue_utf8 con i y hasta
+    si i es mayor que hasta
+        devuelve falso
+    fin
+    devuelve (elemento i de traido) es mayor o igual que 128 y (elemento i de traido) es menor que 192
+fin
+
+funcion letra_rara con i y hasta
+    uno es elemento i de traido
+    si uno es mayor o igual que 194 y uno es menor que 224 y (sigue_utf8 con i mas 1 y hasta)
+        escribe_letra con (en_437 con (uno menos 192) por 64 mas (elemento i mas 1 de traido) menos 128)
+        devuelve i mas 2
+    fin
+    si uno es mayor o igual que 224 y uno es menor que 240 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta)
+        escribe_letra con (en_437 con (uno menos 224) por 4096 mas ((elemento i mas 1 de traido) menos 128) por 64 mas (elemento i mas 2 de traido) menos 128)
+        devuelve i mas 3
+    fin
+    si uno es mayor o igual que 240 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta) y (sigue_utf8 con i mas 3 y hasta)
+        escribe_letra con 63
+        devuelve i mas 4
+    fin
+    escribe_letra con (en_437 con uno)
+    devuelve i mas 1
+fin
+
+funcion compon con desde y hasta y es_html
+    comparte lineas y van_en_linea y van_en_palabra y falta_hueco y tinta y arriba
+    i es 1
+    mientras i es menor o igual que CUPO_LINEAS por CABEN
+        elemento i de folio es 0
+        i es i mas 1
+    fin
+    lineas es 0
+    van_en_linea es 0
+    van_en_palabra es 0
+    falta_hueco es falso
+    tinta es GRIS
+    arriba es 0
+    i es desde
+    mientras i es menor o igual que hasta
+        letra es elemento i de traido
+        si letra es 60 y es_html
+            si empieza_por con traido y i mas 1 y hasta y "script"
+                i es (busca con i y hasta y "</script") mas 1
+            si no si empieza_por con traido y i mas 1 y hasta y "style"
+                i es (busca con i y hasta y "</style") mas 1
+            si no si empieza_por con traido y i mas 1 y hasta y "title"
+                i es (busca con i y hasta y "</title") mas 1
+            si no si empieza_por con traido y i y hasta y "<!--"
+                i es (busca con i y hasta y "-->") mas 1
+            si no si i es menor que hasta
+                atiende_marca con i mas 1 y hasta
+            fin
+            mientras i es menor o igual que hasta y (elemento i de traido) no es igual a 62
+                i es i mas 1
+            fin
+            i es i mas 1
+        si no si letra es 38 y es_html
+            i es entidad con i y hasta
+        si no si letra es mayor o igual que 128
+            i es letra_rara con i y hasta
+        si no si letra es 10 y no es_html
+            suelta_la_palabra
+            linea_nueva
+            i es i mas 1
+        si no
+            escribe_letra con letra
+            i es i mas 1
+        fin
+    fin
+    suelta_la_palabra
+    si van_en_linea es mayor que 0
+        linea_nueva
+    fin
+fin
+
+funcion fin_de_cabecera
+    i es 1
+    mientras i mas 1 es menor o igual que traidos
+        si (elemento i de traido) es 10
+            si (elemento i mas 1 de traido) es 10
+                devuelve i mas 1
+            fin
+            si i mas 2 es menor o igual que traidos y (elemento i mas 1 de traido) es 13 y (elemento i mas 2 de traido) es 10
+                devuelve i mas 2
+            fin
+        fin
+        i es i mas 1
+    fin
+    devuelve 0
+fin
+
+funcion busca_cabecera con hasta y texto
+    i es 1
+    mientras i es menor que hasta
+        si (elemento i de traido) es 10
+            si empieza_por con traido y i mas 1 y hasta y texto
+                i es i mas 1 mas largo de texto
+                mientras i es menor que hasta y (elemento i de traido) es 32
+                    i es i mas 1
+                fin
+                devuelve i
+            fin
+        fin
+        i es i mas 1
+    fin
+    devuelve 0
+fin
+
+funcion numero_leido con i
+    si i es 0
+        devuelve 0 menos 1
+    fin
+    n es 0
+    mientras (elemento i de traido) es mayor o igual que 48 y (elemento i de traido) es menor o igual que 57
+        n es n por 10 mas (elemento i de traido) menos 48
+        si n es mayor que CUPO_PAGINA
+            devuelve CUPO_PAGINA
+        fin
+        i es i mas 1
+    fin
+    devuelve n
+fin
+
+funcion trae_la_pagina con ip
+    comparte sitio y traidos
+    sitio es 0
+    traidos es 0
+    mete con cociente con ip y 16777216
+    mete con (cociente con ip y 65536) resto 256
+    mete con (cociente con ip y 256) resto 256
+    mete con ip resto 256
+    mete con cociente con puerto y 256
+    mete con puerto resto 256
+    mete_texto con "GET "
+    si camino es mayor que largo_direccion
+        mete con 47
+    fin
+    i es camino
+    mientras i es menor o igual que largo_direccion
+        mete con (elemento i de direccion)
+        i es i mas 1
+    fin
+    mete_texto con " HTTP/1.0"
+    fin_de_renglon
+    mete_texto con "Host: "
+    para cada i desde 1 hasta camino menos 1
+        mete con (elemento i de direccion)
+    fin
+    fin_de_renglon
+    fin_de_renglon
+    hecho es llama_al_sistema con ABRE_TCP y 0 y sitio
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    cabecera es 0
+    faltan es 0 menos 1
+    mientras verdadero
+        n es llama_al_sistema con RECIBE_TCP y 0 y 4096
+        si n es menor que 0 y traidos es 0
+            devuelve n
+        fin
+        si n es menor o igual que 0
+            llama_al_sistema con CIERRA_TCP
+            devuelve n
+        fin
+        si n es mayor que CUPO_PAGINA menos traidos
+            n es CUPO_PAGINA menos traidos
+        fin
+        si n es mayor que 0
+            copia_region con traido y traidos mas 1 y caja y 1 y n
+            traidos es traidos mas n
+        fin
+        c es di con "Llegan " y AMARILLO
+        c es numero_en con 2 y c y traidos y AMARILLO
+        texto_en con 2 y c y " bytes..." y AMARILLO
+        si cabecera es 0
+            cabecera es fin_de_cabecera
+            si cabecera es mayor que 0
+                faltan es numero_leido con (busca_cabecera con cabecera y "content-length:")
+            fin
+        fin
+        si traidos es CUPO_PAGINA o (faltan es mayor o igual que 0 y traidos es mayor o igual que cabecera mas faltan)
+            llama_al_sistema con CIERRA_TCP
+            devuelve 0
+        fin
+    fin
+fin
+
+funcion muda_la_direccion con donde y hasta
+    comparte largo_direccion
+    largo_direccion es 0
+    i es donde
+    mientras i es menor que hasta y (elemento i de traido) es mayor que 32 y (elemento i de traido) es menor que 127 y largo_direccion es menor que CUPO_DIRECCION
+        largo_direccion es largo_direccion mas 1
+        elemento largo_direccion de direccion es elemento i de traido
+        i es i mas 1
+    fin
+fin
+
+funcion ensena_lo_traido con como_acabo
+    cabecera es fin_de_cabecera
+    si cabecera es 0 o no (empieza_por con traido y 1 y traidos y "http/")
+        di con "Eso no es una página web." y ROJO_CLARO
+        devuelve nada
+    fin
+    codigo es numero_leido con 10
+    a_donde es busca_cabecera con cabecera y "location:"
+    si codigo es mayor o igual que 300 y codigo es menor que 400 y a_donde es mayor que 0
+        si empieza_por con traido y a_donde y cabecera y "https:"
+            di con "Solo se sirve cifrada (https), y eso aún no lo sé abrir." y AMARILLO
+        si no si empieza_por con traido y a_donde y cabecera y "http://"
+            muda_la_direccion con a_donde mas 7 y cabecera
+            pinta_la_direccion
+            di con "Se ha mudado ahí. Pulsa intro para ir." y AMARILLO
+        si no
+            di con "Se ha mudado, y no entiendo a dónde." y AMARILLO
+        fin
+    si no
+        color es VERDE_CLARO
+        si codigo es mayor o igual que 400
+            color es ROJO_CLARO
+        fin
+        c es di con "Contesta " y color
+        c es numero_en con 2 y c y codigo y color
+        c es texto_en con 2 y c y ", " y color
+        c es numero_en con 2 y c y traidos y color
+        si como_acabo es CORTADO
+            texto_en con 2 y c y " bytes. Cortada al bloquear." y AMARILLO
+        si no si como_acabo es menor que 0
+            texto_en con 2 y c y " bytes, y se quedó a medias." y AMARILLO
+        si no si traidos es CUPO_PAGINA
+            texto_en con 2 y c y " bytes, y más no me caben." y AMARILLO
+        si no
+            texto_en con 2 y c y " bytes, sin cifrar." y color
+        fin
+    fin
+    clase es busca_cabecera con cabecera y "content-type:"
+    es_texto es clase es 0
+    es_html es clase es 0
+    si clase es mayor que 0
+        es_html es empieza_por con traido y clase y cabecera y "text/html"
+        es_texto es empieza_por con traido y clase y cabecera y "text/"
+    fin
+    si es_html o es_texto
+        compon con cabecera mas 1 y traidos y es_html
+    si no
+        compon con 1 y cabecera y falso
+    fin
+    pinta_la_pagina
+fin
+
+funcion di_el_fallo con cual
+    si cual es NEGADO
+        di con "No me dejas conectarme." y ROJO_CLARO
+    si no si cual es CORTADO
+        di con "Se cortó al bloquear la pantalla. Pulsa intro otra vez." y ROJO_CLARO
+    si no si cual es CERRADO_ALLI
+        di con "Ahí no escucha nadie: ha cerrado la conexión." y ROJO_CLARO
+    si no si cual es NADIE_CONTESTA
+        di con "No contesta." y ROJO_CLARO
+    si no si cual es 0
+        di con "El DNS no sabe dónde está." y ROJO_CLARO
+    si no
+        c es di con "No he podido salir a la red: fallo " y ROJO_CLARO
+        numero_en con 2 y c y 0 menos cual y ROJO_CLARO
+    fin
+fin
+
+funcion abre_la_escrita
+    comparte lineas
+    si empieza_por con direccion y 1 y largo_direccion y "https://"
+        di con "Esa va cifrada (https), y eso aún no lo sé abrir." y ROJO_CLARO
+        devuelve nada
+    fin
+    si empieza_por con direccion y 1 y largo_direccion y "http://"
+        quita_del_principio con 7
+        pinta_la_direccion
+    fin
+    si no parte_la_direccion
+        di con "Esa dirección no la entiendo. Prueba: info.cern.ch" y ROJO_CLARO
+        devuelve nada
+    fin
+    lineas es 0
+    pinta_la_pagina
+    ip es ip_escrita
+    si ip es 0
+        di con "Pregunto al DNS dónde está..." y AMARILLO
+        ip es pregunta_al_dns
+    fin
+    si ip es menor o igual que 0
+        di_el_fallo con ip
+        devuelve nada
+    fin
+    di con "Me conecto..." y AMARILLO
+    acabo es trae_la_pagina con ip
+    si traidos es 0
+        si acabo es 0
+            acabo es NADIE_CONTESTA
+        fin
+        di_el_fallo con acabo
+        devuelve nada
+    fin
+    ensena_lo_traido con acabo
+fin
+
+funcion baja con cuantas
+    comparte arriba
+    arriba es arriba mas cuantas
+    si arriba es mayor que lineas menos A_LA_VISTA
+        arriba es lineas menos A_LA_VISTA
+    fin
+    si arriba es menor que 0
+        arriba es 0
+    fin
+    pinta_la_pagina
+fin
+
+llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
+pinta_la_direccion
+si grande es menor que 0
+    di con "No hay memoria para mí." y ROJO_CLARO
+si no
+    di con "Escribe una dirección, como info.cern.ch, y pulsa intro" y GRIS
+fin
 mientras verdadero
-    llama_al_sistema con DUERME y 1000
+    tecla es llama_al_sistema con LEE_TECLA
+    si tecla es 0 o grande es menor que 0
+        llama_al_sistema con DUERME y 2
+    si no si tecla es TECLA_INTRO y largo_direccion es mayor que 0
+        abre_la_escrita
+    si no si tecla es TECLA_BORRA y largo_direccion es mayor que 0
+        largo_direccion es largo_direccion menos 1
+        pinta_la_direccion
+    si no si tecla es TECLA_ABAJO
+        baja con A_LA_VISTA menos 1
+    si no si tecla es TECLA_ARRIBA
+        baja con 1 menos A_LA_VISTA
+    si no si tecla es TECLA_INICIO
+        baja con 0 menos lineas
+    si no si tecla es TECLA_FIN
+        baja con lineas
+    si no si tecla es mayor que 32 y tecla es menor que 127 y largo_direccion es menor que CUPO_DIRECCION
+        largo_direccion es largo_direccion mas 1
+        elemento largo_direccion de direccion es tecla
+        pinta_la_direccion
+    fin
 fin

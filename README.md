@@ -674,7 +674,8 @@ conectarse, a qué dirección y puerto, y cuántos bytes mandaría. Con `deja N`
 ese mensaje y la respuesta le llega solo a él; con `niega N` no sale nada, y si lo
 vuelve a intentar con el mismo sitio, ni te pregunta. El permiso vale para esa
 dirección y nada más: si el programa quiere hablar con otra, te vuelve a
-preguntar. Mientras habla, la barra dice quién y con quién, y el registro apunta
+preguntar. El del DNS es aparte: se recuerda aunque luego hable con otra. Mientras
+habla, la barra dice quién y con quién, y el registro apunta
 lo que dejaste, lo que negaste y cuántos bytes volvieron. `busca` le pregunta al
 DNS de la red dónde está fal-lang.org y te enseña sus direcciones, sin llegar a saber
 qué DNS es; `chivato` quiere
@@ -688,17 +689,29 @@ niega 2
 registro
 ```
 
-Desde el día 49 también por TCP, con el mismo permiso: el programa abre la
-conexión, manda hasta 4 KB, recibe lo que quepa en su mesa y la cierra, todo en
-una llamada. `web` le pregunta al DNS dónde está fal-lang.org, y luego le pide la
-portada por el puerto 80, así que pregunta dos veces. Llegan unos 700 bytes:
-GitHub contesta que vayas a la versión cifrada, que FalOS aún no sabe abrir.
+También por TCP, con el mismo permiso, y la conexión se puede quedar abierta: el
+programa manda y recibe lo que haga falta, de 4 KB en 4 KB, hasta que la cierra.
+Mientras siga abierta, la barra lo dice. Y al bloquear la pantalla FalOS corta
+todas las conexiones: bloqueado no sale ni entra nada por la red, y lo que un
+programa pida entonces espera a que vuelvas.
+
+`web` es un navegador de solo texto. Escribes la dirección en su ventana y te
+enseña la página, con los títulos en blanco y los enlaces en azul. Pregunta dos
+veces: una para el DNS y otra para el servidor. En
+info.cern.ch/hypertext/WWW/TheProject.html sigue la primera página web de la
+historia, y se lee entera. No le cuenta al servidor qué navegador eres, ni tu idioma:
+solo manda la dirección que pides. Tu IP sí la ve.
 
 ```
 lanza web
+teclado 1
+info.cern.ch
 deja 1
 deja 1
 ```
+
+Solo abre páginas sin cifrar, que cada vez son menos. Si una solo se sirve cifrada
+(https), como fal-lang.org, te lo dice y no la abre: eso aún no sabe hacerlo.
 
 Los programas nacen sin ningún permiso, tampoco el de hablar con otro. Se
 hablan con mensajes, una pregunta y una respuesta, y solo si tienen una llave:
@@ -746,9 +759,19 @@ UDP, a 10.0.2.3, con las sumas de control bien, y que hacia los servidores de
 `chivato` no ha salido ni una pregunta ARP. Con TCP, `trae` manda 2.000 bytes a
 un servidor de la prueba y recibe 3.000: mira que llegan enteros y en orden, que
 el servidor ve el cierre con FIN, que con 6.000 se queda con los 4.096 que caben,
-y que negado no sale ni el primer paquete. Con la Intel hace lo mismo, y además
-mira que la dirección de fábrica no aparece en ninguna trama, que quitar el cable
-le cambia la cara, que sin IOMMU no se enciende y que `rompe red` no saca el núcleo.
+y que negado no sale ni el primer paquete. Con `charla` deja una conexión abierta:
+trae 70.000 bytes, manda dos veces y la cierra; deja otra callada 12 segundos y
+mira que la consola sigue atendiendo; y al bloquear, y al parar el programa, mira
+que lo último que sale es un RST, y que bloqueado no sale nada más. Con `web` abre
+una página de 80 KB, la baja entera y comprueba que en la petición no va nada más
+que la dirección. Y compila un FalOS que cierra cada programa en el peor momento,
+mientras lo conecta o lo estrena, y mira que no sale nada suyo y que el sistema
+sigue. Con `martillo` hace todas las llamadas con números imposibles y pone a dos
+programas a pedir memoria y a cambiar y leer lo mismo a la vez, alargando los
+momentos en que podrían chocar. Y bloquea la pantalla justo mientras calcula tu
+contraseña, y mira que la de siempre sigue abriendo. Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
+aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
+enciende y que `rompe red` no saca el núcleo.
 Con `red nueva`, en la Intel y en la NE2000, mira que no sale ninguna trama al
 cambiar, que después todas llevan la cara nueva y ninguna la de antes, y que la
 red le da otra IP.
@@ -894,8 +917,8 @@ vive en él.
 
 ## Lo que no cubre
 
-- **Casi todo, de momento.** De la red solo sabe hacer `ping`, y que un programa
-  mande un mensaje y espere su respuesta. Un programa solo escribe su propio
+- **Casi todo, de momento.** De la red sabe hacer `ping`, y que un programa hable
+  por UDP y TCP con quien tú digas. Un programa solo escribe su propio
   archivo, de 464 bytes como mucho.
 - **Aún no es un micronúcleo.** El teclado, el disco, la pantalla, la red y la
   consola ya salieron, pero el cargador y el vigilante que los reinicia siguen
@@ -1181,11 +1204,16 @@ vive en él.
   a su salida y a su DNS.
 - **Poca red.** `ping` quiere números: FalOS no usa el DNS él solo. No hay
   IPv6, ni TLS: la web cifrada no se abre. Un programa manda un mensaje UDP y
-  espera una sola respuesta, 3 segundos como mucho. Por TCP abre, manda hasta 4
-  KB, recibe hasta 4 KB y cierra, en 10 segundos como mucho: no puede dejar una
-  conexión abierta, ni recibir más de lo que cabe en su mesa. Lo que sobra lo
-  corta con un RST. Mientras espera, la consola también, y pedir dirección donde nadie
-  contesta tarda hasta medio minuto.
+  espera una sola respuesta, 3 segundos como mucho. Por TCP, una conexión abierta
+  por programa, cuatro en total, y nadie puede llamar a FalOS: solo llama él.
+  Mientras se abre, manda o se cierra, la consola espera, 10 segundos como mucho;
+  mientras recibe, no. Pedir dirección donde nadie contesta tarda hasta medio minuto.
+- **`web` enseña texto y nada más.** Ni imágenes, ni JavaScript, ni formularios, y
+  los enlaces se ven pero no se pulsan. De cada página guarda 1 MB y 8.000 líneas.
+  Y lo que abre va sin cifrar: quien esté en medio, tu red o tu proveedor, ve qué
+  página pides y puede cambiarla.
+- **Bloquear corta lo que estés bajando.** También si se bloquea sola por no tocar
+  nada. Lo que faltaba no vuelve: hay que pedirlo otra vez.
 - **El permiso va por dirección, no por lo que se manda.** FalOS te dice cuántos
   bytes salen, pero no qué llevan. Un programa al que dejas hablar con una
   dirección puede mandarle lo que quiera hasta que se cierre.

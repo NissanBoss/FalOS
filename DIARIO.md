@@ -2,6 +2,70 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 50: la primera página web de la historia, abierta en FalOS
+
+![La ventana de web con la primera página web de la historia: Contesta 200, 2450 bytes, sin cifrar, World Wide Web, y sus enlaces en azul](capturas/dia-50.png)
+
+**Lo que hay.** Una conexión TCP ya se puede quedar abierta: el programa manda y
+recibe por ella lo que haga falta, no solo 4 KB, y la cierra cuando acaba. Son
+cuatro llamadas nuevas, de la 27 a la 30, con el permiso de siempre. Y `web` es
+ahora un navegador de solo texto: escribes la dirección, te pregunta si le dejas,
+y pinta la página. La primera que abrí es la primera que hubo, la de Tim
+Berners-Lee, que sigue en info.cern.ch/hypertext/WWW/TheProject.html.
+Al servidor no le dice ni qué navegador es ni en qué idioma lees, solo qué página
+quiere. Si bloqueas la pantalla, FalOS corta todo lo que hubiera abierto, y
+mientras está bloqueado no sale ni entra nada.
+
+**Lo que se aprende.** Con la conexión de ayer, FalOS se quedaba esperando dentro
+de la llamada hasta tenerlo todo. Con una abierta no puede: tiene que seguir
+atendiendo al teclado mientras un servidor se lo piensa. Ahora lo que llega va a
+una bolsa de 16 KB por conexión, la consola la vacía cuando no tiene otra cosa que
+hacer, y al otro lado se le dice cuánto sitio queda. Si el programa no recoge, el
+servidor espera. Al cerrar, la bolsa se pone a cero.
+
+**Lo que falló.** Repasando lo de hoy salieron fallos de los gordos, y no son de
+hoy: llevaban semanas ahí. El peor: cualquier programa, sin ningún permiso, podía
+tumbar FalOS con una sola llamada. Le pides el trozo de código número 4 trillones,
+FalOS lo multiplica por 4.000 antes de mirar si existe, el número no cabe y se para
+todo. El día 18 me pasó lo mismo con otra llamada, y aun así se me escapó esta. Por
+eso ahora hay un programa, `martillo`, que hace todas las llamadas con números
+imposibles, y una prueba que lo lanza cada vez.
+
+Otro: si cerrabas un programa con la x justo mientras FalOS le estaba guardando algo
+o conectándolo a la red, su memoria se soltaba a mitad y FalOS seguía usándola: un
+programa cerrado podía despertarse sin memoria y tumbar el sistema entero, o
+mandar un paquete después de muerto. Forzándolo en el peor momento, el FalOS de
+ayer se reinicia. Ahora la memoria de un programa no se suelta mientras FalOS lo
+atiende, y uno cerrado ni despierta ni manda. Hay una prueba que lo cierra justo
+ahí.
+
+Y dos de los que solo pasan si el reloj corta en el momento justo. Al dar una
+página de memoria, FalOS miraba si estaba libre y luego la apuntaba; si en medio
+entraba otro programa pidiendo, los dos se llevaban la misma. Y si dos copias de un
+programa cambiaban y leían a la vez algo hecho en FalOS, una podía leer páginas ya
+soltadas, y el sistema se paraba. Ahora mirar y apuntar es un solo paso, y lo que se
+está cambiando no se puede leer. La prueba alarga esos momentos a propósito para que
+coincidan.
+
+El último es del bloqueo. Si habías elegido que al quitar el pendrive se bloquee,
+que de fábrica apaga, y lo quitabas justo mientras comprobaba tu contraseña para
+cambiarla, la pantalla se quedaba bloqueada sin pedirla, y solo se salía
+reiniciando. Ahora manda el bloqueo: lo que estuviera a medias se deja y nada cambia.
+
+También salió que una página podía cerrar la ventana de `web` con un número
+de 60 cifras; FalOS seguía, pero ya no pasa.
+
+Casi todas las webs contestan que vayas a su versión cifrada,
+fal-lang.org la primera, y la ventana se quedaba con un 301 que no decía nada.
+Ahora `web` lo mira y te dice que esa aún no la sabe abrir. Y el permiso del DNS
+se perdía al hablar con el servidor, así que abrir una segunda página volvía a
+preguntar lo que ya habías contestado. Ahora ese se recuerda hasta que cierres el
+programa, y `permisos` lo enseña.
+
+**Lo que queda.** TLS. Sin él solo se abre la web sin cifrar, que cada vez es menos
+y que cualquiera en medio puede leer y cambiar. Los enlaces se ven pero no se
+pulsan. Después de TLS viene Tor.
+
 ## Día 49: TCP, y las dos copias ya no se parecen
 
 ![El programa web pregunta al DNS por fal-lang.org y le pide la portada por TCP: llegan 685 bytes, un 301 hacia la versión cifrada](capturas/dia-49.png)
