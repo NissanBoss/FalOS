@@ -1605,6 +1605,12 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/bloqueo50.py" bloqueo50.py
           timeout 600 python3 bloqueo50.py
 
+      - name: El cernicalo sale entero, sube con el texto y no se cuela en lo que copias
+        if: matrix.grupo == 'red'
+        run: |
+          fal haz_disco.fal > /dev/null
+          timeout 300 python3 "$GITHUB_WORKSPACE/pruebas/cernicalo.py"
+
       - name: Programar dentro de FalOS, y que lo hecho aqui nazca en su caja
         if: matrix.grupo == 'programar'
         run: |

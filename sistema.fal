@@ -17,6 +17,9 @@ MAGENTA_CLARO es 13
 AMARILLO es 14
 BLANCO es 15
 
+DIBUJO es AZUL por 16 mas AZUL
+DIBUJO_ANCHO es 25
+DIBUJO_ALTO es 10
 ANCHO es 80
 ALTO es 25
 TOPE_CLAVE es 64
@@ -3040,6 +3043,13 @@ funcion pinta_portapapeles
     pon_texto_en_vista con 1 y 21 y " s " y marca
 fin
 
+funcion letra_de_casilla con valor
+    si (cociente con valor y 256) es DIBUJO
+        devuelve 32
+    fin
+    devuelve valor resto 256
+fin
+
 funcion copia_seleccion
     comparte copiadas y copiado_tinta y copiado_mide y borra_portapapeles_en y no_cabia
     si sel_de es 0
@@ -3062,7 +3072,7 @@ funcion copia_seleccion
     saltando es verdadero
     k es desde
     mientras k es menor o igual que hasta y n es menor que CUPO_PORTAPAPELES
-        letra es (elemento k mas 1 de hoja) resto 256
+        letra es letra_de_casilla con (elemento k mas 1 de hoja)
         si letra es menor o igual que 32
             si no saltando
                 n es n mas 1
@@ -3086,7 +3096,7 @@ funcion copia_seleccion
     fin
     no_cabia es falso
     mientras k es menor o igual que hasta
-        si ((elemento k mas 1 de hoja) resto 256) es mayor que 32
+        si (letra_de_casilla con (elemento k mas 1 de hoja)) es mayor que 32
             no_cabia es verdadero
         fin
         k es k mas 1
@@ -14752,27 +14762,35 @@ funcion barra
     pon_color con GRIS y NEGRO
 fin
 
+funcion pon_cernicalo con renglon y c
+    para cada y desde 0 hasta DIBUJO_ALTO menos 1
+        para cada x desde 0 hasta DIBUJO_ANCHO menos 1
+            elemento (renglon mas y menos 1) por ANCHO mas c mas x de pantalla es DIBUJO por 256 mas y por DIBUJO_ANCHO mas x
+        fin
+    fin
+fin
+
 funcion portada
     pon_color con GRIS y NEGRO
     limpia
     barra
     ve_a con 3 y 3
     pon_color con BLANCO y NEGRO
-    pinta_linea con "Hola. Soy FalOS, un sistema operativo escrito en Fal."
+    pinta_linea con "Hola. Soy FalOS, un sistema operativo escrito"
+    pinta_linea con "  en Fal."
     pon_color con GRIS y NEGRO
     pinta_linea con ""
     si hay_graficos
-        pinta_linea con "  Arranqué en modo de 64 bits. La letra que lees la he dibujado yo,"
-        pinta_linea con "  píxel a píxel, y la pinta un programa sin permisos."
+        pinta_linea con "  La letra y el cernícalo los pinta, píxel a"
+        pinta_linea con "  píxel, un programa sin permisos."
     si no
-        pinta_linea con "  Arranqué en modo de 64 bits. Esta tarjeta no me deja pintar píxeles,"
-        pinta_linea con "  así que esto va en modo de texto, casilla a casilla."
+        pinta_linea con "  Esta tarjeta no me deja pintar píxeles, así"
+        pinta_linea con "  que esto va casilla a casilla, sin dibujos."
     fin
     pinta_linea con ""
-    pinta_linea con "  Hago varias cosas a la vez. Los programas salen del disco y nacen sin"
-    pinta_linea con "  permisos, solo hablan entre ellos si tú les dejas, y si intentan algo"
-    pinta_linea con "  más, los cierro. El teclado, el disco, la pantalla y esta consola ya"
-    pinta_linea con "  no van dentro de mí: son programas, y si se cuelgan, lanzo otros."
+    pinta_linea con "  Aquí ningún programa guarda, sale a la red ni"
+    pinta_linea con "  ve tus teclas si tú no le dejas. Y si intenta"
+    pinta_linea con "  algo más, lo cierro."
     pinta_linea con ""
     si disco_en_memoria
         pon_color con VERDE_CLARO y NEGRO
@@ -14788,19 +14806,11 @@ funcion portada
         pon_color con GRIS y NEGRO
     si no
         pinta_linea con "  Cada programa sale en su ventana, y el borde lo pinto yo, del color"
-        pinta_linea con "  de su caja. Él no puede tocarlo. Y lo que escribes solo le llega"
-        pinta_linea con "  al programa al que tú le das el teclado."
+        pinta_linea con "  de su caja. Él no puede tocarlo."
     fin
     pinta_linea con ""
-    pinta_linea con "  Hay un juego en el disco (lanza serpiente) y un bloc de notas"
-    pinta_linea con "  (lanza notas) que guarda lo que escribes cifrado con tu clave."
-    pinta_linea con "  Y registro te dice qué programa ha tocado tus cosas, y cuándo."
-    pinta_linea con "  Con cerrojo, la pantalla pide contraseña para entrar."
-    pinta_linea con "  Lo que copias con Ctrl+C no lo puede leer ningún programa, y lo que"
-    pinta_linea con "  guardan va cifrado, cada uno con su clave. Con ping pruebo la red, y"
-    pinta_linea con "  un programa solo se conecta a donde tú le dejes. Y mi memoria ni"
-    pinta_linea con "  siquiera está en sus tablas: Meltdown no encuentra nada que leer."
-    pinta_linea con "  Con lanza fal escribes programas en Fal, los compilas aquí y se quedan."
+    pinta_linea con "  Prueba lanza serpiente, que es un juego, lanza notas, que las guarda"
+    pinta_linea con "  cifradas, o lanza fal, para programar en Fal sin salir de aquí."
     si no hay_azar
         pinta_linea con "  Este procesador no trae generador de azar, así que las llaves las"
         pinta_linea con "  saco del instante exacto en que pulsas cada tecla."
@@ -14809,6 +14819,9 @@ funcion portada
     pinta_linea con "  Escribe ayuda para ver lo que sé hacer, o reto si quieres romperme."
     pon_color con GRIS y NEGRO
     pinta_linea con ""
+    si hay_graficos
+        pon_cernicalo con 3 y 54
+    fin
 fin
 
 escribe "FalOS arrancado"

@@ -73,6 +73,17 @@ programa, y `permisos` lo enseña.
 y que cualquiera en medio puede leer y cambiar. Los enlaces se ven pero no se
 pulsan. Después de TLS viene Tor.
 
+**Y Fal.** Fal ya tiene mascota, un cernícalo que se llama como el lenguaje, y
+ahora te recibe al arrancar con mi ThinkPad L450 delante.
+
+![El arranque de FalOS, con el cernícalo de Fal y un portátil](capturas/dia-50-cernicalo.png)
+
+El núcleo no lo dibuja: pone 250 casillas de un color que ningún texto usa, azul
+sobre azul, y el programa de la pantalla, que no tiene permisos, pinta en cada
+una su trozo. Por eso sube con el texto, las ventanas lo tapan y al copiar no se
+lleva letras raras. El texto del arranque también es más corto: el de antes no
+cabía, y la primera línea se iba por arriba antes de que la leyeras.
+
 ## Día 49: TCP, y las dos copias ya no se parecen
 
 ![El programa web pregunta al DNS por fal-lang.org y le pide la portada por TCP: llegan 685 bytes, un 301 hacia la versión cifrada](capturas/dia-49.png)

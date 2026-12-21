@@ -42,6 +42,7 @@ pintado es region con 807395328 y 2000 y 2
 tintas es region con 807399328 y 16 y 4
 letras es region con 807313408 y 73728
 chica es region con 807387136 y 72
+tonos es region con 807391232 y 25 y 4
 VIDEO_EN es 809500672
 VIDEO_ORIGEN es 5
 VIDEO_PASO es 6
@@ -53,6 +54,12 @@ VIDEO_QEMU es 1
 paso es elemento VIDEO_PASO de control
 video es region con VIDEO_EN mas (elemento VIDEO_ORIGEN de control) y EN_ALTO por paso y 4
 letra_dibujada es incluye_archivo de "controladores/letra.txt"
+
+DIBUJO es 17
+DIBUJO_ANCHO es 25
+DIBUJO_ALTO es 10
+DIBUJO_RENGLON es 151
+cernicalo es incluye_archivo de "controladores/cernicalo.txt"
 
 subidas_vistas es 0
 cursor_pintado es 0 menos 1
@@ -83,12 +90,48 @@ funcion desplaza con valor y bits
     devuelve movido
 fin
 
-funcion pon_tinta con i y rojo y verde y azul
+funcion mezcla con rojo y verde y azul
     sitios es elemento VIDEO_COLORES de control
     a_rojo es cociente con sitios y 65536
     a_verde es (cociente con sitios y 256) resto 256
     a_azul es sitios resto 256
-    elemento i mas 1 de tintas es (desplaza con rojo y a_rojo) mas (desplaza con verde y a_verde) mas (desplaza con azul y a_azul)
+    devuelve (desplaza con rojo y a_rojo) mas (desplaza con verde y a_verde) mas (desplaza con azul y a_azul)
+fin
+
+funcion pon_tinta con i y rojo y verde y azul
+    elemento i mas 1 de tintas es mezcla con rojo y verde y azul
+fin
+
+funcion pon_tono con i y rojo y verde y azul
+    elemento i mas 1 de tonos es mezcla con rojo y verde y azul
+fin
+
+funcion prepara_tonos
+    pon_tono con 0 y 191 y 90 y 46
+    pon_tono con 1 y 151 y 64 y 29
+    pon_tono con 2 y 221 y 129 y 80
+    pon_tono con 3 y 127 y 151 y 184
+    pon_tono con 4 y 92 y 114 y 148
+    pon_tono con 5 y 165 y 184 y 210
+    pon_tono con 6 y 248 y 232 y 205
+    pon_tono con 7 y 230 y 199 y 156
+    pon_tono con 8 y 255 y 250 y 240
+    pon_tono con 9 y 35 y 29 y 31
+    pon_tono con 10 y 74 y 64 y 68
+    pon_tono con 11 y 244 y 183 y 63
+    pon_tono con 12 y 209 y 143 y 31
+    pon_tono con 13 y 94 y 104 y 120
+    pon_tono con 14 y 69 y 70 y 75
+    pon_tono con 15 y 43 y 44 y 48
+    pon_tono con 16 y 23 y 24 y 27
+    pon_tono con 17 y 28 y 35 y 51
+    pon_tono con 18 y 31 y 131 y 214
+    pon_tono con 19 y 121 y 220 y 114
+    pon_tono con 20 y 242 y 171 y 78
+    pon_tono con 21 y 207 y 213 y 223
+    pon_tono con 22 y 216 y 50 y 42
+    pon_tono con 23 y 233 y 180 y 143
+    pon_tono con 24 y 59 y 60 y 64
 fin
 
 funcion prepara_tintas
@@ -196,8 +239,37 @@ funcion prepara_letras
     fin
 fin
 
+funcion pinta_trozo con i y cual
+    fondo es elemento 1 de tintas
+    sitio es (cociente con i menos 1 y ANCHO) por LETRA_ALTO por paso mas ((i menos 1) resto ANCHO) por LETRA_ANCHO
+    punto es (cociente con cual y DIBUJO_ANCHO) por CHICA_ALTO por DIBUJO_RENGLON mas (cual resto DIBUJO_ANCHO) por CHICA_ANCHO
+    dentro es cual es menor que DIBUJO_ANCHO por DIBUJO_ALTO
+    repite CHICA_ALTO veces
+        para cada x desde 1 hasta CHICA_ANCHO
+            tinta es fondo
+            si dentro
+                b es elemento punto mas x de cernicalo
+                si b es mayor o igual que 97
+                    tinta es elemento b menos 96 de tonos
+                fin
+            fin
+            derecha es sitio mas x por 2
+            elemento derecha menos 1 de video es tinta
+            elemento derecha de video es tinta
+            elemento derecha mas paso menos 1 de video es tinta
+            elemento derecha mas paso de video es tinta
+        fin
+        punto es punto mas DIBUJO_RENGLON
+        sitio es sitio mas 2 por paso
+    fin
+fin
+
 funcion pinta_casilla con i y valor
     colores es cociente con valor y 256
+    si colores es DIBUJO
+        pinta_trozo con i y valor resto 256
+        devuelve nada
+    fin
     fondo es elemento (cociente con colores y 16) mas 1 de tintas
     tinta es elemento (colores resto 16) mas 1 de tintas
     sitio es (cociente con i menos 1 y ANCHO) por LETRA_ALTO por paso mas ((i menos 1) resto ANCHO) por LETRA_ANCHO
@@ -348,6 +420,7 @@ funcion borra_todo
 fin
 
 prepara_tintas
+prepara_tonos
 prepara_letras
 si (elemento VIDEO_MODO de control) es VIDEO_QEMU
     enciende_graficos
