@@ -488,7 +488,7 @@ o.orden("bloquea", 2)
 o.en_pantalla("FalOS está bloqueado")
 if not en_el_cerrojo(o, TEXTO):
     o.falla("el mensaje no sale en la pantalla bloqueada")
-o.no_dice("llámame", "600")
+o.no_dice("llámame", "600 000")
 o.fuera()
 print("se pone, va en las dos copias, sale al bloquear y no por el puerto serie")
 

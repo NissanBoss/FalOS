@@ -1761,6 +1761,8 @@ ABRE_TCP es 27
 MANDA_TCP es 28
 RECIBE_TCP es 29
 CIERRA_TCP es 30
+PIDE_AZAR es 31
+TOPE_AZAR es 32
 
 MAX_TAREAS es 4
 CONSOLA es 5
@@ -1903,6 +1905,7 @@ EN_EL_DISCO es 0 menos 32
 DE_OTRO es 0 menos 33
 NO_CABEN es 0 menos 35
 NO_ES_PROGRAMA es 0 menos 36
+POCO_AZAR es 0 menos 37
 TOPE_FUENTE es 32768
 HOJAS_FUENTE es 8
 TROZO_CODIGO es 4000
@@ -1917,6 +1920,8 @@ MARCA_HECHO es "HEC1"
 PARA_LOS_HECHOS es "hechos:"
 hecho_de es region con pide_pagina y 512 y 8
 hecho_que_guarda es region con pide_pagina y 512 y 8
+hechos_version es region con pide_pagina y 512 y 8
+version_que_guarda es region con pide_pagina y 512 y 8
 prepf_mide es region con pide_pagina y 512 y 8
 prepf_hojas es region con pide_pagina y 512 y 8
 hechos_fuente_mide es region con pide_pagina y 512 y 8
@@ -1925,8 +1930,10 @@ hechos_en_disco es region con pide_pagina y 512 y 8
 cabecera_hecho_en es pide_pagina
 cabecera_hecho es region con cabecera_hecho_en y 64
 nonce_hecho es region con cabecera_hecho_en mas 64 y 12
+pedazo_en es pide_pagina
+pedazo es region con pedazo_en y PAGINA
 firma_leida es region con cabecera_hecho_en mas 96 y 32
-nombre_pedido es region con cabecera_hecho_en mas 128 y NOMBRE_HECHO
+nombre_olvidado es region con cabecera_hecho_en mas 128 y NOMBRE_HECHO
 meta_hecho es region con cabecera_hecho_en mas 192 y LARGO_META
 atados es region con cabecera_hecho_en mas 512 y 96
 nonce_suelto es region con cabecera_hecho_en mas 608 y 12
@@ -2152,7 +2159,6 @@ azar_frase es region con inventada_en mas 64 y 16
 comprobada es region con clave_en mas 128 y 64
 llave_hallada es region con clave_en mas 512 y 32
 huellas_hechas es 0
-azar_en es clave_en mas 192
 taller_cerrojo es clave_en mas 1024
 CABEN_SORBOS es 64
 MINIMO_AZAR es 64
@@ -2162,11 +2168,12 @@ calidad_azar es 0
 pozo_en es pide_pagina
 estado_azar es region con pozo_en y 32
 salida_azar es region con pozo_en mas 64 y 64
-pozo es region con pozo_en mas 1024 y CABEN_SORBOS mas 4 y 8
-pozo_bytes es region con pozo_en mas 1024 y CABEN_SORBOS por 8 mas 32
+pozo es region con pozo_en mas 1024 y CABEN_SORBOS mas 8 y 8
+pozo_bytes es region con pozo_en mas 1024 y CABEN_SORBOS por 8 mas 64
 taller_azar es pozo_en mas 2048
 sorbos es 0
 vueltas_azar es 0
+azar_vale es hay_azar
 memoria_cerrojo es 0
 pen_zona es 0
 pen_posible es falso
@@ -4265,6 +4272,8 @@ funcion al_llamar
         elemento EN_RAX de marco es prepara_codigo con a y (elemento EN_RSI de marco)
     si no si numero es LEE_CODIGO
         elemento EN_RAX de marco es da_codigo con a y (elemento EN_RSI de marco)
+    si no si numero es PIDE_AZAR
+        elemento EN_RAX de marco es da_azar con a y (elemento EN_RSI de marco)
     si no
         elemento EN_RAX de marco es rechaza_a_actual
     fin
@@ -5913,6 +5922,7 @@ funcion estrena_hecho con t
         devuelve NO_CABEN
     fin
     elemento h de hechos_mide es 0
+    elemento h de hechos_version es (elemento h de hechos_version) mas 1
     suelta_hojas con hechos_hojas y (h menos 1) por HOJAS_HECHO y HOJAS_HECHO
     suelta_hojas con hechos_fuente_hojas y (h menos 1) por HOJAS_FUENTE y HOJAS_FUENTE
     para cada p desde 1 hasta HOJAS_HECHO
@@ -5927,6 +5937,7 @@ funcion estrena_hecho con t
     elemento t de prepf_mide es 0
     elemento h de hechos_en_disco es 0
     elemento t de hecho_que_guarda es h
+    elemento t de version_que_guarda es elemento h de hechos_version
     i es 1
     para cada b en nombre
         elemento (h menos 1) por 32 mas i de hechos_nombres es b
@@ -5989,8 +6000,7 @@ funcion da_codigo con trozo y cuantos
     si cuantos es 1 y (elemento 1 de hoja) es 42
         devuelve nombres_de_los_suyos con t y hoja
     fin
-    copia_region con nombre_pedido y 1 y hoja y 1 y cuantos
-    nombre es region con cabecera_hecho_en mas 128 y cuantos
+    nombre es region con (elemento t de mesas) y cuantos
     si no (nombre_hecho_vale con nombre)
         devuelve NOMBRE_MALO
     fin
@@ -6030,6 +6040,7 @@ fin
 
 funcion suelta_hecho con h
     elemento h de hechos_mide es 0
+    elemento h de hechos_version es (elemento h de hechos_version) mas 1
     suelta_hojas con hechos_hojas y (h menos 1) por HOJAS_HECHO y HOJAS_HECHO
     suelta_hojas con hechos_fuente_hojas y (h menos 1) por HOJAS_FUENTE y HOJAS_FUENTE
     para cada i desde 1 hasta 32
@@ -6116,8 +6127,8 @@ funcion nonce_del_pedazo con c
     devuelve nonce
 fin
 
-funcion firma_de_pedazo con buzon_en y c y total y n
-    prefijo es region con buzon_en mas 527 y 17 mas n
+funcion firma_de_pedazo con c y total y n
+    prefijo es region con pedazo_en mas 527 y 17 mas n
     copia_region con prefijo y 1 y nonce_hecho y 1 y 12
     elemento 13 de prefijo es c
     pon_le32 con prefijo y 14 y total
@@ -6144,6 +6155,9 @@ funcion acaba_con_los_hechos
     hoja es region con cabecera_hecho_en y 256
     para cada i desde 1 hasta 256
         elemento i de hoja es 0
+    fin
+    para cada i desde 1 hasta PAGINA
+        elemento i de pedazo es 0
     fin
 fin
 
@@ -6249,13 +6263,12 @@ funcion guarda_en_la_zona con h
         si n es mayor que CABE_EN_PEDAZO
             n es CABE_EN_PEDAZO
         fin
+        saca_del_hecho con h y bin y desde y pedazo y 545 y n
+        chacha20 con taller_chacha y claves_programa y (nonce_del_pedazo con c) y pedazo y 545 y n
+        firma_de_pedazo con c y total y n
+        copia_region con pedazo y 513 y firma_vista y 1 y 32
         recoge_tareas con falso
-        buzon_en es elemento TAREA_DISCO de buzones
-        buzon es region con buzon_en y TOPE_BUZON
-        saca_del_hecho con h y bin y desde y buzon y 545 y n
-        chacha20 con taller_chacha y claves_programa y (nonce_del_pedazo con c) y buzon y 545 y n
-        firma_de_pedazo con buzon_en y c y total y n
-        copia_region con buzon y 513 y firma_vista y 1 y 32
+        copia_region con (region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON) y 513 y pedazo y 513 y 32 mas n
         hecho es pide_a_la_zona con ORDEN_ZONA_ESCRIBE y (sitio_de_pedazo con h y c) y 32 mas n
         si hecho es menor que 0
             acaba_con_los_hechos
@@ -6407,30 +6420,23 @@ funcion trae_hecho con h
             suelta_hecho con h
             devuelve hecho
         fin
-        buzon_en es elemento TAREA_DISCO de buzones
-        buzon es region con buzon_en y TOPE_BUZON
-        copia_region con firma_leida y 1 y buzon y 513 y 32
-        firma_de_pedazo con buzon_en y c y total y n
+        copia_region con pedazo y 513 y (region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON) y 513 y 32 mas n
+        copia_region con firma_leida y 1 y pedazo y 513 y 32
+        firma_de_pedazo con c y total y n
         si no firmas_iguales
             suelta_hecho con h
             devuelve TOCADO
         fin
-        chacha20 con taller_chacha y claves_programa y (nonce_del_pedazo con c) y buzon y 545 y n
+        chacha20 con taller_chacha y claves_programa y (nonce_del_pedazo con c) y pedazo y 545 y n
         si c es 1
-            copia_region con meta_hecho y 1 y buzon y 545 y LARGO_META
+            copia_region con meta_hecho y 1 y pedazo y 545 y LARGO_META
             bin es meta_vale con total
         fin
         si bin es menor que 0
-            para cada i desde 545 hasta 544 mas n
-                elemento i de buzon es 0
-            fin
             suelta_hecho con h
             devuelve TOCADO
         fin
-        pon_en_hecho con h y bin y desde y buzon y 545 y n
-        para cada i desde 545 hasta 544 mas n
-            elemento i de buzon es 0
-        fin
+        pon_en_hecho con h y bin y desde y pedazo y 545 y n
     fin
     cabecera es region con (elemento (h menos 1) por HOJAS_HECHO mas 1 de hechos_hojas) y 4 y 8
     motivo es mentira_de con (elemento 1 de cabecera) y (elemento 2 de cabecera) y (elemento 3 de cabecera) y (elemento 4 de cabecera)
@@ -6567,6 +6573,13 @@ funcion atiende_guarda_hecho con t
     comparte aviso_disco_hasta y disco_lo_usa y disco_guardaba
     h es elemento t de hecho_que_guarda
     permiso es elemento t de permiso_disco
+    sigue_ahi es (elemento h de hechos_mide) es mayor que 0 y es_su_autor con h y t
+    si permiso es DISCO_SI y sigue_ahi y (elemento h de hechos_version) no es igual a (elemento t de version_que_guarda)
+        elemento t de version_que_guarda es elemento h de hechos_version
+        permiso es DISCO_SIN_PEDIR
+        al_serie con (nombre_de con t)
+        escribe ": lo que iba a guardar ha cambiado"
+    fin
     si permiso es DISCO_SIN_PEDIR y (esta_siempre con (nombre_de con t)) es mayor que 0
         elemento t de permiso_disco es DISCO_SI
         permiso es DISCO_SI
@@ -6580,7 +6593,7 @@ funcion atiende_guarda_hecho con t
         devuelve nada
     fin
     respuesta es NO_LE_DEJASTE
-    si permiso es DISCO_SI y (elemento h de hechos_mide) es 0
+    si permiso es DISCO_SI y no sigue_ahi
         respuesta es SOLO_EN_MEMORIA
     si no si permiso es DISCO_SI
         guardado es guarda_en_la_zona con h
@@ -6614,7 +6627,7 @@ fin
 
 funcion olvida_hecho con h
     largo_nombre es elemento h de hechos_largo
-    copia_region con nombre_pedido y 1 y hechos_nombres y (h menos 1) por 32 mas 1 y largo_nombre
+    copia_region con nombre_olvidado y 1 y hechos_nombres y (h menos 1) por 32 mas 1 y largo_nombre
     nombre es region con cabecera_hecho_en mas 128 y largo_nombre
     habia es (elemento h de hechos_mide) mas (elemento h de hechos_fuente_mide)
     en_disco es hechos_se_quedan
@@ -6629,6 +6642,9 @@ funcion olvida_hecho con h
         fin
     fin
     suelta_hecho con h
+    si (esta_siempre con nombre) es mayor que 0
+        quita_siempre con nombre y GRIS
+    fin
     pon_color con VERDE_CLARO y NEGRO
     pinta con "  He borrado "
     pinta con nombre
@@ -7039,7 +7055,12 @@ funcion prohibe
         pinta_linea con ""
         devuelve nada
     fin
+    desactiva_interrupciones
     elemento (sitio_de_llave con primer_numero y llave) de llave_a es 0
+    si (elemento primer_numero de estados_tarea) es PREGUNTANDO y (elemento primer_numero de hablando_con) es segundo_numero
+        despierta_con con primer_numero y RECHAZADA
+    fin
+    activa_interrupciones
     pon_color con ROJO_CLARO y NEGRO
     pinta con "  "
     pinta con (nombre_de con primer_numero)
@@ -7200,8 +7221,10 @@ funcion cuenta_el_final con t
             pinta_linea con " ha reventado por dentro."
         si no si (elemento t de codigos) no es igual a 0
             pinta_linea con " ha reventado:"
-            pinta con "  "
+            pinta con "  Él dice: "
+            pon_color con (color_de con t) y NEGRO
             ultima_linea con t
+            pon_color con GRIS y NEGRO
             pinta_linea con ""
         si no
             pinta_linea con " ha terminado."
@@ -8434,7 +8457,7 @@ funcion conecta_de con t
         devuelve NADIE_CONTESTA
     fin
     udp_puerto es destino resto 65536
-    udp_local es 49152 mas cuatro_de_azar resto 16384
+    udp_local es 1024 mas cuatro_de_azar resto 64512
     udp_recibidos es 0
     ensena_conexion con t y udp_ip
     plazo es 3 por TICS_POR_SEGUNDO
@@ -10490,6 +10513,9 @@ funcion mira_la_gpt
     si (o_exclusivo_cuadruple con crc y 4294967295) no es igual a (le32_de con hoja y 529)
         devuelve 0
     fin
+    si (le32_de con hoja y 537) no es igual a 1 o (le32_de con hoja y 541) no es igual a 0
+        devuelve 0
+    fin
     si (le32_de con hoja y 589) no es igual a 0
         devuelve 0
     fin
@@ -11190,6 +11216,9 @@ funcion mira_el_pendrive
         escribe ""
         devuelve nada
     fin
+    si (lo_de_la_pagina_cero) es TOPE_FALLOS
+        borra_por_las_malas
+    fin
     si (lo_de_la_pagina_cero) es mayor que TOPE_FALLOS
         pon_color con ROJO_CLARO y NEGRO
         pinta_linea con "  Alguien escribió 10 contraseñas malas seguidas, así que borré la llave"
@@ -11360,13 +11389,17 @@ funcion vacia_el_pendrive con con_huecos
     devuelve hecho
 fin
 
-funcion arrasa_el_pendrive
+funcion borra_por_las_malas
     hecho es vacia_el_pendrive con verdadero
     si hecho es 0
         hecho es pon_en_la_pagina_cero con TOPE_FALLOS mas 1
     fin
     al_serie con "pendrive: arrasado, "
     escribe hecho
+fin
+
+funcion arrasa_el_pendrive
+    borra_por_las_malas
     reinicia_ya
 fin
 
@@ -11828,7 +11861,7 @@ fin
 
 funcion nueva_llave
     comparte hay_llave
-    si no hay_azar y calidad_azar es menor que MINIMO_AZAR
+    si no hay_bastante_azar
         pon_color con AMARILLO y NEGRO
         pinta_linea con "  Este procesador no trae generador de azar, y aún no he visto"
         pinta_linea con "  bastantes teclas para sacarlo de ti. Escribe algo y vuelve a probar."
@@ -12115,7 +12148,15 @@ funcion vacia_memoria_invitado
 fin
 
 funcion entra_invitado
-    comparte invitado y bloqueado y modo_clave y mensaje_cerrojo y apuntados y consola_olvida y foco y agarrada
+    comparte invitado y bloqueado y modo_clave y mensaje_cerrojo y apuntados y consola_olvida y foco y agarrada y siempre_mide y pen_estado
+    si pen_estado es PEN_ABIERTO
+        olvida_lo_del_pen
+        pen_estado es PEN_CERRADO
+    fin
+    para cada i desde 1 hasta TOPE_SIEMPRE
+        elemento i de siempre es 0
+    fin
+    siempre_mide es 0
     desactiva_interrupciones
     para cada t desde 1 hasta MAX_TAREAS
         estado es elemento t de estados_tarea
@@ -13051,28 +13092,71 @@ funcion bloquea_ya con por_que
     ensucia
 fin
 
-funcion saca_sal con destino y desde
-    comparte vueltas_azar
-    si hay_azar
-        trozos es region con azar_en y 2 y 8
-        elemento 1 de trozos es azar_del_procesador
-        elemento 2 de trozos es azar_del_procesador
-        copia_region con destino y desde y (region con azar_en y 16) y 1 y 16
-        elemento 1 de trozos es 0
-        elemento 2 de trozos es 0
-        devuelve nada
+funcion bebe_del_procesador
+    comparte azar_vale
+    i es 1
+    mientras azar_vale y i es menor o igual que 4
+        elemento CABEN_SORBOS mas 4 mas i de pozo es azar_del_procesador
+        j es 1
+        mientras j es menor que i
+            si (elemento CABEN_SORBOS mas 4 mas i de pozo) es elemento CABEN_SORBOS mas 4 mas j de pozo
+                azar_vale es falso
+            fin
+            j es j mas 1
+        fin
+        i es i mas 1
     fin
+fin
+
+funcion remueve_el_pozo
+    comparte vueltas_azar
     vueltas_azar es vueltas_azar mas 1
     elemento CABEN_SORBOS mas 1 de pozo es tics
     elemento CABEN_SORBOS mas 2 de pozo es segundos_del_dia
     elemento CABEN_SORBOS mas 3 de pozo es sorbos
     elemento CABEN_SORBOS mas 4 de pozo es vueltas_azar
-    blake2b con taller_azar y pozo_bytes y CABEN_SORBOS por 8 mas 32 y estado_azar y salida_azar y 64
+    bebe_del_procesador
+    blake2b con taller_azar y pozo_bytes y CABEN_SORBOS por 8 mas 64 y estado_azar y salida_azar y 64
     copia_region con estado_azar y 1 y salida_azar y 1 y 32
+fin
+
+funcion saca_sal con destino y desde
+    desactiva_interrupciones
+    remueve_el_pozo
     copia_region con destino y desde y salida_azar y 33 y 16
     para cada i desde 1 hasta 64
         elemento i de salida_azar es 0
     fin
+    activa_interrupciones
+fin
+
+funcion hay_bastante_azar
+    devuelve azar_vale o calidad_azar es mayor o igual que MINIMO_AZAR
+fin
+
+funcion da_azar con desde y cuantos
+    t es actual
+    si es_controlador con t o desde es menor que 0 o cuantos es menor que 1 o cuantos es mayor que TOPE_AZAR o desde es mayor que PAGINA menos cuantos
+        devuelve rechaza_a_actual
+    fin
+    si no hay_bastante_azar
+        devuelve POCO_AZAR
+    fin
+    hoja es region con (elemento t de mesas) mas desde y cuantos
+    dados es 0
+    mientras dados es menor que cuantos
+        remueve_el_pozo
+        n es cuantos menos dados
+        si n es mayor que 16
+            n es 16
+        fin
+        copia_region con hoja y dados mas 1 y salida_azar y 33 y n
+        dados es dados mas n
+    fin
+    para cada i desde 1 hasta 64
+        elemento i de salida_azar es 0
+    fin
+    devuelve cuantos
 fin
 
 funcion huella_de con sal y salida y version
@@ -14713,6 +14797,15 @@ funcion lee_cerrojo
     comparte hay_cerrojo
     traido es pide_archivo con "cerrojo" y ".sis" y 0
     si traido es menor que 0 y traido no es igual a REPETIDO
+        si traido no es igual a NO_ESTA y traido no es igual a NO_HAY_DISCO y traido no es igual a NO_ES_MIO
+            pon_color con ROJO_CLARO y NEGRO
+            pinta_linea con "  No he podido leer el disco, así que no sé si tenía contraseña, y arranco"
+            pinta_linea con "  sin pedirla. Lo que guardaste con ella sigue cifrado."
+            pon_color con GRIS y NEGRO
+            pinta_linea con ""
+            al_serie con "cerrojo.sis no se lee: "
+            escribe traido
+        fin
         devuelve nada
     fin
     buzon es region con (elemento TAREA_DISCO de buzones) y TOPE_BUZON
@@ -14758,7 +14851,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 50"
+    pinta con "día 51"
     pon_color con GRIS y NEGRO
 fin
 
@@ -14811,7 +14904,7 @@ funcion portada
     pinta_linea con ""
     pinta_linea con "  Prueba lanza serpiente, que es un juego, lanza notas, que las guarda"
     pinta_linea con "  cifradas, o lanza fal, para programar en Fal sin salir de aquí."
-    si no hay_azar
+    si no azar_vale
         pinta_linea con "  Este procesador no trae generador de azar, así que las llaves las"
         pinta_linea con "  saco del instante exacto en que pulsas cada tecla."
     fin
@@ -14871,7 +14964,8 @@ prepara_raton
 si hay_raton
     escribe "ratón listo"
 fin
-si hay_azar
+bebe_del_procesador
+si azar_vale
     escribe "azar: del procesador"
 si no
     escribe "azar: del reloj, en cada tecla"

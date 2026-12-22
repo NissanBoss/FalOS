@@ -69,6 +69,8 @@ def entradas_gpt(pen):
     if not 92 <= mide <= 512 or zlib.crc32(cabecera[:16] + bytes(4) + cabecera[20:mide]) != le32(cabecera, 16):
         return None
     lba, cuantas, tam = le32(cabecera, 72), le32(cabecera, 80), le32(cabecera, 84)
+    if cabecera[24:32] != struct.pack("<Q", 1):
+        return None
     if le32(cabecera, 76) or tam not in (128, 256, 512) or cuantas > 256 or lba < 2:
         return None
     todas = pen.lee(lba, (cuantas * tam + 511) // 512)[:cuantas * tam]

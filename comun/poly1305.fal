@@ -1,0 +1,120 @@
+funcion parte_en_cinco con bytes y desde y cinco y marca
+    uno es le32_de con bytes y desde
+    dos es le32_de con bytes y desde mas 4
+    tres es le32_de con bytes y desde mas 8
+    cuatro es le32_de con bytes y desde mas 12
+    elemento 1 de cinco es (elemento 1 de cinco) mas uno resto 67108864
+    elemento 2 de cinco es (elemento 2 de cinco) mas (cociente con uno y 67108864) mas (dos resto 1048576) por 64
+    elemento 3 de cinco es (elemento 3 de cinco) mas (cociente con dos y 1048576) mas (tres resto 16384) por 4096
+    elemento 4 de cinco es (elemento 4 de cinco) mas (cociente con tres y 16384) mas (cuatro resto 256) por 262144
+    elemento 5 de cinco es (elemento 5 de cinco) mas (cociente con cuatro y 256) mas marca por 16777216
+fin
+
+funcion empieza_poly con taller y clave
+    h es region con taller y 5 y 8
+    r es region con taller mas 40 y 5 y 8
+    suyo es region con taller mas 80 y 32
+    copia_region con suyo y 1 y clave y 1 y 32
+    para cada i desde 1 hasta 5
+        elemento i de h es 0
+        elemento i de r es 0
+    fin
+    para cada i desde 1 hasta 4
+        elemento i por 4 de suyo es (elemento i por 4 de suyo) resto 16
+        si i es mayor que 1
+            elemento i por 4 menos 3 de suyo es (elemento i por 4 menos 3 de suyo) menos (elemento i por 4 menos 3 de suyo) resto 4
+        fin
+    fin
+    parte_en_cinco con suyo y 1 y r y 0
+fin
+
+funcion bloque_poly con taller y bytes y desde
+    h es region con taller y 5 y 8
+    r es region con taller mas 40 y 5 y 8
+    parte_en_cinco con bytes y desde y h y 1
+    h1 es elemento 1 de h
+    h2 es elemento 2 de h
+    h3 es elemento 3 de h
+    h4 es elemento 4 de h
+    h5 es elemento 5 de h
+    r1 es elemento 1 de r
+    r2 es elemento 2 de r
+    r3 es elemento 3 de r
+    r4 es elemento 4 de r
+    r5 es elemento 5 de r
+    d1 es h1 por r1 mas 5 por (h2 por r5 mas h3 por r4 mas h4 por r3 mas h5 por r2)
+    d2 es h1 por r2 mas h2 por r1 mas 5 por (h3 por r5 mas h4 por r4 mas h5 por r3)
+    d3 es h1 por r3 mas h2 por r2 mas h3 por r1 mas 5 por (h4 por r5 mas h5 por r4)
+    d4 es h1 por r4 mas h2 por r3 mas h3 por r2 mas h4 por r1 mas 5 por h5 por r5
+    d5 es h1 por r5 mas h2 por r4 mas h3 por r3 mas h4 por r2 mas h5 por r1
+    d2 es d2 mas cociente con d1 y 67108864
+    d3 es d3 mas cociente con d2 y 67108864
+    d4 es d4 mas cociente con d3 y 67108864
+    d5 es d5 mas cociente con d4 y 67108864
+    d1 es d1 resto 67108864 mas 5 por (cociente con d5 y 67108864)
+    elemento 1 de h es d1 resto 67108864
+    elemento 2 de h es d2 resto 67108864 mas cociente con d1 y 67108864
+    elemento 3 de h es d3 resto 67108864
+    elemento 4 de h es d4 resto 67108864
+    elemento 5 de h es d5 resto 67108864
+fin
+
+funcion mete_poly con taller y bytes y desde y cuantos
+    ultimo es region con taller mas 112 y 16
+    hecho es 0
+    mientras hecho mas 16 es menor o igual que cuantos
+        bloque_poly con taller y bytes y desde mas hecho
+        hecho es hecho mas 16
+    fin
+    si hecho es menor que cuantos
+        para cada i desde 1 hasta 16
+            elemento i de ultimo es 0
+        fin
+        copia_region con ultimo y 1 y bytes y desde mas hecho y cuantos menos hecho
+        bloque_poly con taller y ultimo y 1
+    fin
+fin
+
+funcion acaba_poly con taller y salida
+    h es region con taller y 5 y 8
+    suyo es region con taller mas 80 y 32
+    lleva es 0
+    repite 2 veces
+        para cada i desde 1 hasta 5
+            v es (elemento i de h) mas lleva
+            elemento i de h es v resto 67108864
+            lleva es cociente con v y 67108864
+        fin
+        lleva es lleva por 5
+    fin
+    elemento 1 de h es (elemento 1 de h) mas lleva
+    lleva es 5
+    para cada i desde 1 hasta 5
+        lleva es cociente con (elemento i de h) mas lleva y 67108864
+    fin
+    lleva es lleva por 5
+    para cada i desde 1 hasta 5
+        v es (elemento i de h) mas lleva
+        elemento i de h es v resto 67108864
+        lleva es cociente con v y 67108864
+    fin
+    lleva es 0
+    para cada i desde 1 hasta 4
+        si i es 1
+            v es (elemento 1 de h) mas ((elemento 2 de h) resto 64) por 67108864
+        si no si i es 2
+            v es (cociente con (elemento 2 de h) y 64) mas ((elemento 3 de h) resto 4096) por 1048576
+        si no si i es 3
+            v es (cociente con (elemento 3 de h) y 4096) mas ((elemento 4 de h) resto 262144) por 16384
+        si no
+            v es (cociente con (elemento 4 de h) y 262144) mas ((elemento 5 de h) resto 16777216) por 256
+        fin
+        v es v mas (le32_de con suyo y 13 mas i por 4) mas lleva
+        pon_le32 con salida y i por 4 menos 3 y v resto 4294967296
+        lleva es cociente con v y 4294967296
+    fin
+    limpio es region con taller y 128
+    para cada i desde 1 hasta 128
+        elemento i de limpio es 0
+    fin
+fin

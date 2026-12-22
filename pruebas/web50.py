@@ -130,7 +130,7 @@ for _ in "larga":
     o.pide("sendkey backspace")
 o.teclea("", 1)
 o.espera("web cerró la conexión: ", 3)
-o.en_pantalla("Solo se sirve cifrada (https)")
+o.en_pantalla("Se ha mudado ahí, y va cifrada. Pulsa intro para ir.", "https://%s/" % AQUI)
 o.exige([p for p, _ in pedidas] == ["/muda", "/larga", "/"], "ha pedido otra cosa: %r" % [p for p, _ in pedidas])
 o.exige(all(set(cabeceras) == {"Host"} for _, cabeceras in pedidas), "web cuenta de más: %r" % pedidas)
 o.exige(o.dicho().count("pide permiso para conectarse") == 1, "ha vuelto a pedir permiso para el mismo sitio")

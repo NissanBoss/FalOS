@@ -44,7 +44,7 @@ jobs:
       - name: Preparar Argon2
         run: |
           python3 -m venv /tmp/argon
-          /tmp/argon/bin/pip install -q argon2-cffi
+          /tmp/argon/bin/pip install -q argon2-cffi cryptography
 
       - name: Hacer la imagen del pendrive
         if: startsWith(matrix.grupo, 'pendrive')
@@ -1585,6 +1585,19 @@ jobs:
           fal haz_disco.fal > /dev/null
           timeout 600 python3 web50.py
 
+      - name: Las cuentas de TLS dan lo mismo que las de otra biblioteca
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/cripto51.py" cripto51.py
+          timeout 300 /tmp/argon/bin/python cripto51.py
+
+      - name: web habla TLS 1.3 con OpenSSL, y si le tocan un bit lo tira
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/tls51.py" tls51.py
+          fal haz_disco.fal > /dev/null
+          timeout 600 /tmp/argon/bin/python tls51.py
+
       - name: Cerrar un programa mientras FalOS le atiende no lo resucita ni deja salir nada suyo
         if: matrix.grupo == 'red'
         run: |
@@ -1624,6 +1637,12 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/quedan.py" quedan.py
           fal haz_disco.fal > /dev/null
           timeout 1500 python3 quedan.py
+
+      - name: Lo que dejas guardar es lo que se guarda, y olvida dice el nombre bueno
+        if: matrix.grupo == 'programar'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/hechos51.py" hechos51.py
+          timeout 600 python3 hechos51.py
 
       - name: Arrancar desde un pendrive, por BIOS y por UEFI, sin tocar ningun disco
         if: matrix.grupo == 'pendrive1'

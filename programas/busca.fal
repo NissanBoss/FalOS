@@ -1,5 +1,6 @@
 DUERME es 4
 CONECTA es 17
+PIDE_AZAR es 31
 MESA es 807395328
 NEGADO es 0 menos 10
 
@@ -39,8 +40,10 @@ mete con 0
 mete con 0
 mete con 0
 mete con 53
-mete con 70
-mete con 65
+hay_numero es (llama_al_sistema con PIDE_AZAR y 6 y 2) es 2
+primera es elemento 7 de caja
+segunda es elemento 8 de caja
+sitio es 8
 mete con 1
 mete con 0
 mete con 0
@@ -56,11 +59,16 @@ mete con 1
 mete con 0
 mete con 1
 
-escribe "pregunto al DNS por fal-lang.org"
-llegan es llama_al_sistema con CONECTA y 0 y sitio
-si llegan es NEGADO
+llegan es 0
+si hay_numero
+    escribe "pregunto al DNS por fal-lang.org"
+    llegan es llama_al_sistema con CONECTA y 0 y sitio
+fin
+si no hay_numero
+    escribe "me falta azar: pulsa más teclas y prueba otra vez"
+si no si llegan es NEGADO
     escribe "no me dejas preguntar"
-si no si llegan es menor que 12
+si no si llegan es menor que 12 o (elemento 1 de caja) no es igual a primera o (elemento 2 de caja) no es igual a segunda
     escribe "nadie contesta: " sin salto
     escribe llegan
 si no

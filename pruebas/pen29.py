@@ -448,6 +448,18 @@ o.abre()
 assert dice_sello(o, "cambiado") == mala, "una GPT rota no se cuenta igual dentro que fuera"
 o.fuera()
 
+sin_leer = bytearray(sellado)
+struct.pack_into("<Q", sin_leer, 512 + 24, 2)
+sin_leer[512 + 16:512 + 20] = bytes(4)
+struct.pack_into("<I", sin_leer, 512 + 16, zlib.crc32(sin_leer[512:512 + 92]))
+guarda("lapiz29.iso", sin_leer)
+ajena = huella_de("lapiz29.iso")
+assert ajena not in (original, mala), "da por buena una GPT que el ordenador rechaza al arrancar"
+o = Ordenador("pen29e", "lapiz29.iso")
+o.abre()
+assert dice_sello(o, "cambiado") == ajena, "una GPT de otro sector no se cuenta igual dentro que fuera"
+o.fuera()
+
 movida = bytearray(sellado)
 lba, entradas = gpt_de(movida)
 entradas = bytearray(entradas)

@@ -419,6 +419,16 @@ assert lee("solo30.iso") == lee("lapiz30.iso")
 
 todo = bytearray(lee("lapiz30.iso"))
 donde = donde_guardado(todo)
+pon_intentos(todo, donde, 10)
+open("corte30.iso", "wb").write(todo)
+o = Ordenador("pen30g", "corte30.iso")
+o.espera("pendrive: arrasado, 0", 1, 120)
+o.espera("pendrive: arrasado antes")
+o.espera("pendrive: nuevo")
+o.fuera()
+assert all(llave_con(r, CLAVE) is None for r in ranuras("corte30.iso")), "la luz se fue en la décima y la llave sigue ahí"
+
+todo = bytearray(lee("lapiz30.iso"))
 pon_intentos(todo, donde, 8)
 open("lapiz30.iso", "wb").write(todo)
 o = Ordenador("pen30e", "lapiz30.iso")

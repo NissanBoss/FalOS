@@ -1,3 +1,9 @@
+usa "../comun/cifrado.fal"
+usa "../comun/sha256.fal"
+usa "../comun/curva.fal"
+usa "../comun/poly1305.fal"
+usa "../comun/tls.fal"
+
 DUERME es 4
 LEE_TECLA es 11
 PIDE_VENTANA es 12
@@ -5,12 +11,20 @@ PON_CASILLA es 13
 PIDE_MEMORIA es 16
 CONECTA es 17
 ABRE_TCP es 27
+MANDA_TCP es 28
 RECIBE_TCP es 29
 CIERRA_TCP es 30
+PIDE_AZAR es 31
 NEGADO es 0 menos 10
 NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
 CORTADO es 0 menos 24
+POCO_AZAR es 0 menos 37
+NO_NOS_ENTENDEMOS es 0 menos 101
+MAL_DICHO es 0 menos 102
+NO_CUADRA es 0 menos 103
+ME_CUELGA es 0 menos 104
+SIN_DESPEDIRSE es 0 menos 105
 
 TECLA_INTRO es 256
 TECLA_BORRA es 257
@@ -42,12 +56,17 @@ sitio es 0
 grande es llama_al_sistema con PIDE_MEMORIA
 traido es region con grande y CUPO_PAGINA
 folio es region con grande mas CUPO_PAGINA y CUPO_LINEAS por CABEN
-tintas es region con grande mas CUPO_PAGINA mas 512000 y CUPO_LINEAS por CABEN
-palabra es region con grande mas CUPO_PAGINA mas 1024000 y CABEN
-direccion es region con grande mas CUPO_PAGINA mas 1024100 y CUPO_DIRECCION
-etiqueta es region con grande mas CUPO_PAGINA mas 1024400 y 12
+tintas es region con grande mas CUPO_PAGINA mas 464000 y CUPO_LINEAS por CABEN
+palabra es region con grande mas CUPO_PAGINA mas 928000 y CABEN
+direccion es region con grande mas CUPO_PAGINA mas 928100 y CUPO_DIRECCION
+etiqueta es region con grande mas CUPO_PAGINA mas 928400 y 12
+preguntado es region con grande mas CUPO_PAGINA mas 928500 y 256
+casa es grande mas CUPO_PAGINA mas 932000
+cifrada es falso
+con_ip es falso
 largo_etiqueta es 0
 largo_direccion es 0
+servidor es 1
 servidor_mide es 0
 camino es 0
 puerto es 80
@@ -183,7 +202,10 @@ fin
 
 funcion pinta_la_direccion
     limpia_renglon con 1
-    c es texto_en con 1 y 2 y "http://" y GRIS_OSCURO
+    c es 2
+    si no (empieza_por con direccion y 1 y largo_direccion y "https://")
+        c es texto_en con 1 y 2 y "http://" y GRIS_OSCURO
+    fin
     desde es 1
     si largo_direccion es mayor que 48
         desde es largo_direccion menos 47
@@ -273,9 +295,15 @@ funcion quita_del_principio con cuantas
 fin
 
 funcion parte_la_direccion
-    comparte servidor_mide y camino y puerto
-    i es 1
+    comparte servidor y servidor_mide y camino y puerto y cifrada
+    servidor es 1
     puerto es 80
+    cifrada es empieza_por con direccion y 1 y largo_direccion y "https://"
+    si cifrada
+        servidor es 9
+        puerto es 443
+    fin
+    i es servidor
     mientras i es menor o igual que largo_direccion y (elemento i de direccion) no es igual a 47 y (elemento i de direccion) no es igual a 58
         letra es minuscula con (elemento i de direccion)
         si no ((letra es mayor o igual que 97 y letra es menor o igual que 122) o (letra es mayor o igual que 48 y letra es menor o igual que 57) o letra es 45 o letra es 46)
@@ -283,7 +311,7 @@ funcion parte_la_direccion
         fin
         i es i mas 1
     fin
-    servidor_mide es i menos 1
+    servidor_mide es i menos servidor
     si servidor_mide es 0 o servidor_mide es mayor que 120
         devuelve falso
     fin
@@ -314,7 +342,7 @@ funcion ip_escrita
     parte es 0
     cifras es 0
     puntos es 0
-    para cada i desde 1 hasta servidor_mide
+    para cada i desde servidor hasta servidor mas servidor_mide menos 1
         letra es elemento i de direccion
         si letra es 46 y cifras es mayor que 0
             ip es ip por 256 mas parte
@@ -351,15 +379,30 @@ funcion salta_nombre con donde y llegan
     devuelve donde mas 1
 fin
 
+funcion es_lo_preguntado con hasta y llegan
+    si llegan es menor que hasta menos 6 o (elemento 3 de caja) es menor que 128
+        devuelve falso
+    fin
+    para cada i desde 7 hasta hasta
+        si i no es igual a 9 y i no es igual a 10 y (i es menor que 13 o i es mayor que 18) y (minuscula con (elemento i de preguntado)) no es igual a (minuscula con (elemento i menos 6 de caja))
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
 funcion pregunta_al_dns
     comparte sitio
+    al_azar es llama_al_sistema con PIDE_AZAR y 6 y 2
+    si al_azar es menor que 0
+        devuelve al_azar
+    fin
     sitio es 0
     repite 5 veces
         mete con 0
     fin
     mete con 53
-    mete con 87
-    mete con 69
+    sitio es 8
     mete con 1
     mete con 0
     mete con 0
@@ -367,10 +410,11 @@ funcion pregunta_al_dns
     repite 6 veces
         mete con 0
     fin
-    i es 1
-    mientras i es menor o igual que servidor_mide
+    i es servidor
+    acaba es servidor mas servidor_mide menos 1
+    mientras i es menor o igual que acaba
         j es i
-        mientras j es menor o igual que servidor_mide y (elemento j de direccion) no es igual a 46
+        mientras j es menor o igual que acaba y (elemento j de direccion) no es igual a 46
             j es j mas 1
         fin
         mide es j menos i
@@ -389,14 +433,12 @@ funcion pregunta_al_dns
     mete con 1
     mete con 0
     mete con 1
+    copia_region con preguntado y 1 y caja y 1 y sitio
     llegan es llama_al_sistema con CONECTA y 0 y sitio
     si llegan es menor que 0
         devuelve llegan
     fin
-    si llegan es menor que 12
-        devuelve 0
-    fin
-    si (elemento 1 de caja) no es igual a 87 o (elemento 2 de caja) no es igual a 69
+    si no (es_lo_preguntado con sitio y llegan)
         devuelve 0
     fin
     respuestas es dos_de con 7
@@ -725,16 +767,16 @@ funcion numero_leido con i
     devuelve n
 fin
 
-funcion trae_la_pagina con ip
-    comparte sitio y traidos
-    sitio es 0
-    traidos es 0
+funcion mete_el_destino con ip
     mete con cociente con ip y 16777216
     mete con (cociente con ip y 65536) resto 256
     mete con (cociente con ip y 256) resto 256
     mete con ip resto 256
     mete con cociente con puerto y 256
     mete con puerto resto 256
+fin
+
+funcion mete_la_peticion
     mete_texto con "GET "
     si camino es mayor que largo_direccion
         mete con 47
@@ -747,32 +789,147 @@ funcion trae_la_pagina con ip
     mete_texto con " HTTP/1.0"
     fin_de_renglon
     mete_texto con "Host: "
-    para cada i desde 1 hasta camino menos 1
+    para cada i desde servidor hasta camino menos 1
         mete con (elemento i de direccion)
     fin
     fin_de_renglon
     fin_de_renglon
-    hecho es llama_al_sistema con ABRE_TCP y 0 y sitio
+fin
+
+funcion saluda_cifrando con ip
+    comparte sitio
+    dados es llama_al_sistema con PIDE_AZAR y 0 y 32
+    si dados es menor que 0
+        devuelve dados
+    fin
+    copia_region con (region con casa mas 128 y 32) y 1 y caja y 1 y 32
+    dados es llama_al_sistema con PIDE_AZAR y 0 y 32
+    copia_region con (region con casa mas 192 y 32) y 1 y caja y 1 y 32
+    si dados es menor que 0
+        devuelve dados
+    fin
+    di con "Preparo las llaves..." y AMARILLO
+    nombre es region con grande mas CUPO_PAGINA mas 928099 mas servidor y servidor_mide
+    con_nombre es no con_ip
+    n es pon_saludo con casa y caja y 7 y nombre y con_nombre
+    sitio es 0
+    mete_el_destino con ip
+    di con "Me conecto..." y AMARILLO
+    hecho es llama_al_sistema con ABRE_TCP y 0 y 6 mas n
     si hecho es menor que 0
         devuelve hecho
     fin
+    di con "Nos ponemos de acuerdo en las llaves..." y AMARILLO
+    hecho es sigue_el_saludo con casa
+    mientras hecho es 0
+        n es llama_al_sistema con RECIBE_TCP y 0 y 4096
+        si n es 0
+            devuelve ME_CUELGA
+        fin
+        si n es menor que 0
+            devuelve n
+        fin
+        mete_crudo con casa y caja y n
+        hecho es sigue_el_saludo con casa
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    n es pon_mi_final con casa y caja y 1
+    sitio es n mas 5
+    mete_la_peticion
+    n es n mas sella_registro con casa y caja y n mas 1 y sitio menos n menos 5 y 23
+    devuelve llama_al_sistema con MANDA_TCP y 0 y n
+fin
+
+funcion pide_la_pagina con ip
+    comparte sitio
+    si cifrada
+        devuelve saluda_cifrando con ip
+    fin
+    sitio es 0
+    mete_el_destino con ip
+    mete_la_peticion
+    devuelve llama_al_sistema con ABRE_TCP y 0 y sitio
+fin
+
+funcion apunta_lo_traido con origen y desde y n
+    comparte traidos
+    si n es mayor que CUPO_PAGINA menos traidos
+        n es CUPO_PAGINA menos traidos
+    fin
+    si n es mayor que 0
+        copia_region con traido y traidos mas 1 y origen y desde y n
+        traidos es traidos mas n
+    fin
+fin
+
+funcion abre_lo_que_llega
+    cuentas es cuentas_tls con casa
+    sobre es sobre_tls con casa
+    antes es traidos
+    mientras traidos es antes
+        clase es saca_registro con casa
+        desde es elemento 9 de cuentas
+        mide es elemento 10 de cuentas
+        si clase es menor que 0
+            devuelve clase
+        fin
+        si clase es 23
+            apunta_lo_traido con sobre y desde y mide
+        si no si clase es 21
+            si mide es 2 y (elemento desde mas 1 de sobre) es 0
+                devuelve 0
+            fin
+            devuelve SIN_DESPEDIRSE
+        si no si clase es 22 y mide es 5 y (elemento desde de sobre) es 24
+            otras_claves con casa
+        si no si clase es 0
+            n es llama_al_sistema con RECIBE_TCP y 0 y 4096
+            si n es 0
+                devuelve SIN_DESPEDIRSE
+            fin
+            si n es menor que 0
+                devuelve n
+            fin
+            mete_crudo con casa y caja y n
+        si no si clase no es igual a 22
+            devuelve MAL_DICHO
+        fin
+    fin
+    devuelve traidos menos antes
+fin
+
+funcion recibe_mas
+    si cifrada
+        devuelve abre_lo_que_llega
+    fin
+    n es llama_al_sistema con RECIBE_TCP y 0 y 4096
+    si n es mayor que 0
+        apunta_lo_traido con caja y 1 y n
+    fin
+    devuelve n
+fin
+
+funcion trae_la_pagina con ip
+    comparte traidos
+    traidos es 0
+    hecho es pide_la_pagina con ip
+    si hecho es mayor o igual que 0
+        hecho es recibe_la_pagina
+    fin
+    llama_al_sistema con CIERRA_TCP
+    borra_tls con casa
+    devuelve hecho
+fin
+
+funcion recibe_la_pagina
     cabecera es 0
     faltan es 0 menos 1
     mientras verdadero
-        n es llama_al_sistema con RECIBE_TCP y 0 y 4096
-        si n es menor que 0 y traidos es 0
-            devuelve n
-        fin
+        n es recibe_mas
         si n es menor o igual que 0
-            llama_al_sistema con CIERRA_TCP
             devuelve n
-        fin
-        si n es mayor que CUPO_PAGINA menos traidos
-            n es CUPO_PAGINA menos traidos
-        fin
-        si n es mayor que 0
-            copia_region con traido y traidos mas 1 y caja y 1 y n
-            traidos es traidos mas n
         fin
         c es di con "Llegan " y AMARILLO
         c es numero_en con 2 y c y traidos y AMARILLO
@@ -784,7 +941,6 @@ funcion trae_la_pagina con ip
             fin
         fin
         si traidos es CUPO_PAGINA o (faltan es mayor o igual que 0 y traidos es mayor o igual que cabecera mas faltan)
-            llama_al_sistema con CIERRA_TCP
             devuelve 0
         fin
     fin
@@ -810,8 +966,10 @@ funcion ensena_lo_traido con como_acabo
     codigo es numero_leido con 10
     a_donde es busca_cabecera con cabecera y "location:"
     si codigo es mayor o igual que 300 y codigo es menor que 400 y a_donde es mayor que 0
-        si empieza_por con traido y a_donde y cabecera y "https:"
-            di con "Solo se sirve cifrada (https), y eso aún no lo sé abrir." y AMARILLO
+        si empieza_por con traido y a_donde y cabecera y "https://"
+            muda_la_direccion con a_donde y cabecera
+            pinta_la_direccion
+            di con "Se ha mudado ahí, y va cifrada. Pulsa intro para ir." y AMARILLO
         si no si empieza_por con traido y a_donde y cabecera y "http://"
             muda_la_direccion con a_donde mas 7 y cabecera
             pinta_la_direccion
@@ -835,8 +993,15 @@ funcion ensena_lo_traido con como_acabo
         si no si traidos es CUPO_PAGINA
             texto_en con 2 y c y " bytes, y más no me caben." y AMARILLO
         si no
-            texto_en con 2 y c y " bytes, sin cifrar." y color
+            si cifrada
+                texto_en con 2 y c y " bytes, cifrada." y color
+            si no
+                texto_en con 2 y c y " bytes, sin cifrar." y color
+            fin
         fin
+    fin
+    si cifrada
+        texto_en con 3 y 2 y "Aún no compruebo que sea quien dice ser." y AMARILLO
     fin
     clase es busca_cabecera con cabecera y "content-type:"
     es_texto es clase es 0
@@ -864,6 +1029,16 @@ funcion di_el_fallo con cual
         di con "No contesta." y ROJO_CLARO
     si no si cual es 0
         di con "El DNS no sabe dónde está." y ROJO_CLARO
+    si no si cual es POCO_AZAR
+        di con "Me falta azar para cifrar. Pulsa más teclas y prueba otra vez" y ROJO_CLARO
+    si no si cual es NO_NOS_ENTENDEMOS o cual es ME_CUELGA
+        di con "No se cifra de una forma que yo sepa. No he pedido nada." y ROJO_CLARO
+    si no si cual es NO_CUADRA
+        di con "Lo que llega no cuadra: alguien lo ha tocado. Lo tiro." y ROJO_CLARO
+    si no si cual es MAL_DICHO
+        di con "Lo que llega no se entiende. Lo tiro." y ROJO_CLARO
+    si no si cual es SIN_DESPEDIRSE
+        di con "Ha cerrado la conexión sin mandar la página." y ROJO_CLARO
     si no
         c es di con "No he podido salir a la red: fallo " y ROJO_CLARO
         numero_en con 2 y c y 0 menos cual y ROJO_CLARO
@@ -871,11 +1046,8 @@ funcion di_el_fallo con cual
 fin
 
 funcion abre_la_escrita
-    comparte lineas
-    si empieza_por con direccion y 1 y largo_direccion y "https://"
-        di con "Esa va cifrada (https), y eso aún no lo sé abrir." y ROJO_CLARO
-        devuelve nada
-    fin
+    comparte lineas y con_ip
+    limpia_renglon con 3
     si empieza_por con direccion y 1 y largo_direccion y "http://"
         quita_del_principio con 7
         pinta_la_direccion
@@ -887,6 +1059,7 @@ funcion abre_la_escrita
     lineas es 0
     pinta_la_pagina
     ip es ip_escrita
+    con_ip es ip no es igual a 0
     si ip es 0
         di con "Pregunto al DNS dónde está..." y AMARILLO
         ip es pregunta_al_dns
@@ -897,7 +1070,7 @@ funcion abre_la_escrita
     fin
     di con "Me conecto..." y AMARILLO
     acabo es trae_la_pagina con ip
-    si traidos es 0
+    si traidos es 0 o acabo es NO_CUADRA o acabo es MAL_DICHO
         si acabo es 0
             acabo es NADIE_CONTESTA
         fin

@@ -425,6 +425,10 @@ funcion cuarto_de_vuelta con w y a y b y c y d
 fin
 
 funcion chacha20 con taller y clave y nonce y datos y desde y cuantos
+    chacha20_desde con taller y clave y nonce y 1 y datos y desde y cuantos
+fin
+
+funcion chacha20_desde con taller y clave y nonce y cuenta y datos y desde y cuantos
     base es region con taller y 16 y 8
     w es region con taller mas 128 y 16 y 8
     elemento 1 de base es 1634760805
@@ -436,7 +440,7 @@ funcion chacha20 con taller y clave y nonce y datos y desde y cuantos
         elemento 4 mas i de base es le32_de con clave y (i menos 1) por 4 mas 1
         i es i mas 1
     fin
-    elemento 13 de base es 1
+    elemento 13 de base es cuenta
     elemento 14 de base es le32_de con nonce y 1
     elemento 15 de base es le32_de con nonce y 5
     elemento 16 de base es le32_de con nonce y 9

@@ -2,6 +2,56 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 51: https, y siete fallos míos menos
+
+![La ventana de web con https://fal-lang.org abierta: Contesta 200, 72533 bytes, cifrada, y en amarillo que aún no comprueba que sea quien dice ser](capturas/dia-51.png)
+
+**Lo que hay.** `web` abre páginas cifradas. Escribes `https://fal-lang.org`, le
+dejas, y llega entera por TLS 1.3. Quien esté en medio ve con quién hablas, pero no
+qué página pides ni qué te contestan, y si cambia un solo bit por el camino, `web`
+lo tira y te lo dice. Lo que todavía no hace es mirar el certificado, así que no
+sabe si quien contesta es quien dice ser, y lo pone en amarillo en cada página.
+
+**Lo que se aprende.** Ninguno de los dos manda nunca la llave. Cada lado saca un
+número al azar, manda el resultado de una cuenta con él, y con el suyo y el del
+otro los dos llegan al mismo secreto; quien solo mira ve las dos mitades y no puede
+juntarlas. Son cuatro piezas: X25519 para eso, SHA-256 para sacar las llaves,
+ChaCha20, que ya estaba, para cifrar, y Poly1305 para notar si algo ha cambiado.
+Todo va dentro de `web`, que no tiene permisos. El núcleo no sabe que existe el
+TLS: solo le da el azar, con una llamada nueva, la 31, y le pasa los bytes. Si
+alguien encuentra un fallo ahí, se lleva la ventana del navegador y nada más.
+
+**Lo que falló.** Ayer le pasé un chequeo de seguridad a FalOS, y salieron siete
+fallos, todos míos:
+
+- **Se podía cambiar por dónde arranca el pendrive sin que cambiara su huella.** Era
+  justo lo que el punto 8 del reto decía que valía. La tabla de particiones dice en
+  qué sector está; si miente, el ordenador la rechaza y usa la de repuesto, que la
+  huella no cuenta. FalOS y `usb/comprueba.py` la daban por buena. Hacía falta tener
+  el pendrive en la mano.
+- **Le dejabas guardar una cosa y guardaba otra.** Dos copias de un programa, una
+  pide permiso para guardar 74 bytes y, mientras contestas, la otra lo cambia por
+  uno de 900. Ahora, si ha cambiado, te vuelve a preguntar.
+- **`olvida` podía decir otro nombre.** Borraba el bueno, pero un programa podía
+  colar el suyo en la pantalla y en el registro.
+- **El programa del disco veía el código de lo que haces con `fal` antes de
+  cifrarse.** El README decía que no. Ahora se cifra en una página del núcleo, y a
+  él solo le llega ruido.
+- **`web` preguntaba al DNS siempre con el mismo número.** Eso ayuda a quien quiera
+  contestar antes que el DNS de verdad. Ahora es al azar, el puerto sale de 64.512
+  y no de 16.384, y la respuesta tiene que repetir la pregunta.
+- **Si se iba la luz justo en la décima contraseña mala, la llave seguía en el
+  pendrive.** No entraba nadie, pero estaba. Ahora, al arrancar, acaba de borrarla.
+- **El invitado que entraba detrás de ti veía a quién dejas guardar siempre,** y
+  cuántos archivos tienes. Lo de dentro no, que va cifrado.
+
+Y cinco pequeños. Entre ellos, que si el generador de azar del procesador se queda
+repitiendo lo mismo, FalOS ya no se fía de él.
+
+**Lo que queda.** Los certificados: sin ellos, quien se meta en medio puede hacerse
+pasar por la web. Es lo de mañana. Tampoco hay TLS 1.2, así que las webs que solo
+saben ese no se abren, y los enlaces siguen sin pulsarse. Después, Tor.
+
 ## Día 50: la primera página web de la historia, abierta en FalOS
 
 ![La ventana de web con la primera página web de la historia: Contesta 200, 2450 bytes, sin cifrar, World Wide Web, y sus enlaces en azul](capturas/dia-50.png)

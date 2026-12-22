@@ -244,8 +244,9 @@ olvida veces
 ```
 
 Y lo que guarda va cifrado, sin que el programa haga nada ni lo pueda evitar.
-FalOS tiene una llave de 32 bytes al azar, del generador del procesador o, si
-no lo trae, del instante exacto en que pulsas cada tecla, y de ella saca una
+FalOS tiene una llave de 32 bytes al azar, del generador del procesador mezclado
+con el instante exacto en que pulsas cada tecla, y si no trae generador, o se
+repite, solo de tus teclas. De ella saca una
 clave distinta para cada programa, con BLAKE2b y su nombre: lo que guarda `veces` no lo abre la
 clave de `serpiente`, aunque alguien le copie el archivo. Cada guardado se cifra
 con ChaCha20 y un número que no se repite, y se firma. Si alguien cambia un bit
@@ -255,8 +256,8 @@ hace el núcleo en una página suya, así que ni el programa del disco ve nunca 
 que guarda un programa.
 
 `invitado`, o Intro sin escribir nada en la pantalla de bloqueo, entra en modo
-invitado: cierra los programas, olvida la llave, el registro y el portapapeles,
-y desde ese momento no se escribe nada en el disco. Lo que guarden los programas
+invitado: cierra los programas, olvida la llave, el registro, el portapapeles y a
+quién dejaste guardar siempre, y desde ese momento no se escribe nada en el disco. Lo que guarden los programas
 vive en la memoria del núcleo hasta que reinicies, y al reiniciar se llena de
 ceros. Lo tuyo sigue en el disco, cifrado, y sin la contraseña no se abre. La
 prueba automática compara el disco byte a byte antes y después de una sesión de
@@ -707,13 +708,18 @@ solo manda la dirección que pides. Tu IP sí la ve.
 ```
 lanza web
 teclado 1
-info.cern.ch
+https://fal-lang.org
 deja 1
 deja 1
 ```
 
-Solo abre páginas sin cifrar, que cada vez son menos. Si una solo se sirve cifrada
-(https), como fal-lang.org, te lo dice y no la abre: eso aún no sabe hacerlo.
+Con `https://` la página va cifrada con TLS 1.3: quien esté en medio ve con qué
+servidor hablas, no qué página pides ni qué te contesta, y si cambia un solo bit
+`web` lo tira y te lo dice. Si una web se ha mudado a su versión cifrada, `web` te
+cambia la dirección y con intro vas. Todo el TLS vive en `web`, sin permisos y en su
+caja: el núcleo solo ve pasar bytes. **Lo que aún no hace es comprobar el
+certificado**, así que no sabe si quien contesta es quien dice ser, y te lo pone en
+amarillo en cada página.
 
 Los programas nacen sin ningún permiso, tampoco el de hablar con otro. Se
 hablan con mensajes, una pregunta y una respuesta, y solo si tienen una llave:
@@ -771,7 +777,11 @@ mientras lo conecta o lo estrena, y mira que no sale nada suyo y que el sistema
 sigue. Con `martillo` hace todas las llamadas con números imposibles y pone a dos
 programas a pedir memoria y a cambiar y leer lo mismo a la vez, alargando los
 momentos en que podrían chocar. Y bloquea la pantalla justo mientras calcula tu
-contraseña, y mira que la de siempre sigue abriendo. Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
+contraseña, y mira que la de siempre sigue abriendo. Con `web` habla TLS 1.3 con
+OpenSSL, y por el camino le cambia un bit, le corta la conexión sin despedirse y le
+cambia la llave a mitad: lo primero lo tira, lo segundo lo dice y lo tercero lo
+sigue. A un servidor que solo sabe TLS 1.2 mira que no le pide nada. Las cuentas del
+cifrado, 39 casos, las compara con las de otra biblioteca. Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
 enciende y que `rompe red` no saca el núcleo.
 Con `red nueva`, en la Intel y en la NE2000, mira que no sale ninguna trama al
@@ -1205,15 +1215,26 @@ vive en él.
   sentido, no que quien la da sea quien manda. Quien esté en tu red puede mandarte
   a su salida y a su DNS.
 - **Poca red.** `ping` quiere números: FalOS no usa el DNS él solo. No hay
-  IPv6, ni TLS: la web cifrada no se abre. Un programa manda un mensaje UDP y
+  IPv6. Un programa manda un mensaje UDP y
   espera una sola respuesta, 3 segundos como mucho. Por TCP, una conexión abierta
   por programa, cuatro en total, y nadie puede llamar a FalOS: solo llama él.
   Mientras se abre, manda o se cierra, la consola espera, 10 segundos como mucho;
   mientras recibe, no. Pedir dirección donde nadie contesta tarda hasta medio minuto.
 - **`web` enseña texto y nada más.** Ni imágenes, ni JavaScript, ni formularios, y
   los enlaces se ven pero no se pulsan. De cada página guarda 1 MB y 8.000 líneas.
-  Y lo que abre va sin cifrar: quien esté en medio, tu red o tu proveedor, ve qué
+  Con `http://` va sin cifrar: quien esté en medio, tu red o tu proveedor, ve qué
   página pides y puede cambiarla.
+- **El https de `web` no comprueba con quién habla.** Cifra, y nadie que solo mire
+  se entera de lo que pides, pero no mira el certificado: quien pueda meterse en
+  medio puede hacerse pasar por el servidor, leerlo todo y cambiarlo. `web` lo avisa
+  en cada página. No escribas ahí nada que importe. Es lo siguiente.
+- **El nombre de la web se ve aunque vaya cifrada.** El DNS va sin cifrar, y el
+  saludo de TLS lleva el nombre a la vista, como en casi cualquier navegador.
+- **Un solo cifrado.** TLS 1.3 con X25519 y ChaCha20-Poly1305. Con los servidores que
+  solo saben TLS 1.2 o AES, `web` te dice que no se entienden.
+- **El TLS lo he escrito yo.** Da lo mismo que otras bibliotecas, pero no lo ha
+  revisado nadie de fuera, y las cuentas de X25519 no están hechas para tardar
+  siempre lo mismo. Cada llave se usa una vez y se borra.
 - **Bloquear corta lo que estés bajando.** También si se bloquea sola por no tocar
   nada. Lo que faltaba no vuelve: hay que pedirlo otra vez.
 - **El permiso va por dirección, no por lo que se manda.** FalOS te dice cuántos

@@ -118,6 +118,7 @@ def usuario(nombre):
 class RedFalsa(threading.Thread):
     AQUI, SALIDA, DNS, LADRON = ip("192.168.50.77"), ip("192.168.50.1"), ip("192.168.50.53"), ip("192.168.50.66")
     SU_MAC = bytes.fromhex("5254aabbcc01")
+    tuerce = staticmethod(lambda dice: dice)
 
     def __init__(self, mentiras, buena, ruido=False):
         super().__init__(daemon=True)
@@ -176,7 +177,7 @@ class RedFalsa(threading.Thread):
                 datos = t[42:34 + struct.unpack("!H", t[38:40])[0]]
                 dice = datos[:2] + b"\x81\x80\0\1\0\1\0\0\0\0" + datos[12:]
                 dice += b"\xc0\x0c\0\1\0\1\0\0\0\x3c\0\4\x01\x02\x03\x04"
-                self.lanza(self.por_udp(t[6:12], t[30:34], t[26:30], (53, struct.unpack("!H", t[34:36])[0]), dice))
+                self.lanza(self.por_udp(t[6:12], t[30:34], t[26:30], (53, struct.unpack("!H", t[34:36])[0]), self.tuerce(dice)))
             elif t[12:14] == b"\x08\x00" and t[36:38] == b"\0\x43":
                 tipo = opciones_de(t[42:])[53][0]
                 if self.ruido:
@@ -275,6 +276,28 @@ o.fuera()
 mira_lo_que_sale(red.vistas)
 al_dns = [t for t in red.vistas if t[12:14] == b"\x08\x00" and t[36:38] == b"\0\x35"]
 assert len(al_dns) == 1 and al_dns[0][30:34] == RedFalsa.DNS
+
+red, o = con_red_falsa("intel_dns", [], lambda tipo: {})
+o.teclea("lanza web")
+o.teclea("teclado 1")
+veces = 0
+for tuerce in (lambda dice: bytes([dice[0] ^ 1]) + dice[1:], lambda dice: dice.replace(b"cern", b"cerm"),
+               lambda dice: dice[:2] + b"\x01" + dice[3:]):
+    veces += 1
+    red.tuerce = tuerce
+    o.teclea("info.cern.ch" if veces == 1 else "")
+    if veces == 1:
+        o.teclea("deja 1")
+        o.teclea("teclado 1")
+    o.espera("web habló con la red: ", veces)
+    time.sleep(1)
+    assert o.dicho().count("web pide permiso para conectarse") == 1, "web se fía de una respuesta del DNS que no es la suya"
+red.tuerce = RedFalsa.tuerce
+o.teclea("")
+o.espera("web pide permiso para conectarse", 2)
+o.fuera()
+preguntas = [t[42:44] for t in red.vistas if t[12:14] == b"\x08\x00" and t[36:38] == b"\0\x35"]
+assert len(preguntas) == 4 and len(set(preguntas)) == 4, "web pregunta al DNS siempre con el mismo número"
 
 red, o = con_red_falsa("intel_cambia", [], lambda tipo: {} if tipo == 1 else {"da": RedFalsa.LADRON})
 o.teclea("ping")

@@ -1,0 +1,478 @@
+funcion cuentas_tls con casa
+    devuelve region con casa y 16 y 8
+fin
+
+funcion acta_tls con casa
+    devuelve region con casa mas 4096 y 40000
+fin
+
+funcion sobre_tls con casa
+    devuelve region con casa mas 44096 y 24000
+fin
+
+funcion ceros_tls con casa
+    vacio es region con casa mas 768 y 32
+    para cada i desde 1 hasta 32
+        elemento i de vacio es 0
+    fin
+    devuelve vacio
+fin
+
+funcion borra_tls con casa
+    todo es region con casa y 512 y 8
+    para cada i desde 1 hasta 512
+        elemento i de todo es 0
+    fin
+fin
+
+funcion mete_acta con casa y valor
+    n es cuentas_tls con casa
+    elemento 1 de n es (elemento 1 de n) mas 1
+    elemento (elemento 1 de n) de (acta_tls con casa) es valor
+fin
+
+funcion mete_dos con casa y valor
+    mete_acta con casa y cociente con valor y 256
+    mete_acta con casa y valor resto 256
+fin
+
+funcion mete_tira con casa y bytes y cuantos
+    para cada i desde 1 hasta cuantos
+        mete_acta con casa y (elemento i de bytes)
+    fin
+fin
+
+funcion corrige_dos con bytes y desde y valor
+    elemento desde de bytes es cociente con valor y 256
+    elemento desde mas 1 de bytes es valor resto 256
+fin
+
+funcion numero_en_bytes con bytes y desde y cuantos
+    valor es 0
+    para cada i desde 1 hasta cuantos
+        valor es valor por 256 mas elemento desde mas i menos 1 de bytes
+    fin
+    devuelve valor
+fin
+
+funcion huella_del_acta con casa y hasta
+    huella es region con casa mas 592 y 32
+    sha256 con casa mas 1024 y (acta_tls con casa) y 1 y hasta y huella
+    devuelve huella
+fin
+
+funcion saca_etiqueta con casa y secreto y etiqueta y contexto y cuantos y salida
+    ficha es region con casa mas 448 y 128
+    entera es region con casa mas 624 y 32
+    corrige_dos con ficha y 1 y largo de salida
+    elemento 3 de ficha es 6 mas largo de etiqueta
+    i es 3
+    para cada letra en "tls13 "
+        i es i mas 1
+        elemento i de ficha es letra
+    fin
+    para cada letra en etiqueta
+        i es i mas 1
+        elemento i de ficha es letra
+    fin
+    i es i mas 1
+    elemento i de ficha es cuantos
+    si cuantos es mayor que 0
+        copia_region con ficha y i mas 1 y contexto y 1 y cuantos
+    fin
+    i es i mas cuantos mas 1
+    elemento i de ficha es 1
+    hmac_sha256 con casa mas 1024 y secreto y ficha y i y entera
+    copia_region con salida y 1 y entera y 1 y largo de salida
+fin
+
+funcion claves_de con casa y secreto y donde
+    saca_etiqueta con casa y secreto y "key" y "" y 0 y (region con casa mas donde y 32)
+    saca_etiqueta con casa y secreto y "iv" y "" y 0 y (region con casa mas donde mas 32 y 12)
+fin
+
+funcion siguiente_secreto con casa y secreto y salida
+    vacio es ceros_tls con casa
+    huella es region con casa mas 592 y 32
+    sha256 con casa mas 1024 y vacio y 1 y 0 y huella
+    saca_etiqueta con casa y secreto y "derived" y huella y 32 y salida
+fin
+
+funcion nonce_tls con casa y donde y vez
+    nonce es region con casa mas 576 y 12
+    copia_region con nonce y 1 y (region con casa mas donde mas 32 y 12) y 1 y 12
+    queda es vez
+    para cada i desde 12 hasta 5
+        elemento i de nonce es o_exclusivo con (elemento i de nonce) y queda resto 256
+        queda es cociente con queda y 256
+    fin
+    devuelve nonce
+fin
+
+funcion sello_tls con casa y donde y vez y bytes y desde y cuantos
+    clave es region con casa mas donde y 32
+    un_uso es region con casa mas 864 y 32
+    ficha es region con casa mas 448 y 16
+    sello es region con casa mas 736 y 16
+    para cada i desde 1 hasta 32
+        elemento i de un_uso es 0
+    fin
+    chacha20_desde con casa mas 1024 y clave y (nonce_tls con casa y donde y vez) y 0 y un_uso y 1 y 32
+    empieza_poly con casa mas 1024 y un_uso
+    mete_poly con casa mas 1024 y bytes y desde y 5
+    mete_poly con casa mas 1024 y bytes y desde mas 5 y cuantos
+    para cada i desde 1 hasta 16
+        elemento i de ficha es 0
+    fin
+    elemento 1 de ficha es 5
+    pon_le32 con ficha y 9 y cuantos
+    mete_poly con casa mas 1024 y ficha y 1 y 16
+    acaba_poly con casa mas 1024 y sello
+    para cada i desde 1 hasta 32
+        elemento i de un_uso es 0
+    fin
+    devuelve sello
+fin
+
+funcion iguales_tls con a y b y desde y cuantos
+    distinto es 0
+    para cada i desde 1 hasta cuantos
+        distinto es distinto mas o_exclusivo con (elemento i de a) y (elemento desde mas i menos 1 de b)
+    fin
+    devuelve distinto es 0
+fin
+
+funcion sella_registro con casa y bytes y desde y cuantos y clase
+    n es cuentas_tls con casa
+    elemento desde de bytes es 23
+    elemento desde mas 1 de bytes es 3
+    elemento desde mas 2 de bytes es 3
+    corrige_dos con bytes y desde mas 3 y cuantos mas 17
+    elemento desde mas 5 mas cuantos de bytes es clase
+    chacha20 con casa mas 1024 y (region con casa mas 352 y 32) y (nonce_tls con casa y 352 y (elemento 5 de n)) y bytes y desde mas 5 y cuantos mas 1
+    copia_region con bytes y desde mas 6 mas cuantos y (sello_tls con casa y 352 y (elemento 5 de n) y bytes y desde y cuantos mas 1) y 1 y 16
+    elemento 5 de n es (elemento 5 de n) mas 1
+    devuelve cuantos mas 22
+fin
+
+funcion mete_crudo con casa y datos y cuantos
+    n es cuentas_tls con casa
+    sobre es sobre_tls con casa
+    leido es elemento 4 de n
+    quedan es (elemento 3 de n) menos leido
+    si leido es mayor que 0 y quedan es mayor que 0
+        copia_region con sobre y 1 y sobre y leido mas 1 y quedan
+    fin
+    elemento 4 de n es 0
+    elemento 3 de n es quedan mas cuantos
+    copia_region con sobre y quedan mas 1 y datos y 1 y cuantos
+fin
+
+funcion saca_registro con casa
+    n es cuentas_tls con casa
+    sobre es sobre_tls con casa
+    mientras (elemento 3 de n) menos (elemento 4 de n) es mayor o igual que 5
+        aqui es (elemento 4 de n) mas 1
+        clase es elemento aqui de sobre
+        mide es numero_en_bytes con sobre y aqui mas 3 y 2
+        si (elemento aqui mas 1 de sobre) no es igual a 3 o mide es mayor que 16640 o mide es 0
+            devuelve 0 menos 102
+        fin
+        si (elemento 3 de n) menos (elemento 4 de n) es menor que 5 mas mide
+            devuelve 0
+        fin
+        elemento 4 de n es (elemento 4 de n) mas 5 mas mide
+        elemento 9 de n es aqui mas 5
+        elemento 10 de n es mide
+        si clase es 20 y (elemento 8 de n) es 0
+            si mide no es igual a 1 o (elemento aqui mas 5 de sobre) no es igual a 1
+                devuelve 0 menos 102
+            fin
+        si no si (elemento 7 de n) es 0
+            si mide es mayor que 16384
+                devuelve 0 menos 102
+            fin
+            devuelve clase
+        si no
+            si clase no es igual a 23 o mide es menor que 17
+                devuelve 0 menos 102
+            fin
+            mide es mide menos 16
+            si no (iguales_tls con (sello_tls con casa y 400 y (elemento 6 de n) y sobre y aqui y mide) y sobre y aqui mas 5 mas mide y 16)
+                devuelve 0 menos 103
+            fin
+            chacha20 con casa mas 1024 y (region con casa mas 400 y 32) y (nonce_tls con casa y 400 y (elemento 6 de n)) y sobre y aqui mas 5 y mide
+            elemento 6 de n es (elemento 6 de n) mas 1
+            mientras mide es mayor que 0 y (elemento aqui mas 4 mas mide de sobre) es 0
+                mide es mide menos 1
+            fin
+            si mide es 0 o mide es mayor que 16385
+                devuelve 0 menos 102
+            fin
+            elemento 10 de n es mide menos 1
+            devuelve elemento aqui mas 4 mas mide de sobre
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion pon_saludo con casa y destino y desde y nombre y con_nombre
+    n es cuentas_tls con casa
+    acta es acta_tls con casa
+    para cada i desde 1 hasta 16
+        elemento i de n es 0
+    fin
+    elemento 11 de n es 2
+    publica es region con casa mas 160 y 32
+    nueve es ceros_tls con casa
+    elemento 1 de nueve es 9
+    x25519 con casa mas 1024 y (region con casa mas 128 y 32) y nueve y publica
+    mete_acta con casa y 1
+    mete_acta con casa y 0
+    mete_dos con casa y 0
+    mete_dos con casa y 771
+    mete_tira con casa y (region con casa mas 192 y 32) y 32
+    mete_acta con casa y 0
+    mete_dos con casa y 2
+    mete_dos con casa y 4867
+    mete_dos con casa y 256
+    extras es elemento 1 de n
+    mete_dos con casa y 0
+    si con_nombre
+        mide es largo de nombre
+        mete_dos con casa y 0
+        mete_dos con casa y mide mas 5
+        mete_dos con casa y mide mas 3
+        mete_acta con casa y 0
+        mete_dos con casa y mide
+        mete_tira con casa y nombre y mide
+    fin
+    mete_dos con casa y 10
+    mete_dos con casa y 4
+    mete_dos con casa y 2
+    mete_dos con casa y 29
+    mete_dos con casa y 13
+    mete_dos con casa y 18
+    mete_dos con casa y 16
+    mete_dos con casa y 1027
+    mete_dos con casa y 2052
+    mete_dos con casa y 1025
+    mete_dos con casa y 1283
+    mete_dos con casa y 2053
+    mete_dos con casa y 1281
+    mete_dos con casa y 2054
+    mete_dos con casa y 1537
+    mete_dos con casa y 43
+    mete_dos con casa y 3
+    mete_acta con casa y 2
+    mete_dos con casa y 772
+    mete_dos con casa y 51
+    mete_dos con casa y 38
+    mete_dos con casa y 36
+    mete_dos con casa y 29
+    mete_dos con casa y 32
+    mete_tira con casa y publica y 32
+    mide es elemento 1 de n
+    corrige_dos con acta y extras mas 1 y mide menos extras menos 2
+    corrige_dos con acta y 3 y mide menos 4
+    elemento 2 de n es mide
+    elemento desde de destino es 22
+    elemento desde mas 1 de destino es 3
+    elemento desde mas 2 de destino es 1
+    corrige_dos con destino y desde mas 3 y mide
+    copia_region con destino y desde mas 5 y acta y 1 y mide
+    devuelve mide mas 5
+fin
+
+funcion lee_su_saludo con casa y desde y mide
+    acta es acta_tls con casa
+    n es cuentas_tls con casa
+    hasta es desde mas mide menos 1
+    si mide es menor que 40 o hasta no es igual a (elemento 1 de n) o (numero_en_bytes con acta y desde y 2) no es igual a 771
+        devuelve 0 menos 102
+    fin
+    si (elemento desde mas 34 de acta) no es igual a 0 o (numero_en_bytes con acta y desde mas 35 y 2) no es igual a 4867 o (elemento desde mas 37 de acta) no es igual a 0
+        devuelve 0 menos 101
+    fin
+    i es desde mas 40
+    si (numero_en_bytes con acta y desde mas 38 y 2) no es igual a hasta mas 1 menos i
+        devuelve 0 menos 102
+    fin
+    suya es region con casa mas 224 y 32
+    version es 0
+    grupo es 0
+    mientras i es menor que hasta
+        si i mas 3 es mayor que hasta
+            devuelve 0 menos 102
+        fin
+        cual es numero_en_bytes con acta y i y 2
+        ocupa es numero_en_bytes con acta y i mas 2 y 2
+        i es i mas 4
+        si i mas ocupa menos 1 es mayor que hasta
+            devuelve 0 menos 102
+        fin
+        si cual es 43 y ocupa es 2 y version es 0
+            version es numero_en_bytes con acta y i y 2
+        si no si cual es 51 y ocupa es 36 y grupo es 0
+            grupo es numero_en_bytes con acta y i y 2
+            si (numero_en_bytes con acta y i mas 2 y 2) no es igual a 32
+                devuelve 0 menos 102
+            fin
+            copia_region con suya y 1 y acta y i mas 4 y 32
+        si no
+            devuelve 0 menos 101
+        fin
+        i es i mas ocupa
+    fin
+    si version no es igual a 772 o grupo no es igual a 29
+        devuelve 0 menos 101
+    fin
+    comun es region con casa mas 256 y 32
+    si no (x25519 con casa mas 1024 y (region con casa mas 128 y 32) y suya y comun)
+        devuelve 0 menos 102
+    fin
+    deriva_las_del_saludo con casa y hasta y comun
+    devuelve 0
+fin
+
+funcion deriva_las_del_saludo con casa y hasta y comun
+    n es cuentas_tls con casa
+    derivado es region con casa mas 656 y 32
+    secreto es region con casa mas 288 y 32
+    maestro es region con casa mas 320 y 32
+    suyo es region con casa mas 800 y 32
+    mio es region con casa mas 832 y 32
+    vacio es ceros_tls con casa
+    hmac_sha256 con casa mas 1024 y vacio y vacio y 32 y secreto
+    siguiente_secreto con casa y secreto y derivado
+    hmac_sha256 con casa mas 1024 y derivado y comun y 32 y secreto
+    huella es huella_del_acta con casa y hasta
+    saca_etiqueta con casa y secreto y "c hs traffic" y huella y 32 y mio
+    saca_etiqueta con casa y secreto y "s hs traffic" y huella y 32 y suyo
+    siguiente_secreto con casa y secreto y derivado
+    hmac_sha256 con casa mas 1024 y derivado y vacio y 32 y maestro
+    claves_de con casa y mio y 352
+    claves_de con casa y suyo y 400
+    para cada i desde 1 hasta 32
+        elemento i de comun es 0
+        elemento i de secreto es 0
+        elemento i de (region con casa mas 128 y 32) es 0
+    fin
+    elemento 7 de n es 1
+fin
+
+funcion su_final_cuadra con casa y desde y mide
+    si mide no es igual a 32
+        devuelve falso
+    fin
+    clave es region con casa mas 656 y 32
+    visto es region con casa mas 688 y 32
+    saca_etiqueta con casa y (region con casa mas 800 y 32) y "finished" y "" y 0 y clave
+    hmac_sha256 con casa mas 1024 y clave y (huella_del_acta con casa y desde menos 5) y 32 y visto
+    devuelve iguales_tls con visto y (acta_tls con casa) y desde y 32
+fin
+
+funcion pon_mi_final con casa y destino y desde
+    n es cuentas_tls con casa
+    mio es region con casa mas 832 y 32
+    suyo es region con casa mas 800 y 32
+    maestro es region con casa mas 320 y 32
+    clave es region con casa mas 656 y 32
+    visto es region con casa mas 688 y 32
+    huella es huella_del_acta con casa y (elemento 1 de n)
+    saca_etiqueta con casa y mio y "finished" y "" y 0 y clave
+    hmac_sha256 con casa mas 1024 y clave y huella y 32 y visto
+    elemento desde mas 5 de destino es 20
+    elemento desde mas 6 de destino es 0
+    elemento desde mas 7 de destino es 0
+    elemento desde mas 8 de destino es 32
+    copia_region con destino y desde mas 9 y visto y 1 y 32
+    mide es sella_registro con casa y destino y desde y 36 y 22
+    huella es huella_del_acta con casa y (elemento 1 de n)
+    saca_etiqueta con casa y maestro y "c ap traffic" y huella y 32 y mio
+    saca_etiqueta con casa y maestro y "s ap traffic" y huella y 32 y suyo
+    claves_de con casa y mio y 352
+    claves_de con casa y suyo y 400
+    para cada i desde 1 hasta 32
+        elemento i de maestro es 0
+        elemento i de clave es 0
+    fin
+    elemento 5 de n es 0
+    elemento 6 de n es 0
+    elemento 8 de n es 1
+    devuelve mide
+fin
+
+funcion otras_claves con casa
+    n es cuentas_tls con casa
+    suyo es region con casa mas 800 y 32
+    saca_etiqueta con casa y suyo y "traffic upd" y "" y 0 y suyo
+    claves_de con casa y suyo y 400
+    elemento 6 de n es 0
+fin
+
+funcion siguiente_mensaje con casa
+    n es cuentas_tls con casa
+    acta es acta_tls con casa
+    mientras verdadero
+        hay es (elemento 1 de n) menos (elemento 2 de n)
+        si hay es mayor o igual que 4
+            mide es numero_en_bytes con acta y (elemento 2 de n) mas 2 y 3
+            si mide es mayor que 36000
+                devuelve 0 menos 102
+            fin
+            si hay es mayor o igual que mide mas 4
+                elemento 12 de n es (elemento 2 de n) mas 5
+                elemento 13 de n es mide
+                devuelve elemento (elemento 2 de n) mas 1 de acta
+            fin
+        fin
+        clase es saca_registro con casa
+        si clase es menor o igual que 0
+            devuelve clase
+        fin
+        si clase es 21
+            devuelve 0 menos 104
+        fin
+        si clase no es igual a 22 o (elemento 10 de n) es 0 o (elemento 1 de n) mas (elemento 10 de n) es mayor que 40000
+            devuelve 0 menos 102
+        fin
+        copia_region con acta y (elemento 1 de n) mas 1 y (sobre_tls con casa) y (elemento 9 de n) y (elemento 10 de n)
+        elemento 1 de n es (elemento 1 de n) mas (elemento 10 de n)
+    fin
+fin
+
+funcion sigue_el_saludo con casa
+    n es cuentas_tls con casa
+    mientras verdadero
+        cual es siguiente_mensaje con casa
+        si cual es menor o igual que 0
+            devuelve cual
+        fin
+        desde es elemento 12 de n
+        mide es elemento 13 de n
+        espero es elemento 11 de n
+        si cual no es igual a espero
+            devuelve 0 menos 102
+        fin
+        si espero es 2
+            hecho es lee_su_saludo con casa y desde y mide
+            si hecho es menor que 0
+                devuelve hecho
+            fin
+            elemento 11 de n es 8
+        si no si espero es 8
+            elemento 11 de n es 11
+        si no si espero es 11
+            elemento 11 de n es 15
+        si no si espero es 15
+            elemento 11 de n es 20
+        si no
+            si no (su_final_cuadra con casa y desde y mide) o desde mas mide menos 1 no es igual a (elemento 1 de n)
+                devuelve 0 menos 103
+            fin
+            devuelve 1
+        fin
+        elemento 2 de n es desde mas mide menos 1
+    fin
+fin

@@ -1,0 +1,160 @@
+funcion trozo_curva con taller y k
+    devuelve region con taller mas k por 128 y 16 y 8
+fin
+
+funcion acarrea con x
+    repite 2 veces
+        lleva es 0
+        para cada i desde 1 hasta 16
+            v es (elemento i de x) mas lleva
+            elemento i de x es v resto 65536
+            lleva es cociente con v y 65536
+        fin
+        elemento 1 de x es (elemento 1 de x) mas 38 por lleva
+    fin
+fin
+
+funcion suma_curva con destino y a y b
+    para cada i desde 1 hasta 16
+        elemento i de destino es (elemento i de a) mas (elemento i de b)
+    fin
+fin
+
+funcion resta_curva con destino y a y b
+    elemento 1 de destino es (elemento 1 de a) mas 262068 menos (elemento 1 de b)
+    para cada i desde 2 hasta 15
+        elemento i de destino es (elemento i de a) mas 262140 menos (elemento i de b)
+    fin
+    elemento 16 de destino es (elemento 16 de a) mas 131068 menos (elemento 16 de b)
+fin
+
+funcion producto_curva con taller y destino y a y b
+    t es region con taller mas 1408 y 32 y 8
+    para cada i desde 1 hasta 32
+        elemento i de t es 0
+    fin
+    para cada i desde 0 hasta 15
+        este es elemento i mas 1 de a
+        para cada j desde 1 hasta 16
+            elemento i mas j de t es (elemento i mas j de t) mas este por (elemento j de b)
+        fin
+    fin
+    para cada i desde 1 hasta 16
+        elemento i de destino es (elemento i de t) mas 38 por (elemento i mas 16 de t)
+    fin
+    acarrea con destino
+fin
+
+funcion cruza con a y b y bit
+    para cada i desde 1 hasta 16
+        cambio es bit por ((elemento i de a) menos (elemento i de b))
+        elemento i de a es (elemento i de a) menos cambio
+        elemento i de b es (elemento i de b) mas cambio
+    fin
+fin
+
+funcion invierte_curva con taller y x
+    base es trozo_curva con taller y 9
+    copia_region con base y 1 y x y 1 y 16
+    para cada k desde 253 hasta 0
+        producto_curva con taller y x y x y x
+        si k no es igual a 2 y k no es igual a 4
+            producto_curva con taller y x y x y base
+        fin
+    fin
+fin
+
+funcion reduce_curva con x
+    acarrea con x
+    alto es cociente con (elemento 16 de x) y 32768
+    elemento 16 de x es (elemento 16 de x) resto 32768
+    elemento 1 de x es (elemento 1 de x) mas 19 por alto
+    repite 2 veces
+        lleva es 19
+        para cada i desde 1 hasta 16
+            lleva es cociente con (elemento i de x) mas lleva y 65536
+            si i es 15
+                penultimo es lleva
+            fin
+        fin
+        sobra es cociente con (elemento 16 de x) mas penultimo y 32768
+        lleva es 19 por sobra
+        para cada i desde 1 hasta 16
+            v es (elemento i de x) mas lleva
+            elemento i de x es v resto 65536
+            lleva es cociente con v y 65536
+        fin
+        elemento 16 de x es (elemento 16 de x) resto 32768
+    fin
+fin
+
+funcion x25519 con taller y secreto y punto y salida
+    a es trozo_curva con taller y 0
+    b es trozo_curva con taller y 1
+    c es trozo_curva con taller y 2
+    d es trozo_curva con taller y 3
+    m es trozo_curva con taller y 4
+    n es trozo_curva con taller y 5
+    x es trozo_curva con taller y 6
+    fijo es trozo_curva con taller y 7
+    bits es region con taller mas 1024 y 32
+    copia_region con bits y 1 y secreto y 1 y 32
+    elemento 1 de bits es (elemento 1 de bits) menos (elemento 1 de bits) resto 8
+    elemento 32 de bits es (elemento 32 de bits) resto 64 mas 64
+    para cada i desde 1 hasta 16
+        elemento i de a es 0
+        elemento i de b es (elemento i por 2 menos 1 de punto) mas (elemento i por 2 de punto) por 256
+        elemento i de c es 0
+        elemento i de d es 0
+        elemento i de fijo es 0
+    fin
+    elemento 16 de b es (elemento 16 de b) resto 32768
+    copia_region con x y 1 y b y 1 y 16
+    elemento 1 de a es 1
+    elemento 1 de d es 1
+    elemento 1 de fijo es 56129
+    elemento 2 de fijo es 1
+    para cada i desde 254 hasta 0
+        byte es elemento (cociente con i y 8) mas 1 de bits
+        repite i resto 8 veces
+            byte es cociente con byte y 2
+        fin
+        bit es byte resto 2
+        cruza con a y b y bit
+        cruza con c y d y bit
+        suma_curva con m y a y c
+        resta_curva con a y a y c
+        suma_curva con c y b y d
+        resta_curva con b y b y d
+        producto_curva con taller y d y m y m
+        producto_curva con taller y n y a y a
+        producto_curva con taller y a y c y a
+        producto_curva con taller y c y b y m
+        suma_curva con m y a y c
+        resta_curva con a y a y c
+        producto_curva con taller y b y a y a
+        resta_curva con c y d y n
+        producto_curva con taller y a y c y fijo
+        suma_curva con a y a y d
+        producto_curva con taller y c y c y a
+        producto_curva con taller y a y d y n
+        producto_curva con taller y d y b y x
+        producto_curva con taller y b y m y m
+        cruza con a y b y bit
+        cruza con c y d y bit
+    fin
+    invierte_curva con taller y c
+    producto_curva con taller y a y a y c
+    reduce_curva con a
+    todos es 0
+    para cada i desde 1 hasta 16
+        elemento i por 2 menos 1 de salida es (elemento i de a) resto 256
+        elemento i por 2 de salida es cociente con (elemento i de a) y 256
+        todos es todos mas elemento i de a
+    fin
+    limpio es region con taller y 1664
+    para cada i desde 1 hasta 1664
+        elemento i de limpio es 0
+    fin
+    devuelve todos no es igual a 0
+fin

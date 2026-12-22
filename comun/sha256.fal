@@ -1,0 +1,171 @@
+funcion constantes_sha
+    devuelve "428a2f9871374491b5c0fbcfe9b5dba53956c25b59f111f1923f82a4ab1c5ed5d807aa9812835b01243185be550c7dc372be5d7480deb1fe9bdc06a7c19bf174e49b69c1efbe47860fc19dc6240ca1cc2de92c6f4a7484aa5cb0a9dc76f988da983e5152a831c66db00327c8bf597fc7c6e00bf3d5a7914706ca63511429296727b70a852e1b21384d2c6dfc53380d13650a7354766a0abb81c2c92e92722c85a2bfe8a1a81a664bc24b8b70c76c51a3d192e819d6990624f40e3585106aa07019a4c1161e376c082748774c34b0bcb5391c0cb34ed8aa4a5b9cca4f682e6ff3748f82ee78a5636f84c878148cc7020890befffaa4506cebbef9a3f7c67178f2"
+fin
+
+funcion comienzo_sha
+    devuelve "6a09e667bb67ae853c6ef372a54ff53a510e527f9b05688c1f83d9ab5be0cd19"
+fin
+
+funcion de_hexadecimal con palabras y texto
+    para cada i desde 1 hasta largo de palabras
+        n es 0
+        para cada j desde i por 8 menos 7 hasta i por 8
+            letra es elemento j de texto
+            si letra es mayor que 57
+                letra es letra menos 39
+            fin
+            n es n por 16 mas letra menos 48
+        fin
+        elemento i de palabras es n
+    fin
+fin
+
+funcion ambos con a y b
+    devuelve cociente con a mas b menos (o_exclusivo con a y b) y 2
+fin
+
+funcion tres_giros con x y uno y dos y tres
+    devuelve o_exclusivo con (o_exclusivo con (gira_doble con x y 32 menos uno) y (gira_doble con x y 32 menos dos)) y (gira_doble con x y 32 menos tres)
+fin
+
+funcion mezcla_sha con x y uno y dos y divisor
+    devuelve o_exclusivo con (o_exclusivo con (gira_doble con x y 32 menos uno) y (gira_doble con x y 32 menos dos)) y (cociente con x y divisor)
+fin
+
+funcion comprime_sha con taller
+    h es region con taller y 8 y 8
+    w es region con taller mas 64 y 64 y 8
+    k es region con taller mas 576 y 64 y 8
+    bloque es region con taller mas 1088 y 64
+    para cada i desde 1 hasta 16
+        elemento i de w es ((elemento i por 4 menos 3 de bloque) por 256 mas elemento i por 4 menos 2 de bloque) por 65536 mas (elemento i por 4 menos 1 de bloque) por 256 mas elemento i por 4 de bloque
+    fin
+    para cada i desde 17 hasta 64
+        elemento i de w es ((elemento i menos 16 de w) mas (mezcla_sha con (elemento i menos 15 de w) y 7 y 18 y 8) mas (elemento i menos 7 de w) mas (mezcla_sha con (elemento i menos 2 de w) y 17 y 19 y 1024)) resto 4294967296
+    fin
+    a es elemento 1 de h
+    b es elemento 2 de h
+    c es elemento 3 de h
+    d es elemento 4 de h
+    f es elemento 5 de h
+    g es elemento 6 de h
+    p es elemento 7 de h
+    q es elemento 8 de h
+    para cada i desde 1 hasta 64
+        elige es o_exclusivo con p y (ambos con f y (o_exclusivo con g y p))
+        sube es q mas (tres_giros con f y 6 y 11 y 25) mas elige mas (elemento i de k) mas (elemento i de w)
+        gana es o_exclusivo con (ambos con a y b) y (ambos con c y (o_exclusivo con a y b))
+        baja_sha es (tres_giros con a y 2 y 13 y 22) mas gana
+        q es p
+        p es g
+        g es f
+        f es (d mas sube) resto 4294967296
+        d es c
+        c es b
+        b es a
+        a es (sube mas baja_sha) resto 4294967296
+    fin
+    elemento 1 de h es ((elemento 1 de h) mas a) resto 4294967296
+    elemento 2 de h es ((elemento 2 de h) mas b) resto 4294967296
+    elemento 3 de h es ((elemento 3 de h) mas c) resto 4294967296
+    elemento 4 de h es ((elemento 4 de h) mas d) resto 4294967296
+    elemento 5 de h es ((elemento 5 de h) mas f) resto 4294967296
+    elemento 6 de h es ((elemento 6 de h) mas g) resto 4294967296
+    elemento 7 de h es ((elemento 7 de h) mas p) resto 4294967296
+    elemento 8 de h es ((elemento 8 de h) mas q) resto 4294967296
+fin
+
+funcion empieza_sha con taller
+    de_hexadecimal con (region con taller y 8 y 8) y (comienzo_sha)
+    de_hexadecimal con (region con taller mas 576 y 64 y 8) y (constantes_sha)
+    van es region con taller mas 1152 y 1 y 8
+    elemento 1 de van es 0
+fin
+
+funcion mete_sha con taller y datos y desde y cuantos
+    bloque es region con taller mas 1088 y 64
+    van es region con taller mas 1152 y 1 y 8
+    hecho es 0
+    mientras hecho es menor que cuantos
+        lleno es (elemento 1 de van) resto 64
+        n es 64 menos lleno
+        si n es mayor que cuantos menos hecho
+            n es cuantos menos hecho
+        fin
+        copia_region con bloque y lleno mas 1 y datos y desde mas hecho y n
+        hecho es hecho mas n
+        elemento 1 de van es (elemento 1 de van) mas n
+        si lleno mas n es 64
+            comprime_sha con taller
+        fin
+    fin
+fin
+
+funcion acaba_sha con taller y salida
+    h es region con taller y 8 y 8
+    bloque es region con taller mas 1088 y 64
+    van es region con taller mas 1152 y 1 y 8
+    bits es (elemento 1 de van) por 8
+    i es (elemento 1 de van) resto 64 mas 1
+    elemento i de bloque es 128
+    mientras i es menor que 64
+        i es i mas 1
+        elemento i de bloque es 0
+    fin
+    si (elemento 1 de van) resto 64 es mayor que 55
+        comprime_sha con taller
+        para cada j desde 1 hasta 64
+            elemento j de bloque es 0
+        fin
+    fin
+    para cada j desde 0 hasta 7
+        elemento 64 menos j de bloque es bits resto 256
+        bits es cociente con bits y 256
+    fin
+    comprime_sha con taller
+    para cada j desde 1 hasta 8
+        queda es elemento j de h
+        para cada k desde 0 hasta 3
+            elemento j por 4 menos k de salida es queda resto 256
+            queda es cociente con queda y 256
+        fin
+    fin
+    limpio es region con taller y 1408
+    para cada j desde 1 hasta 1408
+        elemento j de limpio es 0
+    fin
+fin
+
+funcion sha256 con taller y datos y desde y cuantos y salida
+    empieza_sha con taller
+    mete_sha con taller y datos y desde y cuantos
+    acaba_sha con taller y salida
+fin
+
+funcion hmac_sha256 con taller y clave y datos y cuantos y salida
+    relleno es region con taller mas 1160 y 64
+    dentro es region con taller mas 1408 y 32
+    fuera es region con taller mas 1440 y 64
+    para cada i desde 1 hasta 64
+        letra es 0
+        si i es menor o igual que largo de clave
+            letra es elemento i de clave
+        fin
+        elemento i de relleno es o_exclusivo con letra y 54
+        elemento i de fuera es o_exclusivo con letra y 92
+    fin
+    empieza_sha con taller
+    mete_sha con taller y relleno y 1 y 64
+    mete_sha con taller y datos y 1 y cuantos
+    acaba_sha con taller y dentro
+    empieza_sha con taller
+    mete_sha con taller y fuera y 1 y 64
+    mete_sha con taller y dentro y 1 y 32
+    acaba_sha con taller y salida
+    para cada i desde 1 hasta 64
+        elemento i de fuera es 0
+    fin
+    para cada i desde 1 hasta 32
+        elemento i de dentro es 0
+    fin
+fin
