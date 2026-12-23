@@ -2,6 +2,48 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 52: `web` ya sabe con quién habla
+
+![La ventana de web con https://fal-lang.org abierta: Contesta 200, 75643 bytes, cifrada, y en verde: Es quien dice ser. Lo firma ISRG Root X1](capturas/dia-52.png)
+
+**Lo que hay.** Donde ayer ponía en amarillo que aún no comprobaba nada, hoy pone
+en verde quién responde por la web. Si el certificado es de otra, ha caducado o no
+lo firma nadie conocido, `web` lo dice, corta y no llega a pedir la página: quien
+esté en medio no se entera ni de cuál querías. No hay botón de «continuar de todas
+formas».
+
+**Lo que se aprende.** Cifrar no sirve de mucho si cifras con el que no es. El
+certificado es un papel que dice «esta llave es de fal-lang.org», firmado por
+alguien, que a su vez trae otro papel firmado por otro, hasta llegar a uno que ya
+conoces. FalOS conoce a 107, sacados de la lista de Firefox. Y con el papel no
+basta, porque lo puede enseñar cualquiera: el servidor tiene que firmar además la
+conversación de ese momento con la llave del papel.
+
+Las cuentas son RSA y dos curvas, P-256 y P-384, con SHA-256, 384 y 512. Son números
+de hasta 4.096 bits, y los de Fal son de 64, así que van a trozos de 26. Todo corre
+en `web`, sin permisos, como ayer. Para saber si algo ha caducado hace falta la fecha,
+y ahí está lo único nuevo del núcleo: la llamada 32 dice qué día es, y la hora no.
+
+**Lo que falló.**
+
+- **Una caducada de Google coló.** Google tiene webs mal a propósito para probar
+  esto, y una caducada salía en verde. Había caducado ese mismo día, dos horas
+  antes, y como `web` no sabe la hora, daba por bueno el último día entero. Ahora es
+  al revés: si caduca hoy, no vale.
+- **Las curvas solo salían bien con la memoria limpia.** Dos huecos se usaban sin
+  poner a cero. La prueba no lo vio porque siempre empezaba de cero; ahora llena la
+  memoria de basura antes de cada cuenta.
+- **FalOS se negó a cargar `web`.** Con todo esto pasó de 0,9 MB a 1,5, y un programa
+  no podía ocupar más de uno. El tope ha subido a 1,75.
+
+Para probarlo le he dado papeles buenos, falsos y con los bytes revueltos, y ninguno
+estropeado ha colado. También se los he dado a otra biblioteca, para ver en qué no
+coincidíamos.
+
+**Lo que queda.** Un certificado se puede anular antes de que caduque, si alguien
+roba la llave, y eso `web` no lo mira. La lista es la de Firefox del 16 de noviembre
+y no se pone al día sola. Tampoco hay TLS 1.2. Y lo siguiente es empezar con Tor.
+
 ## Día 51: https, y siete fallos míos menos
 
 ![La ventana de web con https://fal-lang.org abierta: Contesta 200, 72533 bytes, cifrada, y en amarillo que aún no comprueba que sea quien dice ser](capturas/dia-51.png)

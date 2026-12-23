@@ -1,0 +1,12 @@
+funcion dias_hasta con agno y mes y dia
+    si mes es mayor que 2
+        mes es mes menos 3
+    si no
+        mes es mes mas 9
+        agno es agno menos 1
+    fin
+    siglo es cociente con agno y 400
+    del_siglo es agno resto 400
+    del_agno es (cociente con 153 por mes mas 2 y 5) mas dia menos 1
+    devuelve siglo por 146097 mas del_siglo por 365 mas (cociente con del_siglo y 4) menos (cociente con del_siglo y 100) mas del_agno menos 719468
+fin

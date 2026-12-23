@@ -1,0 +1,315 @@
+funcion comienzo_del_relleno con mide
+    si mide es 32
+        devuelve "3031300d060960864801650304020105000420"
+    si no si mide es 48
+        devuelve "3041300d060960864801650304020205000430"
+    fin
+    devuelve "3051300d060960864801650304020305000440"
+fin
+
+funcion de_hexa con destino y texto y desde
+    para cada i desde 1 hasta largo de destino
+        uno es elemento (desde mas i) por 2 menos 1 de texto
+        dos es elemento (desde mas i) por 2 de texto
+        si uno es mayor que 57
+            uno es uno menos 39
+        fin
+        si dos es mayor que 57
+            dos es dos menos 39
+        fin
+        elemento i de destino es (uno menos 48) por 16 mas dos menos 48
+    fin
+fin
+
+funcion abre_rsa con taller y clave y modulo y mide y exponente y bytes y firma y firma_mide
+    si mide es menor que 256 o mide es mayor que 512 o firma_mide no es igual a mide
+        devuelve falso
+    fin
+    si (elemento modulo de clave) es menor que 128 o (elemento modulo mas mide menos 1 de clave) resto 2 es 0 o exponente es menor que 3 o exponente resto 2 es 0
+        devuelve falso
+    fin
+    t es taller mas 2560
+    prepara_mod con t y clave y modulo y mide
+    base es hueco con t y 4
+    sale es hueco con t y 5
+    lee_grande con base y bytes y firma y mide
+    si llega_a con base y (hueco con t y 0)
+        devuelve falso
+    fin
+    entra_mod con t y base
+    eleva_mod con t y sale y base y exponente
+    sale_mod con t y sale
+    escribe_grande con sale y (region con taller mas 2048 y 512) y 1 y mide
+    devuelve verdadero
+fin
+
+funcion cuadra_pkcs con taller y mide y huella
+    abierta es region con taller mas 2048 y mide
+    marca es region con taller y 19
+    de_hexa con marca y (comienzo_del_relleno con largo de huella) y 0
+    malos es (elemento 1 de abierta) mas o_exclusivo con (elemento 2 de abierta) y 1
+    aqui es mide menos (largo de huella) menos 19
+    para cada i desde 3 hasta aqui menos 1
+        malos es malos mas 255 menos elemento i de abierta
+    fin
+    malos es malos mas elemento aqui de abierta
+    para cada i desde 1 hasta 19
+        malos es malos mas o_exclusivo con (elemento aqui mas i de abierta) y (elemento i de marca)
+    fin
+    para cada i desde 1 hasta largo de huella
+        malos es malos mas o_exclusivo con (elemento aqui mas 19 mas i de abierta) y (elemento i de huella)
+    fin
+    devuelve malos es 0
+fin
+
+funcion cuadra_pss con taller y mide y huella
+    h es largo de huella
+    abierta es region con taller mas 2048 y mide
+    semilla es region con taller mas 1536 y 200
+    mascara es region con taller mas 1792 y h
+    tapado es mide menos h menos 1
+    si (elemento mide de abierta) no es igual a 188 o (elemento 1 de abierta) es mayor que 127
+        devuelve falso
+    fin
+    copia_region con semilla y 1 y abierta y tapado mas 1 y h
+    van es 0
+    vez es 0
+    mientras van es menor que tapado
+        elemento h mas 1 de semilla es 0
+        elemento h mas 2 de semilla es 0
+        elemento h mas 3 de semilla es 0
+        elemento h mas 4 de semilla es vez
+        resumen con taller y semilla y 1 y h mas 4 y mascara
+        k es 1
+        mientras k es menor o igual que h y van es menor que tapado
+            van es van mas 1
+            elemento van de abierta es o_exclusivo con (elemento van de abierta) y (elemento k de mascara)
+            k es k mas 1
+        fin
+        vez es vez mas 1
+    fin
+    elemento 1 de abierta es (elemento 1 de abierta) resto 128
+    sal es tapado menos h
+    malos es o_exclusivo con (elemento sal de abierta) y 1
+    para cada i desde 1 hasta sal menos 1
+        malos es malos mas elemento i de abierta
+    fin
+    si malos no es igual a 0
+        devuelve falso
+    fin
+    para cada i desde 1 hasta 8
+        elemento i de semilla es 0
+    fin
+    copia_region con semilla y 9 y huella y 1 y h
+    copia_region con semilla y 9 mas h y abierta y sal mas 1 y h
+    resumen con taller y semilla y 1 y 8 mas h por 2 y mascara
+    para cada i desde 1 hasta h
+        malos es malos mas o_exclusivo con (elemento i de mascara) y (elemento tapado mas i de abierta)
+    fin
+    devuelve malos es 0
+fin
+
+funcion la_curva con mide
+    si mide es 32
+        devuelve "ffffffff00000001000000000000000000000000ffffffffffffffffffffffffffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc6325515ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"
+    fin
+    devuelve "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973b3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aefaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab73617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f"
+fin
+
+funcion dobla_punto con t y k
+    x es hueco con t y k
+    y3 es hueco con t y k mas 1
+    z es hueco con t y k mas 2
+    delta es hueco con t y 17
+    gamma es hueco con t y 18
+    beta es hueco con t y 19
+    alfa es hueco con t y 20
+    otro es hueco con t y 21
+    producto_mod con t y delta y z y z
+    producto_mod con t y gamma y y3 y y3
+    producto_mod con t y beta y x y gamma
+    resta_mod con t y otro y x y delta
+    suma_mod con t y alfa y x y delta
+    producto_mod con t y otro y otro y alfa
+    suma_mod con t y alfa y otro y otro
+    suma_mod con t y alfa y alfa y otro
+    suma_mod con t y z y y3 y z
+    producto_mod con t y z y z y z
+    resta_mod con t y z y z y gamma
+    resta_mod con t y z y z y delta
+    suma_mod con t y beta y beta y beta
+    suma_mod con t y beta y beta y beta
+    producto_mod con t y x y alfa y alfa
+    resta_mod con t y x y x y beta
+    resta_mod con t y x y x y beta
+    resta_mod con t y beta y beta y x
+    producto_mod con t y y3 y alfa y beta
+    producto_mod con t y gamma y gamma y gamma
+    repite 3 veces
+        suma_mod con t y gamma y gamma y gamma
+    fin
+    resta_mod con t y y3 y y3 y gamma
+fin
+
+funcion copia_punto con t y k y j
+    para cada i desde 0 hasta 2
+        copia_region con (hueco con t y k mas i) y 1 y (hueco con t y j mas i) y 1 y elemento 1 de (region con t y 1 y 8)
+    fin
+fin
+
+funcion suma_punto con t y k y j
+    x1 es hueco con t y k
+    y1 es hueco con t y k mas 1
+    z1 es hueco con t y k mas 2
+    x2 es hueco con t y j
+    y2 es hueco con t y j mas 1
+    z2 es hueco con t y j mas 2
+    si es_cero con z2
+        devuelve nada
+    fin
+    si es_cero con z1
+        copia_punto con t y k y j
+        devuelve nada
+    fin
+    zz es hueco con t y 17
+    u1 es hueco con t y 18
+    s1 es hueco con t y 19
+    u2 es hueco con t y 20
+    s2 es hueco con t y 21
+    producto_mod con t y zz y z2 y z2
+    producto_mod con t y u1 y x1 y zz
+    producto_mod con t y s1 y y1 y zz
+    producto_mod con t y s1 y s1 y z2
+    producto_mod con t y zz y z1 y z1
+    producto_mod con t y u2 y x2 y zz
+    producto_mod con t y s2 y y2 y zz
+    producto_mod con t y s2 y s2 y z1
+    resta_mod con t y u2 y u2 y u1
+    resta_mod con t y s2 y s2 y s1
+    si es_cero con u2
+        si es_cero con s2
+            dobla_punto con t y k
+        si no
+            copia_region con z1 y 1 y u2 y 1 y largo de u2
+        fin
+        devuelve nada
+    fin
+    producto_mod con t y z1 y z1 y z2
+    producto_mod con t y z1 y z1 y u2
+    producto_mod con t y zz y u2 y u2
+    producto_mod con t y u1 y u1 y zz
+    producto_mod con t y zz y zz y u2
+    producto_mod con t y x1 y s2 y s2
+    resta_mod con t y x1 y x1 y zz
+    resta_mod con t y x1 y x1 y u1
+    resta_mod con t y x1 y x1 y u1
+    resta_mod con t y u1 y u1 y x1
+    producto_mod con t y y1 y s2 y u1
+    producto_mod con t y s1 y s1 y zz
+    resta_mod con t y y1 y y1 y s1
+fin
+
+funcion esta_en_la_curva con t
+    x es hueco con t y 8
+    lado es hueco con t y 17
+    otro es hueco con t y 18
+    producto_mod con t y lado y x y x
+    producto_mod con t y lado y lado y x
+    repite 3 veces
+        resta_mod con t y lado y lado y x
+    fin
+    suma_mod con t y lado y lado y (hueco con t y 4)
+    producto_mod con t y otro y (hueco con t y 9) y (hueco con t y 9)
+    resta_mod con t y lado y lado y otro
+    devuelve es_cero con lado
+fin
+
+funcion bit_de con x y cual
+    v es elemento (cociente con cual y 26) mas 1 de x
+    repite cual resto 26 veces
+        v es cociente con v y 2
+    fin
+    devuelve v resto 2
+fin
+
+funcion cuadra_ec con taller y mide y bytes y punto y huella y firma y erre y ese
+    t es taller mas 2560
+    tn es taller mas 8192
+    todas es region con taller mas 2048 y mide por 5
+    de_hexa con todas y (la_curva con mide) y 0
+    prepara_mod con t y todas y 1 y mide
+    prepara_mod con tn y todas y mide mas 1 y mide
+    r es hueco con tn y 4
+    s es hueco con tn y 5
+    u1 es hueco con tn y 6
+    u2 es hueco con tn y 7
+    lee_grande con r y firma y erre y mide
+    lee_grande con s y firma y ese y mide
+    si es_cero con r o es_cero con s o llega_a con r y (hueco con tn y 0) o llega_a con s y (hueco con tn y 0)
+        devuelve falso
+    fin
+    para cada i desde 0 hasta 2
+        lee_grande con (hueco con t y 4 mas i) y todas y mide por (i mas 2) mas 1 y mide
+        entra_mod con t y (hueco con t y 4 mas i)
+    fin
+    pon_uno con (hueco con t y 7)
+    entra_mod con t y (hueco con t y 7)
+    para cada i desde 0 hasta 1
+        lee_grande con (hueco con t y 8 mas i) y bytes y punto mas mide por i y mide
+        si llega_a con (hueco con t y 8 mas i) y (hueco con t y 0)
+            devuelve falso
+        fin
+        entra_mod con t y (hueco con t y 8 mas i)
+    fin
+    pon_uno con (hueco con t y 10)
+    entra_mod con t y (hueco con t y 10)
+    si no (esta_en_la_curva con t)
+        devuelve falso
+    fin
+    usa_de_huella es largo de huella
+    si usa_de_huella es mayor que mide
+        usa_de_huella es mide
+    fin
+    entra_mod con tn y s
+    invierte_mod con tn y u2 y s
+    lee_grande con u1 y huella y 1 y usa_de_huella
+    quita_si_cabe con u1 y (hueco con tn y 0)
+    producto_mod con tn y u1 y u1 y u2
+    producto_mod con tn y u2 y r y u2
+    copia_punto con t y 11 y 5
+    suma_punto con t y 11 y 8
+    para cada k desde 14 hasta 16
+        x es hueco con t y k
+        para cada i desde 1 hasta largo de x
+            elemento i de x es 0
+        fin
+    fin
+    para cada k desde mide por 8 menos 1 hasta 0
+        dobla_punto con t y 14
+        cual es (bit_de con u1 y k) mas 2 por (bit_de con u2 y k)
+        si cual es 1
+            suma_punto con t y 14 y 5
+        si no si cual es 2
+            suma_punto con t y 14 y 8
+        si no si cual es 3
+            suma_punto con t y 14 y 11
+        fin
+    fin
+    z es hueco con t y 16
+    si es_cero con z
+        devuelve falso
+    fin
+    vuelta es hueco con t y 17
+    invierte_mod con t y vuelta y z
+    producto_mod con t y vuelta y vuelta y vuelta
+    x es hueco con t y 14
+    producto_mod con t y x y x y vuelta
+    sale_mod con t y x
+    quita_si_cabe con x y (hueco con tn y 0)
+    para cada i desde 1 hasta (largo de x) menos 1
+        si (elemento i de x) no es igual a (elemento i de r)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin

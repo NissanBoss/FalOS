@@ -1193,7 +1193,7 @@ jobs:
           grep -q "portapapeles: pegaste 14 en la consola" copia.txt
           grep -q "portapapeles: pegaste 14 en cambiazo" copia.txt
           test "$(grep -c "portapapeles: pegaste" copia.txt)" = 2
-          grep -q "cambiazo cerrado con 0 preguntas y 48 rechazadas" copia.txt
+          grep -q "cambiazo cerrado con 0 preguntas y 47 rechazadas" copia.txt
           grep -q "cambiazo recibió 14 teclas" copia.txt
           if [ "$(grep -c "cambiazo cerrado" copia.txt)" != 1 ]; then
             echo "Pegar en la consola ha pulsado Intro"
@@ -1594,9 +1594,31 @@ jobs:
       - name: web habla TLS 1.3 con OpenSSL, y si le tocan un bit lo tira
         if: matrix.grupo == 'red'
         run: |
-          cp "$GITHUB_WORKSPACE/pruebas/tls51.py" tls51.py
-          fal haz_disco.fal > /dev/null
+          cp "$GITHUB_WORKSPACE/pruebas/tls51.py" "$GITHUB_WORKSPACE/pruebas/autoridad52.py" .
           timeout 600 /tmp/argon/bin/python tls51.py
+          fal haz_disco.fal > /dev/null
+
+      - name: La lista de autoridades es la de Firefox
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 120 /tmp/argon/bin/python pruebas/raices52.py
+
+      - name: Las firmas dan lo mismo que las de otra biblioteca
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 600 /tmp/argon/bin/python pruebas/firmas52.py
+
+      - name: Un certificado falso, ajeno, caducado o con los bytes revueltos no cuela
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/papeles52.py
+
+      - name: web no pide nada a quien no es quien dice ser
+        if: matrix.grupo == 'red'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/cert52.py" "$GITHUB_WORKSPACE/pruebas/autoridad52.py" .
+          timeout 900 /tmp/argon/bin/python cert52.py
+          fal haz_disco.fal > /dev/null
 
       - name: Cerrar un programa mientras FalOS le atiende no lo resucita ni deja salir nada suyo
         if: matrix.grupo == 'red'

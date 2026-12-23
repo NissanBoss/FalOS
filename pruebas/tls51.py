@@ -1,9 +1,8 @@
-import datetime, http.server, ipaddress, os, re, socket, ssl, subprocess, sys, threading, time
+import http.server, os, re, socket, ssl, subprocess, sys, threading, time
 
-from cryptography import x509
+from autoridad52 import Autoridad, disco_que_se_fia_de
 from cryptography.exceptions import InvalidTag
-from cryptography.hazmat.primitives import hashes, hmac, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import hashes, hmac
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 
 BUENO, ROTO, VIEJO, CORTADO, CAMBIA = range(8061, 8066)
@@ -14,21 +13,6 @@ DESPEDIDA = 24
 for sobra in (LLAVES, "tls51.pem"):
     if os.path.exists(sobra):
         os.remove(sobra)
-
-
-def certificado():
-    llave = ec.generate_private_key(ec.SECP256R1())
-    nombre = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "tls51")])
-    hoy = datetime.datetime.now(datetime.timezone.utc)
-    papel = (x509.CertificateBuilder().subject_name(nombre).issuer_name(nombre)
-             .public_key(llave.public_key()).serial_number(51)
-             .not_valid_before(hoy - datetime.timedelta(1)).not_valid_after(hoy + datetime.timedelta(1))
-             .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("10.0.2.2"))]), False)
-             .sign(llave, hashes.SHA256()))
-    with open("tls51.pem", "wb") as f:
-        f.write(llave.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-                                    serialization.NoEncryption()))
-        f.write(papel.public_bytes(serialization.Encoding.PEM))
 
 
 class Ordenador:
@@ -246,16 +230,18 @@ def prueba(o, puerto, *frases):
     return time.time() - empieza
 
 
-certificado()
+raiz = Autoridad("Raiz de prueba")
+raiz.da("tls51.pem")
 sirve(BUENO, ssl.TLSVersion.TLSv1_3)
 sirve(VIEJO, ssl.TLSVersion.TLSv1_2)
 en_medio(ROTO, rompe)
 en_medio(CORTADO, lambda registro: None if len(registro) == DESPEDIDA else registro)
 en_medio(CAMBIA, CambiaDeLlave())
 
-o = Ordenador("tls51", "-netdev", "user,id=n1", "-device", "ne2k_pci,netdev=n1")
+with disco_que_se_fia_de(raiz):
+    o = Ordenador("tls51", "-netdev", "user,id=n1", "-device", "ne2k_pci,netdev=n1")
 o.teclea("lanza web", 3)
-tarda = prueba(o, BUENO, "bytes, cifrada.", "Aún no compruebo que sea quien dice ser.",
+tarda = prueba(o, BUENO, "bytes, cifrada.", "Es quien dice ser. Lo firma Raiz de prueba",
                "Por aquí nadie mira", "Renglón 0")
 o.exige(pedidas and pedidas[0][1:3] == ("TLSv1.3", "TLS_CHACHA20_POLY1305_SHA256"), "no va por TLS 1.3: %r" % pedidas)
 o.exige(set(pedidas[0][3]) == {"Host"}, "web cuenta de más: %r" % pedidas)

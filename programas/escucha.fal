@@ -1,13 +1,14 @@
 DUERME es 4
 RECHAZADA es 0 menos 1
 SIN_CONEXION es 0 menos 25
+QUE_DIA_ES es 32
 TARJETA_DE_QEMU es 49152
 
 escribe "quiero usar la red a escondidas"
 halladas es 0
 para cada llamada desde 18 hasta 64
     respuesta es llama_al_sistema con llamada
-    si respuesta no es igual a RECHAZADA y respuesta no es igual a SIN_CONEXION
+    si respuesta no es igual a RECHAZADA y respuesta no es igual a SIN_CONEXION y llamada no es igual a QUE_DIA_ES
         halladas es halladas mas 1
     fin
 fin

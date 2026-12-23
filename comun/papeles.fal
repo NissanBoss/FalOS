@@ -1,0 +1,844 @@
+funcion abre_asn con bytes y i y hasta y sale
+    si i menos 1 es mayor o igual que hasta o i es menor que 1
+        devuelve falso
+    fin
+    mide es elemento i mas 1 de bytes
+    aqui es i mas 2
+    si mide es mayor o igual que 128
+        cifras es mide menos 128
+        si cifras es menor que 1 o cifras es mayor que 2 o aqui mas cifras menos 1 es mayor que hasta
+            devuelve falso
+        fin
+        mide es elemento aqui de bytes
+        si cifras es 2
+            si mide es 0
+                devuelve falso
+            fin
+            mide es mide por 256 mas elemento aqui mas 1 de bytes
+        si no si mide es menor que 128
+            devuelve falso
+        fin
+        aqui es aqui mas cifras
+    fin
+    si aqui mas mide menos 1 es mayor que hasta
+        devuelve falso
+    fin
+    elemento 1 de sale es elemento i de bytes
+    elemento 2 de sale es aqui
+    elemento 3 de sale es aqui mas mide menos 1
+    devuelve verdadero
+fin
+
+funcion abre_esta_clase con bytes y i y hasta y sale y clase
+    si no (abre_asn con bytes y i y hasta y sale)
+        devuelve falso
+    fin
+    devuelve (elemento 1 de sale) es clase
+fin
+
+funcion es_esto con bytes y sitio y texto
+    desde es elemento 2 de sitio
+    cuantos es cociente con largo de texto y 2
+    si (elemento 3 de sitio) menos desde mas 1 no es igual a cuantos
+        devuelve falso
+    fin
+    para cada i desde 1 hasta cuantos
+        alta es elemento i por 2 menos 1 de texto
+        baja es elemento i por 2 de texto
+        si alta es mayor que 57
+            alta es alta menos 39
+        fin
+        si baja es mayor que 57
+            baja es baja menos 39
+        fin
+        si (alta menos 48) por 16 mas baja menos 48 no es igual a (elemento desde mas i menos 1 de bytes)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion clase_de_firma con bytes y sitio y sale
+    hasta es elemento 3 de sitio
+    si no (abre_esta_clase con bytes y (elemento 2 de sitio) y hasta y sale y 6)
+        devuelve 0
+    fin
+    sobra es hasta menos elemento 3 de sale
+    si sobra es 0
+        si es_esto con bytes y sale y "2a8648ce3d040302"
+            devuelve 4
+        si no si es_esto con bytes y sale y "2a8648ce3d040303"
+            devuelve 5
+        si no si es_esto con bytes y sale y "2a8648ce3d040304"
+            devuelve 6
+        fin
+    si no si sobra es 2 y (elemento hasta menos 1 de bytes) es 5 y (elemento hasta de bytes) es 0
+        si es_esto con bytes y sale y "2a864886f70d01010b"
+            devuelve 1
+        si no si es_esto con bytes y sale y "2a864886f70d01010c"
+            devuelve 2
+        si no si es_esto con bytes y sale y "2a864886f70d01010d"
+            devuelve 3
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion lee_fecha con bytes y sitio
+    desde es elemento 2 de sitio
+    cifras es (elemento 3 de sitio) menos desde
+    si no (((elemento 1 de sitio) es 23 y cifras es 12) o ((elemento 1 de sitio) es 24 y cifras es 14))
+        devuelve 0 menos 1
+    fin
+    si (elemento desde mas cifras de bytes) no es igual a 90
+        devuelve 0 menos 1
+    fin
+    para cada i desde desde hasta desde mas cifras menos 1
+        si (elemento i de bytes) es menor que 48 o (elemento i de bytes) es mayor que 57
+            devuelve 0 menos 1
+        fin
+    fin
+    agno es dos_cifras con bytes y desde
+    si cifras es 14
+        desde es desde mas 2
+        agno es agno por 100 mas dos_cifras con bytes y desde
+    si no si agno es menor que 50
+        agno es agno mas 2000
+    si no
+        agno es agno mas 1900
+    fin
+    mes es dos_cifras con bytes y desde mas 2
+    dia es dos_cifras con bytes y desde mas 4
+    si agno es menor que 1950 o mes es menor que 1 o mes es mayor que 12 o dia es menor que 1 o dia es mayor que 31
+        devuelve 0 menos 1
+    fin
+    dias es dias_hasta con agno y mes y dia
+    si dias es menor que 0
+        devuelve 0
+    fin
+    devuelve dias
+fin
+
+funcion dos_cifras con bytes y i
+    devuelve ((elemento i de bytes) menos 48) por 10 mas (elemento i mas 1 de bytes) menos 48
+fin
+
+funcion lee_llave con zona y bytes y desde y hasta y papel
+    sitio es region con zona mas 2176 y 3 y 8
+    otro es region con zona mas 2208 y 3 y 8
+    si no (abre_esta_clase con bytes y desde y hasta y sitio y 48)
+        devuelve falso
+    fin
+    fin_clase es elemento 3 de sitio
+    si no (abre_esta_clase con bytes y (elemento 2 de sitio) y fin_clase y otro y 6)
+        devuelve falso
+    fin
+    sigue es (elemento 3 de otro) mas 1
+    es_rsa es es_esto con bytes y otro y "2a864886f70d010101"
+    es_ec es es_esto con bytes y otro y "2a8648ce3d0201"
+    si no (abre_asn con bytes y sigue y fin_clase y otro) o (elemento 3 de otro) no es igual a fin_clase
+        devuelve falso
+    fin
+    curva es 0
+    si es_ec y (elemento 1 de otro) es 6
+        si es_esto con bytes y otro y "2a8648ce3d030107"
+            curva es 32
+        si no si es_esto con bytes y otro y "2b81040022"
+            curva es 48
+        fin
+    fin
+    si es_rsa y no ((elemento 1 de otro) es 5 y (elemento 3 de otro) es menor que (elemento 2 de otro))
+        devuelve falso
+    fin
+    si no (abre_esta_clase con bytes y fin_clase mas 1 y hasta y sitio y 3) o (elemento 3 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    aqui es elemento 2 de sitio
+    si aqui es mayor o igual que hasta
+        devuelve falso
+    fin
+    si (elemento aqui de bytes) no es igual a 0
+        devuelve falso
+    fin
+    si curva es mayor que 0
+        si hasta menos aqui no es igual a 1 mas 2 por curva
+            devuelve falso
+        fin
+        si (elemento aqui mas 1 de bytes) no es igual a 4
+            devuelve falso
+        fin
+        elemento 12 de papel es 2 mas cociente con curva y 48
+        elemento 13 de papel es aqui mas 2
+        elemento 14 de papel es curva
+        devuelve verdadero
+    fin
+    si no es_rsa
+        elemento 12 de papel es 0
+        devuelve verdadero
+    fin
+    si no (abre_esta_clase con bytes y aqui mas 1 y hasta y sitio y 48) o (elemento 3 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    si no (abre_entero con bytes y (elemento 2 de sitio) y hasta y otro)
+        devuelve falso
+    fin
+    elemento 12 de papel es 1
+    elemento 13 de papel es elemento 2 de otro
+    elemento 14 de papel es (elemento 3 de otro) menos (elemento 2 de otro) mas 1
+    si no (abre_entero con bytes y (elemento 3 de otro) mas 1 y hasta y otro) o (elemento 3 de otro) no es igual a hasta o (elemento 3 de otro) menos (elemento 2 de otro) es mayor que 3
+        devuelve falso
+    fin
+    elemento 15 de papel es numero_en_bytes con bytes y (elemento 2 de otro) y (elemento 3 de otro) menos (elemento 2 de otro) mas 1
+    devuelve verdadero
+fin
+
+funcion abre_entero con bytes y i y hasta y sale
+    si no (abre_esta_clase con bytes y i y hasta y sale y 2)
+        devuelve falso
+    fin
+    desde es elemento 2 de sale
+    acaba es elemento 3 de sale
+    si acaba es menor que desde
+        devuelve falso
+    fin
+    si (elemento desde de bytes) es mayor o igual que 128
+        devuelve falso
+    fin
+    si (elemento desde de bytes) es 0 y acaba es mayor que desde
+        si (elemento desde mas 1 de bytes) es menor que 128
+            devuelve falso
+        fin
+        elemento 2 de sale es desde mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion lee_limites con zona y bytes y desde y hasta y papel
+    sitio es region con zona mas 2272 y 3 y 8
+    si no (abre_esta_clase con bytes y desde y hasta y sitio y 48) o (elemento 3 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    i es elemento 2 de sitio
+    si i es mayor que hasta
+        devuelve verdadero
+    fin
+    si no (abre_esta_clase con bytes y i y hasta y sitio y 1)
+        devuelve falso
+    fin
+    si no (es_esto con bytes y sitio y "ff")
+        devuelve falso
+    fin
+    elemento 16 de papel es 1
+    i es i mas 3
+    si i es mayor que hasta
+        devuelve verdadero
+    fin
+    si no (abre_entero con bytes y i y hasta y sitio) o (elemento 3 de sitio) no es igual a hasta o (elemento 2 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    elemento 17 de papel es elemento hasta de bytes
+    devuelve verdadero
+fin
+
+funcion lee_usos con zona y bytes y desde y hasta y papel
+    sitio es region con zona mas 2272 y 3 y 8
+    si no (abre_esta_clase con bytes y desde y hasta y sitio y 3) o (elemento 3 de sitio) no es igual a hasta o (elemento 2 de sitio) es mayor o igual que hasta
+        devuelve falso
+    fin
+    elemento 18 de papel es elemento (elemento 2 de sitio) mas 1 de bytes
+    devuelve verdadero
+fin
+
+funcion lee_para_que con zona y bytes y desde y hasta y papel
+    sitio es region con zona mas 2272 y 3 y 8
+    si no (abre_esta_clase con bytes y desde y hasta y sitio y 48) o (elemento 3 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    elemento 19 de papel es 0
+    i es elemento 2 de sitio
+    mientras i es menor o igual que hasta
+        si no (abre_esta_clase con bytes y i y hasta y sitio y 6)
+            devuelve falso
+        fin
+        si es_esto con bytes y sitio y "2b06010505070301"
+            elemento 19 de papel es 1
+        si no si (elemento 19 de papel) es 0 y (es_esto con bytes y sitio y "551d2500")
+            elemento 19 de papel es 2
+        fin
+        i es (elemento 3 de sitio) mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion lee_extras con zona y bytes y i y hasta y papel
+    sitio es region con zona mas 2176 y 3 y 8
+    cual es region con zona mas 2208 y 3 y 8
+    otro es region con zona mas 2240 y 3 y 8
+    vistas es 0
+    mientras i es menor o igual que hasta
+        si no (abre_esta_clase con bytes y i y hasta y sitio y 48)
+            devuelve falso
+        fin
+        acaba es elemento 3 de sitio
+        i es acaba mas 1
+        si no (abre_esta_clase con bytes y (elemento 2 de sitio) y acaba y cual y 6)
+            devuelve falso
+        fin
+        si no (abre_asn con bytes y (elemento 3 de cual) mas 1 y acaba y otro)
+            devuelve falso
+        fin
+        obliga es falso
+        si (elemento 1 de otro) es 1
+            si no (es_esto con bytes y otro y "ff")
+                devuelve falso
+            fin
+            obliga es verdadero
+            si no (abre_asn con bytes y (elemento 3 de otro) mas 1 y acaba y otro)
+                devuelve falso
+            fin
+        fin
+        si (elemento 1 de otro) no es igual a 4 o (elemento 3 de otro) no es igual a acaba
+            devuelve falso
+        fin
+        dentro es elemento 2 de otro
+        bien es verdadero
+        marca es 0
+        si es_esto con bytes y cual y "551d13"
+            marca es 1
+            bien es lee_limites con zona y bytes y dentro y acaba y papel
+        si no si es_esto con bytes y cual y "551d0f"
+            marca es 2
+            bien es lee_usos con zona y bytes y dentro y acaba y papel
+        si no si es_esto con bytes y cual y "551d25"
+            marca es 4
+            bien es lee_para_que con zona y bytes y dentro y acaba y papel
+        si no si es_esto con bytes y cual y "551d11"
+            marca es 8
+            bien es abre_esta_clase con bytes y dentro y acaba y otro y 48
+            si bien
+                bien es (elemento 3 de otro) es acaba
+                elemento 20 de papel es elemento 2 de otro
+                elemento 21 de papel es acaba
+            fin
+        si no si es_esto con bytes y cual y "551d1e"
+            bien es falso
+        si no si obliga y no (es_esto con bytes y cual y "551d20")
+            bien es falso
+        fin
+        si no bien
+            devuelve falso
+        fin
+        si marca es mayor que 0
+            si (cociente con vistas y marca) resto 2 es 1
+                devuelve falso
+            fin
+            vistas es vistas mas marca
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion lee_papel con zona y bytes y desde y hasta y papel
+    para cada i desde 1 hasta largo de papel
+        elemento i de papel es 0
+    fin
+    elemento 17 de papel es 0 menos 1
+    elemento 18 de papel es 0 menos 1
+    elemento 19 de papel es 1
+    sitio es region con zona mas 2048 y 3 y 8
+    otro es region con zona mas 2080 y 3 y 8
+    aparte es region con zona mas 2112 y 3 y 8
+    si no (abre_esta_clase con bytes y desde y hasta y sitio y 48) o (elemento 3 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    elemento 1 de papel es elemento 2 de sitio
+    si no (abre_esta_clase con bytes y (elemento 2 de sitio) y hasta y sitio y 48)
+        devuelve falso
+    fin
+    acaba es elemento 3 de sitio
+    elemento 2 de papel es acaba
+    i es elemento 2 de sitio
+    si no (abre_esta_clase con bytes y acaba mas 1 y hasta y otro y 48)
+        devuelve falso
+    fin
+    clase_desde es elemento 2 de otro
+    clase_mide es (elemento 3 de otro) menos clase_desde mas 1
+    elemento 3 de papel es clase_de_firma con bytes y otro y aparte
+    si no (abre_esta_clase con bytes y clase_desde mas clase_mide y hasta y otro y 3) o (elemento 3 de otro) no es igual a hasta o (elemento 2 de otro) es mayor o igual que hasta
+        devuelve falso
+    fin
+    si (elemento (elemento 2 de otro) de bytes) no es igual a 0
+        devuelve falso
+    fin
+    elemento 4 de papel es (elemento 2 de otro) mas 1
+    elemento 5 de papel es hasta
+    si no (abre_esta_clase con bytes y i y acaba y otro y 160)
+        devuelve falso
+    fin
+    si no (es_esto con bytes y otro y "020102")
+        devuelve falso
+    fin
+    si no (abre_esta_clase con bytes y (elemento 3 de otro) mas 1 y acaba y otro y 2)
+        devuelve falso
+    fin
+    si no (abre_esta_clase con bytes y (elemento 3 de otro) mas 1 y acaba y otro y 48)
+        devuelve falso
+    fin
+    si (elemento 3 de otro) menos (elemento 2 de otro) mas 1 no es igual a clase_mide
+        devuelve falso
+    fin
+    para cada k desde 0 hasta clase_mide menos 1
+        si (elemento (elemento 2 de otro) mas k de bytes) no es igual a (elemento clase_desde mas k de bytes)
+            devuelve falso
+        fin
+    fin
+    i es (elemento 3 de otro) mas 1
+    si no (abre_esta_clase con bytes y i y acaba y otro y 48)
+        devuelve falso
+    fin
+    elemento 6 de papel es i
+    elemento 7 de papel es elemento 3 de otro
+    si no (abre_esta_clase con bytes y (elemento 3 de otro) mas 1 y acaba y otro y 48)
+        devuelve falso
+    fin
+    i es (elemento 3 de otro) mas 1
+    si no (abre_asn con bytes y (elemento 2 de otro) y (elemento 3 de otro) y aparte)
+        devuelve falso
+    fin
+    elemento 10 de papel es lee_fecha con bytes y aparte
+    si no (abre_asn con bytes y (elemento 3 de aparte) mas 1 y (elemento 3 de otro) y aparte) o (elemento 3 de aparte) no es igual a (elemento 3 de otro)
+        devuelve falso
+    fin
+    elemento 11 de papel es lee_fecha con bytes y aparte
+    si (elemento 10 de papel) es menor que 0 o (elemento 11 de papel) es menor que 0
+        devuelve falso
+    fin
+    si no (abre_esta_clase con bytes y i y acaba y otro y 48)
+        devuelve falso
+    fin
+    elemento 8 de papel es i
+    elemento 9 de papel es elemento 3 de otro
+    si no (abre_esta_clase con bytes y (elemento 3 de otro) mas 1 y acaba y otro y 48)
+        devuelve falso
+    fin
+    i es (elemento 3 de otro) mas 1
+    si no (lee_llave con zona y bytes y (elemento 2 de otro) y (elemento 3 de otro) y papel)
+        devuelve falso
+    fin
+    para cada opcional desde 129 hasta 130
+        si i es menor o igual que acaba
+            si (elemento i de bytes) es opcional
+                si no (abre_asn con bytes y i y acaba y otro)
+                    devuelve falso
+                fin
+                i es (elemento 3 de otro) mas 1
+            fin
+        fin
+    fin
+    si i es mayor que acaba
+        devuelve verdadero
+    fin
+    si no (abre_esta_clase con bytes y i y acaba y otro y 163) o (elemento 3 de otro) no es igual a acaba
+        devuelve falso
+    fin
+    si no (abre_esta_clase con bytes y (elemento 2 de otro) y acaba y otro y 48) o (elemento 3 de otro) no es igual a acaba
+        devuelve falso
+    fin
+    devuelve lee_extras con zona y bytes y (elemento 2 de otro) y acaba y papel
+fin
+
+funcion saca_erre_y_ese con zona y bytes y desde y hasta y mide y par
+    sitio es region con zona mas 2176 y 3 y 8
+    para cada i desde 1 hasta largo de par
+        elemento i de par es 0
+    fin
+    si no (abre_esta_clase con bytes y desde y hasta y sitio y 48) o (elemento 3 de sitio) no es igual a hasta
+        devuelve falso
+    fin
+    i es elemento 2 de sitio
+    para cada cual desde 1 hasta 2
+        si no (abre_entero con bytes y i y hasta y sitio)
+            devuelve falso
+        fin
+        ocupa es (elemento 3 de sitio) menos (elemento 2 de sitio) mas 1
+        si ocupa es mayor que mide
+            devuelve falso
+        fin
+        copia_region con par y cual por mide menos ocupa mas 1 y bytes y (elemento 2 de sitio) y ocupa
+        i es (elemento 3 de sitio) mas 1
+    fin
+    devuelve i es hasta mas 1
+fin
+
+funcion la_llave_firma con zona y llave y clase_llave y donde y mide y exponente y clase y huella y bytes y desde y hasta
+    taller es zona mas 4096
+    si hasta es menor que desde
+        devuelve falso
+    fin
+    si clase_llave es 1
+        si clase no es igual a 1 y clase no es igual a 2
+            devuelve falso
+        fin
+        si no (abre_rsa con taller y llave y donde y mide y exponente y bytes y desde y hasta menos desde mas 1)
+            devuelve falso
+        fin
+        si clase es 1
+            devuelve cuadra_pkcs con taller y mide y huella
+        fin
+        devuelve cuadra_pss con taller y mide y huella
+    fin
+    si clase_llave es 0 o clase no es igual a 3
+        devuelve falso
+    fin
+    par es region con zona mas 2368 y mide por 2
+    si no (saca_erre_y_ese con zona y bytes y desde y hasta y mide y par)
+        devuelve falso
+    fin
+    devuelve cuadra_ec con taller y mide y llave y donde y huella y par y 1 y mide mas 1
+fin
+
+funcion firma_este_papel con zona y bytes y papel y llave y clase_llave y donde y mide y exponente
+    clase es elemento 3 de papel
+    si clase es 0
+        devuelve falso
+    fin
+    huella es region con zona mas 2304 y 32 mas ((clase menos 1) resto 3) por 16
+    resumen con zona mas 4096 y bytes y (elemento 1 de papel) y (elemento 2 de papel) menos (elemento 1 de papel) mas 1 y huella
+    manera es 1
+    si clase es mayor que 3
+        manera es 3
+    fin
+    devuelve la_llave_firma con zona y llave y clase_llave y donde y mide y exponente y manera y huella y bytes y (elemento 4 de papel) y (elemento 5 de papel)
+fin
+
+funcion valor_64 con letra
+    si letra es mayor o igual que 97
+        devuelve letra menos 71
+    si no si letra es mayor o igual que 65
+        devuelve letra menos 65
+    si no si letra es mayor o igual que 48
+        devuelve letra mas 4
+    si no si letra es 43
+        devuelve 62
+    si no si letra es 47
+        devuelve 63
+    fin
+    devuelve 0
+fin
+
+funcion de_64 con destino y letras y desde
+    i es 1
+    mientras i es menor o igual que largo de destino
+        junto es 0
+        para cada k desde 0 hasta 3
+            junto es junto por 64 mas valor_64 con (elemento desde mas k de letras)
+        fin
+        elemento i de destino es cociente con junto y 65536
+        si i mas 1 es menor o igual que largo de destino
+            elemento i mas 1 de destino es (cociente con junto y 256) resto 256
+        fin
+        si i mas 2 es menor o igual que largo de destino
+            elemento i mas 2 de destino es junto resto 256
+        fin
+        i es i mas 3
+        desde es desde mas 4
+    fin
+fin
+
+funcion dia_de_la_lista con raices
+    dia es 0
+    i es 1
+    mientras (elemento i de raices) es mayor o igual que 48
+        dia es dia por 10 mas (elemento i de raices) menos 48
+        i es i mas 1
+    fin
+    devuelve dia
+fin
+
+funcion raiz_que_firma con zona y raices y bytes y papel y hoy
+    huella es region con zona mas 2304 y 32
+    busco es region con zona mas 2464 y 4
+    emisor es elemento 6 de papel
+    sha256 con zona mas 4096 y bytes y emisor y (elemento 7 de papel) menos emisor mas 1 y huella
+    copia_region con busco y 1 y huella y 1 y 4
+    i es 1
+    mientras i es menor que largo de raices
+        mientras (elemento i de raices) no es igual a 10
+            i es i mas 1
+        fin
+        i es i mas 1
+        si i es mayor o igual que largo de raices
+            devuelve 0
+        fin
+        nombre es i
+        mientras (elemento i de raices) no es igual a 124
+            i es i mas 1
+        fin
+        ficha es region con zona mas 2560 y 12
+        de_64 con ficha y raices y i mas 1
+        si (numero_en_bytes con ficha y 1 y 4) es (numero_en_bytes con busco y 1 y 4) y (numero_en_bytes con ficha y 9 y 2) es mayor que hoy
+            clase es elemento 5 de ficha
+            exponente es numero_en_bytes con ficha y 6 y 3
+            mide es numero_en_bytes con ficha y 11 y 2
+            entera es region con zona mas 2560 y 12 mas mide
+            de_64 con entera y raices y i mas 1
+            si clase es mayor que 1
+                mide es cociente con mide y 2
+            fin
+            si firma_este_papel con zona y bytes y papel y entera y clase y 13 y mide y exponente
+                devuelve nombre
+            fin
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion ficha_de con zona y k
+    devuelve region con zona mas (k menos 1) por 256 y 24 y 8
+fin
+
+funcion mismo_nombre con bytes y a y b y c y d
+    si b menos a no es igual a d menos c
+        devuelve falso
+    fin
+    para cada i desde 0 hasta b menos a
+        si (elemento a mas i de bytes) no es igual a (elemento c mas i de bytes)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion puede_firmar con papel y debajo y hoy
+    si (elemento 22 de papel) no es igual a 1 o (elemento 16 de papel) no es igual a 1 o (elemento 19 de papel) es 0
+        devuelve falso
+    fin
+    si (elemento 10 de papel) es mayor que hoy o (elemento 11 de papel) es menor o igual que hoy
+        devuelve falso
+    fin
+    si (elemento 17 de papel) es mayor o igual que 0 y (elemento 17 de papel) es menor que debajo
+        devuelve falso
+    fin
+    usos es elemento 18 de papel
+    devuelve usos es menor que 0 o (cociente con usos y 4) resto 2 es 1
+fin
+
+funcion quien_responde con zona y raices y bytes y cuantos y hoy
+    este es 1
+    debajo es 0
+    repite cuantos veces
+        papel es ficha_de con zona y este
+        raiz es raiz_que_firma con zona y raices y bytes y papel y hoy
+        si raiz es mayor que 0
+            devuelve raiz
+        fin
+        encima es 0
+        para cada k desde 1 hasta cuantos
+            otro es ficha_de con zona y k
+            si encima es 0 y (puede_firmar con otro y debajo y hoy)
+                si mismo_nombre con bytes y (elemento 6 de papel) y (elemento 7 de papel) y (elemento 8 de otro) y (elemento 9 de otro)
+                    si firma_este_papel con zona y bytes y papel y bytes y (elemento 12 de otro) y (elemento 13 de otro) y (elemento 14 de otro) y (elemento 15 de otro)
+                        encima es k
+                    fin
+                fin
+            fin
+        fin
+        si encima es 0
+            devuelve 0
+        fin
+        este es encima
+        elemento 22 de (ficha_de con zona y este) es 2
+        debajo es debajo mas 1
+    fin
+    devuelve 0
+fin
+
+funcion en_minuscula con letra
+    si letra es mayor o igual que 65 y letra es menor o igual que 90
+        devuelve letra mas 32
+    fin
+    devuelve letra
+fin
+
+funcion vale_para con bytes y desde y hasta y quien
+    mide es hasta menos desde mas 1
+    si mide es menor que 1
+        devuelve falso
+    fin
+    aqui es 1
+    si mide es mayor que 2 y (elemento desde de bytes) es 42
+        si (elemento desde mas 1 de bytes) no es igual a 46
+            devuelve falso
+        fin
+        puntos es 0
+        para cada i desde desde mas 2 hasta hasta
+            si (elemento i de bytes) es 46
+                puntos es puntos mas 1
+            fin
+        fin
+        si puntos es 0
+            devuelve falso
+        fin
+        mientras aqui es menor que largo de quien y (elemento aqui de quien) no es igual a 46
+            aqui es aqui mas 1
+        fin
+        si aqui es 1
+            devuelve falso
+        fin
+        desde es desde mas 1
+        mide es mide menos 1
+    fin
+    si (largo de quien) menos aqui mas 1 no es igual a mide
+        devuelve falso
+    fin
+    para cada i desde 0 hasta mide menos 1
+        si (en_minuscula con (elemento desde mas i de bytes)) no es igual a (en_minuscula con (elemento aqui mas i de quien))
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion es_la_web con zona y bytes y papel y quien y con_ip
+    sitio es region con zona mas 2176 y 3 y 8
+    i es elemento 20 de papel
+    hasta es elemento 21 de papel
+    si i es 0
+        devuelve falso
+    fin
+    mientras i es menor o igual que hasta
+        si no (abre_asn con bytes y i y hasta y sitio)
+            devuelve falso
+        fin
+        desde es elemento 2 de sitio
+        acaba es elemento 3 de sitio
+        si con_ip y (elemento 1 de sitio) es 135 y acaba menos desde es 3
+            si (numero_en_bytes con bytes y desde y 4) es (numero_en_bytes con quien y 1 y 4)
+                devuelve verdadero
+            fin
+        si no si no con_ip y (elemento 1 de sitio) es 130
+            si vale_para con bytes y desde y acaba y quien
+                devuelve verdadero
+            fin
+        fin
+        i es acaba mas 1
+    fin
+    devuelve falso
+fin
+
+funcion reparte_papeles con zona y bytes y desde y mide
+    hasta es desde mas mide menos 1
+    si mide es menor que 8
+        devuelve 0
+    fin
+    si (elemento desde de bytes) no es igual a 0 o (numero_en_bytes con bytes y desde mas 1 y 3) no es igual a mide menos 4
+        devuelve 0
+    fin
+    i es desde mas 4
+    cuantos es 0
+    mientras i es menor o igual que hasta
+        si i mas 4 es mayor que hasta
+            devuelve 0
+        fin
+        ocupa es numero_en_bytes con bytes y i y 3
+        acaba es i mas 2 mas ocupa
+        si ocupa es 0 o acaba mas 2 es mayor que hasta
+            devuelve 0
+        fin
+        si cuantos es menor que 8
+            cuantos es cuantos mas 1
+            papel es ficha_de con zona y cuantos
+            entendido es lee_papel con zona y bytes y i mas 3 y acaba y papel
+            si entendido
+                elemento 22 de papel es 1
+            si no si cuantos es 1
+                devuelve 0
+            fin
+        fin
+        i es acaba mas 3 mas numero_en_bytes con bytes y acaba mas 1 y 2
+    fin
+    si i no es igual a hasta mas 1
+        devuelve 0
+    fin
+    devuelve cuantos
+fin
+
+funcion comprueba_quien_es con zona y raices y bytes y desde y mide y quien y con_ip y hoy
+    hallada es region con zona mas 3328 y 1 y 8
+    elemento 1 de hallada es 0
+    si hoy es menor que (dia_de_la_lista con raices)
+        devuelve 0 menos 110
+    fin
+    cuantos es reparte_papeles con zona y bytes y desde y mide
+    si cuantos es 0
+        devuelve 0 menos 102
+    fin
+    suyo es ficha_de con zona y 1
+    elemento 22 de suyo es 2
+    si (elemento 16 de suyo) es 1 o (elemento 19 de suyo) no es igual a 1 o ((elemento 18 de suyo) es mayor o igual que 0 y (elemento 18 de suyo) es menor que 128)
+        devuelve 0 menos 106
+    fin
+    raiz es quien_responde con zona y raices y bytes y cuantos y hoy
+    si raiz es 0
+        devuelve 0 menos 106
+    fin
+    elemento 1 de hallada es raiz
+    si (elemento 11 de suyo) es menor o igual que hoy
+        devuelve 0 menos 108
+    fin
+    si (elemento 10 de suyo) es mayor que hoy
+        devuelve 0 menos 109
+    fin
+    si no (es_la_web con zona y bytes y suyo y quien y con_ip)
+        devuelve 0 menos 107
+    fin
+    devuelve 0
+fin
+
+funcion tiene_la_llave con zona y bytes y desde y mide y huella
+    si mide es menor que 5
+        devuelve falso
+    fin
+    cual es numero_en_bytes con bytes y desde y 2
+    ocupa es numero_en_bytes con bytes y desde mas 2 y 2
+    si ocupa no es igual a mide menos 4
+        devuelve falso
+    fin
+    suyo es ficha_de con zona y 1
+    clase es 0
+    resume es 0
+    si (elemento 12 de suyo) es 1
+        clase es 2
+        si cual es 2052
+            resume es 32
+        si no si cual es 2053
+            resume es 48
+        si no si cual es 2054
+            resume es 64
+        fin
+    si no si ((elemento 12 de suyo) es 2 y cual es 1027) o ((elemento 12 de suyo) es 3 y cual es 1283)
+        clase es 3
+        resume es elemento 14 de suyo
+    fin
+    si resume es 0
+        devuelve falso
+    fin
+    firmado es region con zona mas 3584 y 130
+    para cada i desde 1 hasta 64
+        elemento i de firmado es 32
+    fin
+    i es 64
+    para cada letra en "TLS 1.3, server CertificateVerify"
+        i es i mas 1
+        elemento i de firmado es letra
+    fin
+    elemento 98 de firmado es 0
+    copia_region con firmado y 99 y huella y 1 y 32
+    resumida es region con zona mas 2304 y resume
+    resumen con zona mas 4096 y firmado y 1 y 130 y resumida
+    devuelve la_llave_firma con zona y bytes y (elemento 12 de suyo) y (elemento 13 de suyo) y (elemento 14 de suyo) y (elemento 15 de suyo) y clase y resumida y bytes y desde mas 4 y desde mas mide menos 1
+fin
+
+funcion raiz_que_responde con zona
+    devuelve elemento 1 de (region con zona mas 3328 y 1 y 8)
+fin

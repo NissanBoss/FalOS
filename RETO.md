@@ -161,9 +161,10 @@ núcleo se lo niega, el número es negativo.
 | 29 | Recibir por la conexión abierta hasta `b` bytes en la mesa, desde el `a`. Devuelve cuántos, 0 si el otro ha cerrado, y -20 si en 10 segundos no llega nada: sigue abierta y se puede volver a pedir. |
 | 30 | Cerrar la conexión abierta. |
 | 31 | Pedir azar: `b` bytes en la mesa, desde el `a`, hasta 32. Devuelve cuántos, o -37 si el procesador no da y aún no has pulsado bastantes teclas. |
+| 32 | Qué día es: los días que han pasado desde el 1 de enero de 1970, y 0 si el reloj del ordenador dice algo imposible. La hora no la da. |
 
 Si al bloquear la pantalla se corta la conexión, la 28, la 29 y la 30 devuelven
--24, y sin ninguna abierta, -25. Del 32 en adelante no hay nada, y pedirlo cuenta
+-24, y sin ninguna abierta, -25. Del 33 en adelante no hay nada, y pedirlo cuenta
 como rechazado.
 
 Lo más rápido es empezar por los que ya lo intentan y FalOS para: `espia`,

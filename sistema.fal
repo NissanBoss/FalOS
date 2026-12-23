@@ -1,4 +1,5 @@
 usa "comun/cifrado.fal"
+usa "comun/dias.fal"
 
 NEGRO es 0
 AZUL es 1
@@ -1709,7 +1710,7 @@ tics_dormido es 0
 
 MAGIA es 20071938299543878
 DONDE_VAN es 805306368
-TOPE_PROGRAMA es 1048576
+TOPE_PROGRAMA es 1835008
 LARGO_CABECERA es 32
 SITIO_MESA es 511
 SITIO_BUZON es 512
@@ -1762,6 +1763,7 @@ MANDA_TCP es 28
 RECIBE_TCP es 29
 CIERRA_TCP es 30
 PIDE_AZAR es 31
+QUE_DIA_ES es 32
 TOPE_AZAR es 32
 
 MAX_TAREAS es 4
@@ -4274,6 +4276,8 @@ funcion al_llamar
         elemento EN_RAX de marco es da_codigo con a y (elemento EN_RSI de marco)
     si no si numero es PIDE_AZAR
         elemento EN_RAX de marco es da_azar con a y (elemento EN_RSI de marco)
+    si no si numero es QUE_DIA_ES
+        elemento EN_RAX de marco es da_el_dia
     si no
         elemento EN_RAX de marco es rechaza_a_actual
     fin
@@ -4792,6 +4796,26 @@ funcion del_reloj con registro
         devuelve v
     fin
     devuelve (cociente con v y 16) por 10 mas (v resto 16)
+fin
+
+funcion da_el_dia
+    si es_controlador con actual
+        devuelve rechaza_a_actual
+    fin
+    repite 10000 veces
+        si (lee_cmos con 10) es menor que 128
+            dia es del_reloj con 7
+            mes es del_reloj con 8
+            agno es del_reloj con 9
+            si dia es (del_reloj con 7) y mes es (del_reloj con 8) y agno es (del_reloj con 9)
+                si dia es menor que 1 o dia es mayor que 31 o mes es menor que 1 o mes es mayor que 12 o agno es mayor que 99
+                    devuelve 0
+                fin
+                devuelve dias_hasta con 2000 mas agno y mes y dia
+            fin
+        fin
+    fin
+    devuelve 0
 fin
 
 funcion mira_el_reloj
@@ -14851,7 +14875,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 51"
+    pinta con "día 52"
     pon_color con GRIS y NEGRO
 fin
 

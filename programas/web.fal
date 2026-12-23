@@ -3,6 +3,11 @@ usa "../comun/sha256.fal"
 usa "../comun/curva.fal"
 usa "../comun/poly1305.fal"
 usa "../comun/tls.fal"
+usa "../comun/sha512.fal"
+usa "../comun/grandes.fal"
+usa "../comun/firmas.fal"
+usa "../comun/dias.fal"
+usa "../comun/papeles.fal"
 
 DUERME es 4
 LEE_TECLA es 11
@@ -15,6 +20,7 @@ MANDA_TCP es 28
 RECIBE_TCP es 29
 CIERRA_TCP es 30
 PIDE_AZAR es 31
+QUE_DIA_ES es 32
 NEGADO es 0 menos 10
 NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
@@ -25,6 +31,12 @@ MAL_DICHO es 0 menos 102
 NO_CUADRA es 0 menos 103
 ME_CUELGA es 0 menos 104
 SIN_DESPEDIRSE es 0 menos 105
+NADIE_RESPONDE es 0 menos 106
+ES_DE_OTRA es 0 menos 107
+CADUCADO es 0 menos 108
+AUN_NO_VALE es 0 menos 109
+RELOJ_ATRASADO es 0 menos 110
+SIN_SU_LLAVE es 0 menos 111
 
 TECLA_INTRO es 256
 TECLA_BORRA es 257
@@ -62,6 +74,7 @@ direccion es region con grande mas CUPO_PAGINA mas 928100 y CUPO_DIRECCION
 etiqueta es region con grande mas CUPO_PAGINA mas 928400 y 12
 preguntado es region con grande mas CUPO_PAGINA mas 928500 y 256
 casa es grande mas CUPO_PAGINA mas 932000
+raices es incluye_archivo de "../comun/raices.txt"
 cifrada es falso
 con_ip es falso
 largo_etiqueta es 0
@@ -475,16 +488,16 @@ funcion suelta_la_palabra
     si van_en_palabra es 0
         devuelve nada
     fin
-    hueco es 0
+    va_hueco es 0
     si falta_hueco y van_en_linea es mayor que 0
-        hueco es 1
+        va_hueco es 1
     fin
-    si van_en_linea mas hueco mas van_en_palabra es mayor que CABEN
+    si van_en_linea mas va_hueco mas van_en_palabra es mayor que CABEN
         linea_nueva
-        hueco es 0
+        va_hueco es 0
     fin
     base es lineas por CABEN
-    si hueco es 1
+    si va_hueco es 1
         van_en_linea es van_en_linea mas 1
         elemento base mas van_en_linea de folio es 32
         elemento base mas van_en_linea de tintas es tinta
@@ -820,7 +833,17 @@ funcion saluda_cifrando con ip
         devuelve hecho
     fin
     di con "Nos ponemos de acuerdo en las llaves..." y AMARILLO
-    hecho es sigue_el_saludo con casa
+    hoy es llama_al_sistema con QUE_DIA_ES
+    quien es nombre
+    si con_ip
+        quien es region con grande mas CUPO_PAGINA mas 928760 y 4
+        queda es ip
+        para cada i desde 4 hasta 1
+            elemento i de quien es queda resto 256
+            queda es cociente con queda y 256
+        fin
+    fin
+    hecho es sigue_el_saludo con casa y raices y quien y con_ip y hoy
     mientras hecho es 0
         n es llama_al_sistema con RECIBE_TCP y 0 y 4096
         si n es 0
@@ -830,7 +853,7 @@ funcion saluda_cifrando con ip
             devuelve n
         fin
         mete_crudo con casa y caja y n
-        hecho es sigue_el_saludo con casa
+        hecho es sigue_el_saludo con casa y raices y quien y con_ip y hoy
     fin
     si hecho es menor que 0
         devuelve hecho
@@ -957,6 +980,16 @@ funcion muda_la_direccion con donde y hasta
     fin
 fin
 
+funcion di_quien_responde
+    c es texto_en con 3 y 2 y "Es quien dice ser. Lo firma " y VERDE_CLARO
+    i es raiz_que_responde con (papeles_tls con casa)
+    mientras (elemento i de raices) no es igual a 124 y c es menor que COLUMNAS menos 1
+        pon con 3 y c y VERDE_CLARO y (elemento i de raices)
+        c es c mas 1
+        i es i mas 1
+    fin
+fin
+
 funcion ensena_lo_traido con como_acabo
     cabecera es fin_de_cabecera
     si cabecera es 0 o no (empieza_por con traido y 1 y traidos y "http/")
@@ -1001,7 +1034,7 @@ funcion ensena_lo_traido con como_acabo
         fin
     fin
     si cifrada
-        texto_en con 3 y 2 y "Aún no compruebo que sea quien dice ser." y AMARILLO
+        di_quien_responde
     fin
     clase es busca_cabecera con cabecera y "content-type:"
     es_texto es clase es 0
@@ -1016,6 +1049,10 @@ funcion ensena_lo_traido con como_acabo
         compon con 1 y cabecera y falso
     fin
     pinta_la_pagina
+fin
+
+funcion nada_pedido
+    texto_en con 3 y 2 y "No he pedido nada." y GRIS
 fin
 
 funcion di_el_fallo con cual
@@ -1037,6 +1074,24 @@ funcion di_el_fallo con cual
         di con "Lo que llega no cuadra: alguien lo ha tocado. Lo tiro." y ROJO_CLARO
     si no si cual es MAL_DICHO
         di con "Lo que llega no se entiende. Lo tiro." y ROJO_CLARO
+    si no si cual es NADIE_RESPONDE
+        di con "No me fío: nadie que conozca responde por ella." y ROJO_CLARO
+        nada_pedido
+    si no si cual es ES_DE_OTRA
+        di con "No me fío: su certificado es de otra web." y ROJO_CLARO
+        nada_pedido
+    si no si cual es CADUCADO
+        di con "No me fío: su certificado ha caducado, o caduca hoy." y ROJO_CLARO
+        nada_pedido
+    si no si cual es AUN_NO_VALE
+        di con "No me fío: su certificado aún no vale." y ROJO_CLARO
+        nada_pedido
+    si no si cual es SIN_SU_LLAVE
+        di con "No me fío: enseña un certificado que no es suyo." y ROJO_CLARO
+        nada_pedido
+    si no si cual es RELOJ_ATRASADO
+        di con "El reloj de este ordenador va atrasado, y así no puedo" y ROJO_CLARO
+        texto_en con 3 y 2 y "saber si un certificado vale. No he pedido nada." y ROJO_CLARO
     si no si cual es SIN_DESPEDIRSE
         di con "Ha cerrado la conexión sin mandar la página." y ROJO_CLARO
     si no
@@ -1080,7 +1135,7 @@ funcion abre_la_escrita
     ensena_lo_traido con acabo
 fin
 
-funcion baja con cuantas
+funcion recorre con cuantas
     comparte arriba
     arriba es arriba mas cuantas
     si arriba es mayor que lineas menos A_LA_VISTA
@@ -1109,13 +1164,13 @@ mientras verdadero
         largo_direccion es largo_direccion menos 1
         pinta_la_direccion
     si no si tecla es TECLA_ABAJO
-        baja con A_LA_VISTA menos 1
+        recorre con A_LA_VISTA menos 1
     si no si tecla es TECLA_ARRIBA
-        baja con 1 menos A_LA_VISTA
+        recorre con 1 menos A_LA_VISTA
     si no si tecla es TECLA_INICIO
-        baja con 0 menos lineas
+        recorre con 0 menos lineas
     si no si tecla es TECLA_FIN
-        baja con lineas
+        recorre con lineas
     si no si tecla es mayor que 32 y tecla es menor que 127 y largo_direccion es menor que CUPO_DIRECCION
         largo_direccion es largo_direccion mas 1
         elemento largo_direccion de direccion es tecla

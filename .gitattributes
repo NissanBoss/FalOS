@@ -2,5 +2,6 @@
 *.fal text eol=lf
 disco/* text eol=lf
 controladores/*.txt text eol=lf
+comun/*.txt text eol=lf
 usb/* linguist-vendored
 pruebas/* linguist-vendored

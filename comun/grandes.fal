@@ -1,0 +1,215 @@
+funcion hueco con t y k
+    n es elemento 1 de (region con t y 1 y 8)
+    devuelve region con t mas 64 mas k por (n mas 2) por 8 y n mas 1 y 8
+fin
+
+funcion lee_grande con x y bytes y desde y cuantos
+    para cada i desde 1 hasta largo de x
+        elemento i de x es 0
+    fin
+    suma es 0
+    peso es 1
+    k es 1
+    para cada i desde desde mas cuantos menos 1 hasta desde
+        suma es suma mas (elemento i de bytes) por peso
+        peso es peso por 256
+        si peso es mayor o igual que 67108864
+            elemento k de x es suma resto 67108864
+            suma es cociente con suma y 67108864
+            peso es cociente con peso y 67108864
+            k es k mas 1
+        fin
+    fin
+    elemento k de x es suma
+fin
+
+funcion escribe_grande con x y bytes y desde y cuantos
+    suma es 0
+    hay es 1
+    k es 0
+    para cada i desde desde mas cuantos menos 1 hasta desde
+        si hay es menor que 256
+            k es k mas 1
+            suma es suma mas (elemento k de x) por hay
+            hay es hay por 67108864
+        fin
+        elemento i de bytes es suma resto 256
+        suma es cociente con suma y 256
+        hay es cociente con hay y 256
+    fin
+fin
+
+funcion llega_a con x y m
+    para cada i desde (largo de m) menos 1 hasta 1
+        si (elemento i de x) no es igual a (elemento i de m)
+            devuelve (elemento i de x) es mayor que (elemento i de m)
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion es_cero con x
+    para cada i desde 1 hasta (largo de x) menos 1
+        si (elemento i de x) no es igual a 0
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion quita_si_cabe con x y m
+    si no (llega_a con x y m)
+        devuelve nada
+    fin
+    lleva es 0
+    para cada i desde 1 hasta (largo de m) menos 1
+        v es (elemento i de x) menos (elemento i de m) mas 67108864 mas lleva
+        elemento i de x es v resto 67108864
+        lleva es (cociente con v y 67108864) menos 1
+    fin
+fin
+
+funcion suma_mod con t y d y a y b
+    lleva es 0
+    para cada i desde 1 hasta (largo de d) menos 1
+        v es (elemento i de a) mas (elemento i de b) mas lleva
+        elemento i de d es v resto 67108864
+        lleva es cociente con v y 67108864
+    fin
+    quita_si_cabe con d y (hueco con t y 0)
+fin
+
+funcion resta_mod con t y d y a y b
+    m es hueco con t y 0
+    lleva es 0
+    para cada i desde 1 hasta (largo de d) menos 1
+        v es (elemento i de a) mas (elemento i de m) menos (elemento i de b) mas 67108864 mas lleva
+        elemento i de d es v resto 67108864
+        lleva es (cociente con v y 67108864) menos 1
+    fin
+    quita_si_cabe con d y m
+fin
+
+funcion producto_mod con t y d y a y b
+    m es hueco con t y 0
+    ac es hueco con t y 2
+    inversa es elemento 2 de (region con t y 2 y 8)
+    n es (largo de m) menos 1
+    uno_b es elemento 1 de b
+    uno_m es elemento 1 de m
+    para cada j desde 1 hasta n mas 1
+        elemento j de ac es 0
+    fin
+    para cada i desde 1 hasta n
+        este es elemento i de a
+        v es (elemento 1 de ac) mas este por uno_b
+        q es ((v resto 67108864) por inversa) resto 67108864
+        lleva es cociente con v mas q por uno_m y 67108864
+        para cada j desde 2 hasta n
+            elemento j menos 1 de ac es (elemento j de ac) mas este por (elemento j de b) mas q por (elemento j de m)
+        fin
+        elemento 1 de ac es (elemento 1 de ac) mas lleva
+        elemento n de ac es 0
+    fin
+    lleva es 0
+    para cada j desde 1 hasta n
+        v es (elemento j de ac) mas lleva
+        elemento j de d es v resto 67108864
+        lleva es cociente con v y 67108864
+    fin
+    quita_si_cabe con d y m
+fin
+
+funcion pon_uno con x
+    para cada i desde 1 hasta largo de x
+        elemento i de x es 0
+    fin
+    elemento 1 de x es 1
+fin
+
+funcion entra_mod con t y x
+    producto_mod con t y x y x y (hueco con t y 1)
+fin
+
+funcion sale_mod con t y x
+    unidad es hueco con t y 3
+    pon_uno con unidad
+    producto_mod con t y x y x y unidad
+fin
+
+funcion prepara_mod con t y bytes y desde y cuantos
+    ajustes es region con t y 2 y 8
+    n es cociente con cuantos por 8 mas 27 y 26
+    elemento 1 de ajustes es n
+    m es hueco con t y 0
+    doble es hueco con t y 1
+    lee_grande con m y bytes y desde y cuantos
+    bajo es elemento 1 de m
+    inversa es bajo
+    repite 4 veces
+        inversa es (inversa por (67108866 menos (bajo por inversa) resto 67108864)) resto 67108864
+    fin
+    elemento 2 de ajustes es 67108864 menos inversa
+    para cada i desde 1 hasta n
+        elemento i de doble es 0
+    fin
+    peso es 1
+    repite (cuantos por 8 menos 1) resto 26 veces
+        peso es peso por 2
+    fin
+    elemento (cociente con cuantos por 8 menos 1 y 26) mas 1 de doble es peso
+    repite 26 por n menos cuantos por 8 mas 2 veces
+        suma_mod con t y doble y doble y doble
+    fin
+    peso es 1
+    mientras peso por 2 es menor o igual que 26 por n
+        peso es peso por 2
+    fin
+    queda es 26 por n menos peso
+    mientras peso es mayor que 1
+        peso es cociente con peso y 2
+        producto_mod con t y doble y doble y doble
+        si queda es mayor o igual que peso
+            suma_mod con t y doble y doble y doble
+            queda es queda menos peso
+        fin
+    fin
+fin
+
+funcion eleva_mod con t y d y base y exponente
+    peso es 1
+    mientras peso por 2 es menor o igual que exponente
+        peso es peso por 2
+    fin
+    queda es exponente menos peso
+    copia_region con d y 1 y base y 1 y largo de d
+    mientras peso es mayor que 1
+        peso es cociente con peso y 2
+        producto_mod con t y d y d y d
+        si queda es mayor o igual que peso
+            producto_mod con t y d y d y base
+            queda es queda menos peso
+        fin
+    fin
+fin
+
+funcion invierte_mod con t y d y a
+    m es hueco con t y 0
+    pon_uno con d
+    entra_mod con t y d
+    para cada i desde (largo de m) menos 1 hasta 1
+        queda es elemento i de m
+        si i es 1
+            queda es queda menos 2
+        fin
+        peso es 33554432
+        repite 26 veces
+            producto_mod con t y d y d y d
+            si queda es mayor o igual que peso
+                producto_mod con t y d y d y a
+                queda es queda menos peso
+            fin
+            peso es cociente con peso y 2
+        fin
+    fin
+fin

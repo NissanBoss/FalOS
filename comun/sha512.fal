@@ -1,0 +1,147 @@
+funcion constantes_sha_larga
+    devuelve "428a2f98d728ae227137449123ef65cdb5c0fbcfec4d3b2fe9b5dba58189dbbc3956c25bf348b53859f111f1b605d019923f82a4af194f9bab1c5ed5da6d8118d807aa98a303024212835b0145706fbe243185be4ee4b28c550c7dc3d5ffb4e272be5d74f27b896f80deb1fe3b1696b19bdc06a725c71235c19bf174cf692694e49b69c19ef14ad2efbe4786384f25e30fc19dc68b8cd5b5240ca1cc77ac9c652de92c6f592b02754a7484aa6ea6e4835cb0a9dcbd41fbd476f988da831153b5983e5152ee66dfaba831c66d2db43210b00327c898fb213fbf597fc7beef0ee4c6e00bf33da88fc2d5a79147930aa72506ca6351e003826f142929670a0e6e7027b70a8546d22ffc2e1b21385c26c9264d2c6dfc5ac42aed53380d139d95b3df650a73548baf63de766a0abb3c77b2a881c2c92e47edaee692722c851482353ba2bfe8a14cf10364a81a664bbc423001c24b8b70d0f89791c76c51a30654be30d192e819d6ef5218d69906245565a910f40e35855771202a106aa07032bbd1b819a4c116b8d2d0c81e376c085141ab532748774cdf8eeb9934b0bcb5e19b48a8391c0cb3c5c95a634ed8aa4ae3418acb5b9cca4f7763e373682e6ff3d6b2b8a3748f82ee5defb2fc78a5636f43172f6084c87814a1f0ab728cc702081a6439ec90befffa23631e28a4506cebde82bde9bef9a3f7b2c67915c67178f2e372532bca273eceea26619cd186b8c721c0c207eada7dd6cde0eb1ef57d4f7fee6ed17806f067aa72176fba0a637dc5a2c898a6113f9804bef90dae1b710b35131c471b28db77f523047d8432caab7b40c724933c9ebe0a15c9bebc431d67c49c100d4c4cc5d4becb3e42b6597f299cfc657e2a5fcb6fab3ad6faec6c44198c4a475817"
+fin
+
+funcion comienzo_sha_larga con mide
+    si mide es 48
+        devuelve "cbbb9d5dc1059ed8629a292a367cd5079159015a3070dd17152fecd8f70e593967332667ffc00b318eb44a8768581511db0c2e0d64f98fa747b5481dbefa4fa4"
+    fin
+    devuelve "6a09e667f3bcc908bb67ae8584caa73b3c6ef372fe94f82ba54ff53a5f1d36f1510e527fade682d19b05688c2b3e6c1f1f83d9abfb41bd6b5be0cd19137e2179"
+fin
+
+funcion junta_mitades con alta y baja
+    devuelve suma_cuadruple con (producto_cuadruple con alta y 4294967296) y baja
+fin
+
+funcion palabras_de con palabras y texto
+    para cada i desde 1 hasta largo de palabras
+        alta es 0
+        baja es 0
+        para cada j desde i por 16 menos 15 hasta i por 16
+            letra es elemento j de texto
+            si letra es mayor que 57
+                letra es letra menos 39
+            fin
+            si j es mayor que i por 16 menos 8
+                baja es baja por 16 mas letra menos 48
+            si no
+                alta es alta por 16 mas letra menos 48
+            fin
+        fin
+        elemento i de palabras es junta_mitades con alta y baja
+    fin
+fin
+
+funcion ambas_largas con a y b
+    devuelve junta_mitades con (ambos con (mitad_alta de a) y (mitad_alta de b)) y (ambos con (mitad_baja de a) y (mitad_baja de b))
+fin
+
+funcion xor_de_tres con a y b y c
+    devuelve o_exclusivo_cuadruple con (o_exclusivo_cuadruple con a y b) y c
+fin
+
+funcion tres_vueltas con x y uno y dos y tres
+    devuelve xor_de_tres con (gira_cuadruple con x y 64 menos uno) y (gira_cuadruple con x y 64 menos dos) y (gira_cuadruple con x y 64 menos tres)
+fin
+
+funcion mezcla_larga con x y uno y dos y divisor
+    alta es mitad_alta de x
+    baja es (cociente con (mitad_baja de x) y divisor) mas (alta resto divisor) por (cociente con 4294967296 y divisor)
+    devuelve xor_de_tres con (gira_cuadruple con x y 64 menos uno) y (gira_cuadruple con x y 64 menos dos) y (junta_mitades con (cociente con alta y divisor) y baja)
+fin
+
+funcion comprime_sha_larga con taller
+    h es region con taller y 8 y 8
+    w es region con taller mas 64 y 80 y 8
+    k es region con taller mas 704 y 80 y 8
+    bloque es region con taller mas 1344 y 128
+    para cada i desde 1 hasta 16
+        alta es 0
+        baja es 0
+        para cada j desde i por 8 menos 7 hasta i por 8 menos 4
+            alta es alta por 256 mas elemento j de bloque
+            baja es baja por 256 mas elemento j mas 4 de bloque
+        fin
+        elemento i de w es junta_mitades con alta y baja
+    fin
+    para cada i desde 17 hasta 80
+        una es suma_cuadruple con (elemento i menos 16 de w) y (mezcla_larga con (elemento i menos 15 de w) y 1 y 8 y 128)
+        otra es suma_cuadruple con (elemento i menos 7 de w) y (mezcla_larga con (elemento i menos 2 de w) y 19 y 61 y 64)
+        elemento i de w es suma_cuadruple con una y otra
+    fin
+    a es elemento 1 de h
+    b es elemento 2 de h
+    c es elemento 3 de h
+    d es elemento 4 de h
+    f es elemento 5 de h
+    g es elemento 6 de h
+    p es elemento 7 de h
+    q es elemento 8 de h
+    para cada i desde 1 hasta 80
+        elige es o_exclusivo_cuadruple con p y (ambas_largas con f y (o_exclusivo_cuadruple con g y p))
+        sube es suma_cuadruple con (suma_cuadruple con q y (tres_vueltas con f y 14 y 18 y 41)) y elige
+        sube es suma_cuadruple con sube y (suma_cuadruple con (elemento i de k) y (elemento i de w))
+        gana es o_exclusivo_cuadruple con (ambas_largas con a y b) y (ambas_largas con c y (o_exclusivo_cuadruple con a y b))
+        baja_sha es suma_cuadruple con (tres_vueltas con a y 28 y 34 y 39) y gana
+        q es p
+        p es g
+        g es f
+        f es suma_cuadruple con d y sube
+        d es c
+        c es b
+        b es a
+        a es suma_cuadruple con sube y baja_sha
+    fin
+    elemento 1 de h es suma_cuadruple con (elemento 1 de h) y a
+    elemento 2 de h es suma_cuadruple con (elemento 2 de h) y b
+    elemento 3 de h es suma_cuadruple con (elemento 3 de h) y c
+    elemento 4 de h es suma_cuadruple con (elemento 4 de h) y d
+    elemento 5 de h es suma_cuadruple con (elemento 5 de h) y f
+    elemento 6 de h es suma_cuadruple con (elemento 6 de h) y g
+    elemento 7 de h es suma_cuadruple con (elemento 7 de h) y p
+    elemento 8 de h es suma_cuadruple con (elemento 8 de h) y q
+fin
+
+funcion sha_larga con taller y datos y desde y cuantos y salida
+    h es region con taller y 8 y 8
+    bloque es region con taller mas 1344 y 128
+    palabras_de con h y (comienzo_sha_larga con largo de salida)
+    palabras_de con (region con taller mas 704 y 80 y 8) y (constantes_sha_larga)
+    hecho es 0
+    mientras cuantos menos hecho es mayor o igual que 128
+        copia_region con bloque y 1 y datos y desde mas hecho y 128
+        comprime_sha_larga con taller
+        hecho es hecho mas 128
+    fin
+    queda es cuantos menos hecho
+    para cada i desde 1 hasta 128
+        elemento i de bloque es 0
+    fin
+    si queda es mayor que 0
+        copia_region con bloque y 1 y datos y desde mas hecho y queda
+    fin
+    elemento queda mas 1 de bloque es 128
+    si queda es mayor que 111
+        comprime_sha_larga con taller
+        para cada i desde 1 hasta 128
+            elemento i de bloque es 0
+        fin
+    fin
+    bits es cuantos por 8
+    para cada i desde 0 hasta 7
+        elemento 128 menos i de bloque es bits resto 256
+        bits es cociente con bits y 256
+    fin
+    comprime_sha_larga con taller
+    para cada i desde 1 hasta largo de salida
+        elemento i de salida es byte_de con (elemento (cociente con i mas 7 y 8) de h) y 7 menos (i menos 1) resto 8
+    fin
+fin
+
+funcion resumen con taller y datos y desde y cuantos y salida
+    si largo de salida es 32
+        sha256 con taller y datos y desde y cuantos y salida
+    si no
+        sha_larga con taller y datos y desde y cuantos y salida
+    fin
+fin

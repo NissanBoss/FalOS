@@ -717,9 +717,20 @@ Con `https://` la página va cifrada con TLS 1.3: quien esté en medio ve con qu
 servidor hablas, no qué página pides ni qué te contesta, y si cambia un solo bit
 `web` lo tira y te lo dice. Si una web se ha mudado a su versión cifrada, `web` te
 cambia la dirección y con intro vas. Todo el TLS vive en `web`, sin permisos y en su
-caja: el núcleo solo ve pasar bytes. **Lo que aún no hace es comprobar el
-certificado**, así que no sabe si quien contesta es quien dice ser, y te lo pone en
-amarillo en cada página.
+caja: el núcleo solo ve pasar bytes.
+
+Antes de pedir nada comprueba el certificado, y te dice quién lo firma:
+
+```
+Es quien dice ser. Lo firma ISRG Root X1
+```
+
+Se fía de 107 autoridades, sacadas de [la lista de
+Firefox](https://github.com/mozilla-firefox/firefox/blob/main/security/nss/lib/ckfw/builtins/certdata.txt)
+y guardadas en [comun/raices.txt](comun/raices.txt). Si el certificado es de otra web,
+ha caducado, caduca hoy, o no lo firma ninguna de ellas, corta sin pedir la página, y no
+hay forma de seguir adelante. Para las fechas, FalOS le dice a `web` qué día es, pero
+no la hora.
 
 Los programas nacen sin ningún permiso, tampoco el de hablar con otro. Se
 hablan con mensajes, una pregunta y una respuesta, y solo si tienen una llave:
@@ -780,8 +791,12 @@ momentos en que podrían chocar. Y bloquea la pantalla justo mientras calcula tu
 contraseña, y mira que la de siempre sigue abriendo. Con `web` habla TLS 1.3 con
 OpenSSL, y por el camino le cambia un bit, le corta la conexión sin despedirse y le
 cambia la llave a mitad: lo primero lo tira, lo segundo lo dice y lo tercero lo
-sigue. A un servidor que solo sabe TLS 1.2 mira que no le pide nada. Las cuentas del
-cifrado, 39 casos, las compara con las de otra biblioteca. Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
+sigue. A un servidor que solo sabe TLS 1.2 mira que no le pide nada. Tampoco a uno con el
+certificado de otra web, caducado, que aún no vale, sin nadie conocido detrás o con
+la firma cambiada por el camino, ni a ninguno si el reloj del ordenador va atrasado.
+Las cuentas del cifrado, 39 casos, y las de las firmas, 245, las compara con las de
+otra biblioteca, y al que lee los certificados le da más de mil, casi todos con los
+bytes revueltos. Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
 enciende y que `rompe red` no saca el núcleo.
 Con `red nueva`, en la Intel y en la NE2000, mira que no sale ninguna trama al
@@ -936,7 +951,7 @@ vive en él.
   consola ya salieron, pero el cargador y el vigilante que los reinicia siguen
   dentro del núcleo, y un fallo ahí para todo. La consola entiende lo que
   escribes, pero lo que hace cada orden (lanzar un programa, enseñarte las
-  tareas) lo sigue haciendo el núcleo. Por eso apenas adelgaza: tiene unas 9.600
+  tareas) lo sigue haciendo el núcleo. Por eso apenas adelgaza: tiene unas 15.000
   líneas, con el cifrado. La pantalla de bloqueo y el portapapeles viven en
   él.
 - **La consola puede dar permisos.** Es lo que tiene que poder hacer: cuando
@@ -1224,17 +1239,27 @@ vive en él.
   los enlaces se ven pero no se pulsan. De cada página guarda 1 MB y 8.000 líneas.
   Con `http://` va sin cifrar: quien esté en medio, tu red o tu proveedor, ve qué
   página pides y puede cambiarla.
-- **El https de `web` no comprueba con quién habla.** Cifra, y nadie que solo mire
-  se entera de lo que pides, pero no mira el certificado: quien pueda meterse en
-  medio puede hacerse pasar por el servidor, leerlo todo y cambiarlo. `web` lo avisa
-  en cada página. No escribas ahí nada que importe. Es lo siguiente.
+- **Un certificado anulado cuela.** Si a una web le roban la llave, su certificado se
+  puede anular antes de tiempo, y `web` no lo mira: hasta que caduque, lo da por
+  bueno. Tampoco mira los registros públicos de certificados, que es como los
+  navegadores pillan a una autoridad que firma lo que no debe.
+- **Que sea quien dice ser no quiere decir que sea de fiar.** Una web de timos puede
+  tener su certificado en regla.
+- **La lista de autoridades no se pone al día sola.** Es la de Firefox del 16 de
+  noviembre de 2026, y cambia con cada versión de FalOS. Faltan seis de las suyas:
+  cuatro que Mozilla está retirando, una que solo vale para webs de Turquía y otra
+  que usa una curva que `web` no sabe.
+- **Si el reloj del ordenador va mal, los certificados también.** Si va por detrás
+  de la lista, `web` lo nota y no abre nada con https. Si solo va mal por unos días,
+  no puede saberlo.
 - **El nombre de la web se ve aunque vaya cifrada.** El DNS va sin cifrar, y el
   saludo de TLS lleva el nombre a la vista, como en casi cualquier navegador.
 - **Un solo cifrado.** TLS 1.3 con X25519 y ChaCha20-Poly1305. Con los servidores que
   solo saben TLS 1.2 o AES, `web` te dice que no se entienden.
 - **El TLS lo he escrito yo.** Da lo mismo que otras bibliotecas, pero no lo ha
   revisado nadie de fuera, y las cuentas de X25519 no están hechas para tardar
-  siempre lo mismo. Cada llave se usa una vez y se borra.
+  siempre lo mismo. Cada llave se usa una vez y se borra. Lo de los certificados es
+  todo público, y ahí no hay llave que se pueda escapar.
 - **Bloquear corta lo que estés bajando.** También si se bloquea sola por no tocar
   nada. Lo que faltaba no vuelve: hay que pedirlo otra vez.
 - **El permiso va por dirección, no por lo que se manda.** FalOS te dice cuántos
