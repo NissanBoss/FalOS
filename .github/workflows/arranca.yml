@@ -12,10 +12,11 @@ jobs:
   arrancar:
     name: arrancar ${{ matrix.grupo }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        grupo: [nucleo, disco, red, programar, pendrive1, pendrive2, pendrive3, pendrive4, pendrive5, pendrive6, pendrive7, pendrive8, pendrive9, pendrive10]
+        grupo: [nucleo, disco, red, tor, programar, pendrive1, pendrive2, pendrive3, pendrive4, pendrive5, pendrive6, pendrive7, pendrive8, pendrive9, pendrive10]
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +30,15 @@ jobs:
           cd /tmp/fal && go build -o /usr/local/bin/fal .
 
       - name: Instalar QEMU
-        run: sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86
+        run: |
+          # El 23 de diciembre apt se quedó colgado seis horas y la descarga del día 52 no salió.
+          for vez in 1 2 3; do
+            if sudo timeout 300 sh -c "apt-get update -q && apt-get install -y -q qemu-system-x86"; then
+              exit 0
+            fi
+            sudo dpkg --configure -a
+          done
+          exit 1
 
       - name: Compilar FalOS y su disco
         run: |
@@ -1619,6 +1628,30 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/cert52.py" "$GITHUB_WORKSPACE/pruebas/autoridad52.py" .
           timeout 900 /tmp/argon/bin/python cert52.py
           fal haz_disco.fal > /dev/null
+
+      - name: Los repetidores que se sabe tor son de los que trae Tor
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 120 /tmp/argon/bin/python pruebas/repetidores53.py
+
+      - name: Las firmas Ed25519 dan lo mismo que las de otra biblioteca
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 600 /tmp/argon/bin/python pruebas/ed53.py
+
+      - name: Los papeles de un repetidor, con los bytes cambiados, no cuelan
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/enlace53.py
+
+      - name: tor saluda a un Tor de verdad, y cuelga a quien se hace pasar por otro
+        if: matrix.grupo == 'tor'
+        run: |
+          sudo apt-get install -y -q --no-install-recommends tor
+          sudo systemctl stop tor || true
+          tor --version | head -1
+          cp "$GITHUB_WORKSPACE/pruebas/tor53.py" "$GITHUB_WORKSPACE/pruebas/repetidor53.py" .
+          timeout 900 /tmp/argon/bin/python tor53.py
 
       - name: Cerrar un programa mientras FalOS le atiende no lo resucita ni deja salir nada suyo
         if: matrix.grupo == 'red'

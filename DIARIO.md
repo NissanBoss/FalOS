@@ -2,6 +2,48 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 53: FalOS llama a la puerta de Tor
+
+![La ventana de tor con el repetidor jolt: Me he conectado, Va cifrado, Hablamos Tor versión 5, Es él, no hay nadie en medio, Nos hemos presentado. Debajo, en amarillo, que aún no te esconde](capturas/dia-53.png)
+
+**Lo que hay.** Un programa nuevo, `tor`. Elige al azar uno de los 183 repetidores
+que se sabe, le llama, comprueba que es él y se presentan los dos, en el idioma de
+Tor. Y cuelga, porque esto es solo la puerta: **todavía no esconde nada**. El
+repetidor ve tu dirección, y para que nadie sepa a la vez quién eres y adónde vas
+hacen falta tres en fila.
+
+**Lo que se aprende.** En la web, una autoridad responde por cada certificado. Un
+repetidor de Tor se firma el suyo él mismo, así que lo que vale es su llave, y hay que
+saberla de antes. La lista es la que trae el propio Tor para arrancar, y la llave de
+cada uno la he sacado de lo que publica él mismo, comprobando que lo firma quien dice
+esa lista.
+
+Al conectar, el repetidor enseña dos papeles. En uno, su llave de siempre da por
+buena otra que cambia cada poco. En el otro, esa segunda firma la huella del cifrado
+de ahora mismo. Si alguien se pone en medio, puede copiar los papeles, pero su
+cifrado es otro y la huella no sale. Las firmas son Ed25519, escritas en Fal, y todo
+corre en `tor`, sin permisos. El núcleo no ha cambiado en nada.
+
+**Lo que falló.**
+
+- **La regla de ayer no servía aquí.** En `web`, si un certificado caduca hoy no
+  vale. Los de los repetidores duran un par de días, así que siempre hay alguno en su
+  último día, y habría colgado a gente buena. `tor` acepta el que caduca hoy y
+  rechaza el que caducó ayer.
+- **El disco se quedó pequeño.** `web` y `tor` pesan millón y medio de bytes cada uno
+  y no cabían con lo demás. Ha pasado de 4 MB a 6.
+- **La descarga del día 52 salió tarde.** GitHub se quedó seis horas instalando QEMU,
+  hasta que lo cortó. Ahora tiene un límite y lo intenta tres veces.
+
+Para probarlo hay un Tor de verdad en el ordenador de las pruebas, que apunta en su
+registro si el saludo de FalOS le vale. Le vale. Luego, uno en medio y 16 repetidores
+que mienten, cada uno en una cosa: con todos cuelga y dice por qué. Y con seis de los
+de verdad, los seis bien.
+
+**Lo que queda.** Pedirle a ese primer repetidor que abra un circuito, que es lo que
+hace falta para llegar a tres. También bajarse el mapa de Tor, porque la lista es de
+hoy y no se pone al día sola.
+
 ## Día 52: `web` ya sabe con quién habla
 
 ![La ventana de web con https://fal-lang.org abierta: Contesta 200, 75643 bytes, cifrada, y en verde: Es quien dice ser. Lo firma ISRG Root X1](capturas/dia-52.png)

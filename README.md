@@ -732,6 +732,26 @@ ha caducado, caduca hoy, o no lo firma ninguna de ellas, corta sin pedir la pág
 hay forma de seguir adelante. Para las fechas, FalOS le dice a `web` qué día es, pero
 no la hora.
 
+`tor` llama a la puerta de la red Tor. Elige al azar uno de los 183 repetidores que
+trae apuntados, se conecta si le dejas, comprueba que es él y se presentan. Todavía
+no abre circuitos, así que **no te esconde**: el repetidor ve tu dirección. Por eso
+cuelga ahí, y lo dice.
+
+```
+lanza tor
+teclado 1
+deja 1
+```
+
+![tor se conecta a un repetidor de verdad, comprueba que tiene la llave de la lista y que nadie está en medio, y avisa de que aún no esconde nada](capturas/dia-53.png)
+
+La lista es la de [los repetidores de
+arranque](https://gitlab.torproject.org/tpo/core/tor/-/blob/main/src/app/config/fallback_dirs.inc)
+que Tor trae de fábrica, con la llave Ed25519 de cada uno, y está en
+[comun/repetidores.txt](comun/repetidores.txt). Con cualquier otra llave, o si el
+cifrado no es el que ha firmado el repetidor, cuelga. Como el TLS, todo vive en su
+caja y sin permisos.
+
 Los programas nacen sin ningún permiso, tampoco el de hablar con otro. Se
 hablan con mensajes, una pregunta y una respuesta, y solo si tienen una llave:
 una capacidad que guarda el núcleo y que un programa no puede fabricar ni
@@ -796,7 +816,11 @@ certificado de otra web, caducado, que aún no vale, sin nadie conocido detrás 
 la firma cambiada por el camino, ni a ninguno si el reloj del ordenador va atrasado.
 Las cuentas del cifrado, 39 casos, y las de las firmas, 245, las compara con las de
 otra biblioteca, y al que lee los certificados le da más de mil, casi todos con los
-bytes revueltos. Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
+bytes revueltos. Con `tor` llama a un Tor de verdad, el oficial, y mira en su registro que
+el saludo le vale; y luego a uno que se pone en medio y a 16 repetidores que mienten,
+cada uno en una cosa, y con todos cuelga. Las firmas Ed25519, 162, y lo que decide con
+918 papeles casi todos rotos, también los compara con otra cuenta hecha aparte.
+Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
 enciende y que `rompe red` no saca el núcleo.
 Con `red nueva`, en la Intel y en la NE2000, mira que no sale ninguna trama al
@@ -1127,7 +1151,7 @@ vive en él.
   nada que escriba otro sistema. Desde el pendrive, el disco va en la memoria, y
   sin contraseña lo que guardes se pierde al apagar.
 - **El índice del disco cabe en dos sectores.** Son 1.024 bytes, y hoy quedan
-  unos 480 libres. Si no cabe, el programa recibe un error y el disco no se toca.
+  unos 210 libres. Si no cabe, el programa recibe un error y el disco no se toca.
 - **Un hueco del disco no se reutiliza.** Si el sitio de antes no vale, o se ha
   borrado con `olvida`, lo siguiente se escribe al final.
 - **En el disco y en `notas`, Argon2id va con 2 MB, no con 19.** [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
@@ -1260,6 +1284,19 @@ vive en él.
   revisado nadie de fuera, y las cuentas de X25519 no están hechas para tardar
   siempre lo mismo. Cada llave se usa una vez y se borra. Lo de los certificados es
   todo público, y ahí no hay llave que se pueda escapar.
+- **`tor` no esconde nada todavía.** Llega hasta el primer repetidor y cuelga. Él ve
+  tu dirección, y quien mire tu red ve que has hablado con un repetidor de Tor. Para
+  usar Tor de verdad, el [Tor Browser](https://www.torproject.org).
+- **Se nota que es FalOS.** El saludo de `tor` no es igual que el del Tor oficial, y
+  quien lo mire de cerca puede distinguirlo.
+- **Cada vez, un repetidor distinto.** El Tor oficial se queda meses con el mismo,
+  que es más seguro: cuantos más conozcas, más fácil es dar con uno malo.
+- **De cada repetidor, `tor` mira la llave nueva.** Es la Ed25519. La antigua, RSA de
+  1024 bits, no la comprueba. Y como no sabe la hora, un certificado que haya caducado
+  hoy mismo lo da por bueno.
+- **La lista de repetidores tampoco se pone al día sola.** Es del 24 de diciembre de
+  2026. De los 200 de Tor faltan 17: apagados, mudados o con un Tor anterior al 0.4.9,
+  que no sabe el cifrado de `tor`.
 - **Bloquear corta lo que estés bajando.** También si se bloquea sola por no tocar
   nada. Lo que faltaba no vuelve: hay que pedirlo otra vez.
 - **El permiso va por dirección, no por lo que se manda.** FalOS te dice cuántos

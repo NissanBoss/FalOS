@@ -4,7 +4,7 @@ TEXTOS es "disco"
 PROGRAMAS es "programas"
 DESTINO es "disco.img"
 TEMPORAL es "disco.tmp"
-ESPACIO es 8192
+ESPACIO es 12288
 LARGO_NOMBRE es 32
 PERMITIDAS es "abcdefghijklmnopqrstuvwxyz0123456789-_."
 

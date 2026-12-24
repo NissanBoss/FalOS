@@ -446,7 +446,7 @@ funcion siguiente_mensaje con casa
     fin
 fin
 
-funcion sigue_el_saludo con casa y raices y quien y con_ip y hoy
+funcion paso_del_saludo con casa
     acta es acta_tls con casa
     zona es papeles_tls con casa
     n es cuentas_tls con casa
@@ -470,11 +470,9 @@ funcion sigue_el_saludo con casa y raices y quien y con_ip y hoy
         si no si espero es 8
             elemento 11 de n es 11
         si no si espero es 11
-            hecho es comprueba_quien_es con zona y raices y acta y desde y mide y quien y con_ip y hoy
-            si hecho es menor que 0
-                devuelve hecho
-            fin
             elemento 11 de n es 15
+            elemento 2 de n es desde mas mide menos 1
+            devuelve 11
         si no si espero es 15
             si no (tiene_la_llave con zona y acta y desde y mide y (huella_del_acta con casa y desde menos 5))
                 devuelve 0 menos 111
@@ -487,5 +485,19 @@ funcion sigue_el_saludo con casa y raices y quien y con_ip y hoy
             devuelve 1
         fin
         elemento 2 de n es desde mas mide menos 1
+    fin
+fin
+
+funcion sigue_el_saludo con casa y raices y quien y con_ip y hoy
+    n es cuentas_tls con casa
+    mientras verdadero
+        hecho es paso_del_saludo con casa
+        si hecho no es igual a 11
+            devuelve hecho
+        fin
+        hecho es comprueba_quien_es con (papeles_tls con casa) y raices y (acta_tls con casa) y (elemento 12 de n) y (elemento 13 de n) y quien y con_ip y hoy
+        si hecho es menor que 0
+            devuelve hecho
+        fin
     fin
 fin

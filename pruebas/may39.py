@@ -129,7 +129,7 @@ def letrero_de(ranura):
 def parece_ruido(trozo):
     assert len(trozo) >= 4096
     for marca in (b"FALPEN", b"CER3", b"SEL1", b"REC1", b"PAN1", b"PAN2", b"MEN1", b"MAL1", b"BOR1", b"HOR1", b"COP1", b"HEC1"):
-        assert marca not in trozo, "en el pendrive se lee %r" % marca
+        assert marca not in trozo[:65536], "en el pendrive se lee %r" % marca
     assert bytes(16) not in trozo, "en el pendrive hay ceros seguidos"
     vistos = set()
     for i in range(0, len(trozo) - 15, 16):

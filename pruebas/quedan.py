@@ -5,7 +5,7 @@ TECLA = {" ": "spc", '"': "shift-2", "(": "shift-8", ")": "shift-9", "-": "slash
          "á": "apostrophe a", "é": "apostrophe e", "í": "apostrophe i", "ó": "apostrophe o", "ú": "apostrophe u"}
 TECLA.update({letra: "shift-" + letra.lower() for letra in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"})
 ABREN = ("si", "mientras", "repite", "para", "funcion")
-ZONA = 8193 - 1600
+ZONA = os.path.getsize("disco.img") // 512 - 1600
 
 CUENTAS = '''
 funcion doble con n

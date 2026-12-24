@@ -1,0 +1,444 @@
+usa "../comun/cifrado.fal"
+usa "../comun/sha256.fal"
+usa "../comun/curva.fal"
+usa "../comun/poly1305.fal"
+usa "../comun/tls.fal"
+usa "../comun/sha512.fal"
+usa "../comun/grandes.fal"
+usa "../comun/firmas.fal"
+usa "../comun/dias.fal"
+usa "../comun/papeles.fal"
+usa "../comun/ed25519.fal"
+usa "../comun/enlace.fal"
+
+DUERME es 4
+LEE_TECLA es 11
+PIDE_VENTANA es 12
+PON_CASILLA es 13
+PIDE_MEMORIA es 16
+ABRE_TCP es 27
+MANDA_TCP es 28
+RECIBE_TCP es 29
+CIERRA_TCP es 30
+PIDE_AZAR es 31
+QUE_DIA_ES es 32
+NEGADO es 0 menos 10
+NADIE_CONTESTA es 0 menos 20
+CERRADO_ALLI es 0 menos 23
+CORTADO es 0 menos 24
+POCO_AZAR es 0 menos 37
+NO_NOS_ENTENDEMOS es 0 menos 101
+MAL_DICHO es 0 menos 102
+NO_CUADRA es 0 menos 103
+ME_CUELGA es 0 menos 104
+SIN_PAPELES es 0 menos 106
+ES_OTRO es 0 menos 107
+CADUCADO es 0 menos 108
+RELOJ_ATRASADO es 0 menos 110
+EN_MEDIO es 0 menos 111
+
+TECLA_INTRO es 256
+COLUMNAS es 60
+RENGLONES es 16
+AVISO es 14
+
+SALUDO_TOR es 7
+PRESENTACION es 8
+SUS_PAPELES es 129
+
+GRIS es 7
+GRIS_OSCURO es 8
+VERDE_CLARO es 10
+CIAN_CLARO es 11
+ROJO_CLARO es 12
+AMARILLO es 14
+BLANCO es 15
+
+MESA es 807395328
+caja es region con MESA y 4096
+grande es llama_al_sistema con PIDE_MEMORIA
+casa es grande
+taller es grande mas 262144
+celdas es grande mas 278528
+suya es region con grande mas 327680 y 32
+del_tls es region con grande mas 327712 y 32
+repetidores es incluye_archivo de "../comun/repetidores.txt"
+cuantos_hay es 0
+renglon es 5
+sitio_nombre es 0
+sitio_ip es 0
+sitio_puerto es 0
+
+funcion pon con fila y columna y color y letra
+    llama_al_sistema con PON_CASILLA y fila por 256 mas columna y color por 256 mas letra
+fin
+
+funcion en_437 con segundo
+    si segundo es 161
+        devuelve 160
+    si no si segundo es 169
+        devuelve 130
+    si no si segundo es 173
+        devuelve 161
+    si no si segundo es 179
+        devuelve 162
+    si no si segundo es 186
+        devuelve 163
+    fin
+    devuelve 164
+fin
+
+funcion texto_en con fila y columna y texto y color
+    c es columna
+    a_medias es falso
+    para cada letra en texto
+        si letra es 195
+            a_medias es verdadero
+        si no
+            si a_medias
+                letra es en_437 con letra
+                a_medias es falso
+            fin
+            pon con fila y c y color y letra
+            c es c mas 1
+        fin
+    fin
+    devuelve c
+fin
+
+funcion numero_en con fila y columna y n y color
+    tope es 1
+    mientras tope por 10 es menor o igual que n
+        tope es tope por 10
+    fin
+    mientras tope es mayor que 0
+        pon con fila y columna y color y 48 mas (cociente con n y tope) resto 10
+        tope es cociente con tope y 10
+        columna es columna mas 1
+    fin
+    devuelve columna
+fin
+
+funcion limpia_desde con primera
+    para cada fila desde primera hasta RENGLONES
+        para cada c desde 1 hasta COLUMNAS
+            pon con fila y c y GRIS y 32
+        fin
+    fin
+fin
+
+funcion espera_a con texto
+    limpia_desde con AVISO
+    texto_en con AVISO y 2 y texto y AMARILLO
+fin
+
+funcion hecho_esto con texto
+    comparte renglon
+    texto_en con renglon y 2 y texto y VERDE_CLARO
+    renglon es renglon mas 1
+fin
+
+funcion pega_apuntado con fila y columna y desde y color
+    i es desde
+    mientras (elemento i de repetidores) es mayor que 32
+        pon con fila y columna y color y (elemento i de repetidores)
+        columna es columna mas 1
+        i es i mas 1
+    fin
+    devuelve columna
+fin
+
+funcion tras_el_siguiente con cual y desde
+    i es desde
+    mientras (elemento i de repetidores) no es igual a cual
+        i es i mas 1
+    fin
+    devuelve i mas 1
+fin
+
+funcion cuenta_repetidores
+    van es 0
+    para cada letra en repetidores
+        si letra es 10
+            van es van mas 1
+        fin
+    fin
+    devuelve van menos 1
+fin
+
+funcion elige_uno
+    comparte sitio_nombre y sitio_ip y sitio_puerto
+    dado es llama_al_sistema con PIDE_AZAR y 0 y 4
+    si dado es menor que 0
+        devuelve dado
+    fin
+    sitio_nombre es tras_el_siguiente con 10 y 1
+    repite (numero_en_bytes con caja y 1 y 4) resto cuantos_hay veces
+        sitio_nombre es tras_el_siguiente con 10 y sitio_nombre
+    fin
+    sitio_ip es tras_el_siguiente con 32 y sitio_nombre
+    sitio_puerto es tras_el_siguiente con 32 y sitio_ip
+    de_64 con suya y repetidores y (tras_el_siguiente con 32 y sitio_puerto)
+    devuelve 0
+fin
+
+funcion lee_decimal con desde
+    n es 0
+    i es desde
+    mientras (elemento i de repetidores) es mayor o igual que 48 y (elemento i de repetidores) es menor o igual que 57
+        n es n por 10 mas (elemento i de repetidores) menos 48
+        i es i mas 1
+    fin
+    devuelve n
+fin
+
+funcion pon_el_destino
+    i es sitio_ip
+    para cada k desde 1 hasta 4
+        elemento k de caja es lee_decimal con i
+        si k es menor que 4
+            i es tras_el_siguiente con 46 y i
+        fin
+    fin
+    corrige_dos con caja y 5 y (lee_decimal con sitio_puerto)
+fin
+
+funcion recibe_crudo
+    n es llama_al_sistema con RECIBE_TCP y 0 y 4096
+    si n es 0
+        devuelve ME_CUELGA
+    fin
+    si n es mayor que 0
+        mete_crudo con casa y caja y n
+    fin
+    devuelve n
+fin
+
+funcion cifra_la_conexion
+    para cada k desde 0 hasta 1
+        dados es llama_al_sistema con PIDE_AZAR y 0 y 32
+        si dados es menor que 0
+            devuelve dados
+        fin
+        copia_region con (region con casa mas 128 mas 64 por k y 32) y 1 y caja y 1 y 32
+    fin
+    espera_a con "Preparo las llaves..."
+    n es pon_saludo con casa y caja y 7 y "" y falso
+    pon_el_destino
+    espera_a con "Me conecto, si me dejas..."
+    hecho es llama_al_sistema con ABRE_TCP y 0 y 6 mas n
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    hecho_esto con "Me he conectado"
+    espera_a con "Nos ponemos de acuerdo en las llaves..."
+    mientras verdadero
+        hecho es paso_del_saludo con casa
+        si hecho es 11
+            hecho es huella_del_papel con casa y del_tls
+        si no si hecho es 1
+            devuelve llama_al_sistema con MANDA_TCP y 0 y (pon_mi_final con casa y caja y 1)
+        si no si hecho es 0
+            hecho es recibe_crudo
+        fin
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+    fin
+fin
+
+funcion manda_celda con cuantos
+    devuelve llama_al_sistema con MANDA_TCP y 0 y (sella_registro con casa y caja y 1 y cuantos y 23)
+fin
+
+funcion siguiente_celda
+    cuentas es cuentas_tls con casa
+    mientras verdadero
+        orden es saca_celda con celdas
+        si orden no es igual a 0
+            devuelve orden
+        fin
+        clase es saca_registro con casa
+        hecho es 0
+        si clase es menor que 0
+            hecho es clase
+        si no si clase es 0
+            hecho es recibe_crudo
+        si no si clase es 23
+            hecho es mete_celdas con celdas y (sobre_tls con casa) y (elemento 9 de cuentas) y (elemento 10 de cuentas)
+        si no si clase es 21
+            hecho es ME_CUELGA
+        si no si clase es 22 y (elemento 10 de cuentas) es 5 y (elemento (elemento 9 de cuentas) de (sobre_tls con casa)) es 24
+            otras_claves con casa
+        si no si clase no es igual a 22
+            hecho es MAL_DICHO
+        fin
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+    fin
+fin
+
+funcion presentate
+    comparte renglon
+    cuentas es cuentas_celdas con celdas
+    recibido es lo_recibido con celdas
+    hoy es llama_al_sistema con QUE_DIA_ES
+    si hoy es menor que (dia_de_la_lista con repetidores)
+        devuelve RELOJ_ATRASADO
+    fin
+    empieza_celdas con celdas
+    para cada i desde 1 hasta 9
+        elemento i mas 5 de caja es 0
+    fin
+    elemento 8 de caja es SALUDO_TOR
+    elemento 10 de caja es 4
+    elemento 12 de caja es 4
+    elemento 14 de caja es 5
+    hecho es manda_celda con 9
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    orden es siguiente_celda
+    si orden es menor que 0
+        devuelve orden
+    fin
+    version es elige_version con celdas
+    si version es menor que 0
+        devuelve version
+    fin
+    c es texto_en con renglon y 2 y "Hablamos Tor, versión " y VERDE_CLARO
+    numero_en con renglon y c y version y VERDE_CLARO
+    renglon es renglon mas 1
+    espera_a con "Miro si es quien dice ser..."
+    comprobado es falso
+    mientras verdadero
+        orden es siguiente_celda
+        si orden es menor que 0
+            devuelve orden
+        fin
+        si orden es SUS_PAPELES
+            si comprobado
+                devuelve MAL_DICHO
+            fin
+            hecho es comprueba_repetidor con taller y recibido y (elemento 4 de cuentas) y (elemento 5 de cuentas) y suya y del_tls y hoy
+            si hecho es menor que 0
+                devuelve hecho
+            fin
+            comprobado es verdadero
+            hecho_esto con "Es él: tiene la llave que yo traía apuntada"
+            hecho_esto con "Y no hay nadie en medio: ha firmado este cifrado"
+        si no si orden es PRESENTACION
+            si no comprobado
+                devuelve SIN_PAPELES
+            fin
+            devuelve saluda_yo
+        si no si orden es SALUDO_TOR
+            devuelve MAL_DICHO
+        fin
+    fin
+fin
+
+funcion saluda_yo
+    para cada i desde 1 hasta 514
+        elemento i mas 5 de caja es 0
+    fin
+    elemento 10 de caja es PRESENTACION
+    elemento 15 de caja es 4
+    elemento 16 de caja es 4
+    i es sitio_ip
+    para cada k desde 1 hasta 4
+        elemento 16 mas k de caja es lee_decimal con i
+        si k es menor que 4
+            i es tras_el_siguiente con 46 y i
+        fin
+    fin
+    hecho es manda_celda con 514
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    hecho_esto con "Nos hemos presentado"
+    devuelve 0
+fin
+
+funcion di_el_fallo con cual
+    limpia_desde con AVISO
+    que_digo es "Lo que llega no se entiende. Cuelgo."
+    si cual es NEGADO
+        que_digo es "No me dejas conectarme."
+    si no si cual es CORTADO
+        que_digo es "Se cortó al bloquear la pantalla."
+    si no si cual es CERRADO_ALLI
+        que_digo es "Ahí ya no escucha nadie."
+    si no si cual es NADIE_CONTESTA
+        que_digo es "No contesta. Puede que esté apagado."
+    si no si cual es POCO_AZAR
+        que_digo es "Me falta azar. Pulsa más teclas y prueba otra vez."
+    si no si cual es NO_NOS_ENTENDEMOS o cual es ME_CUELGA
+        que_digo es "Cuelga sin decir por qué, o habla un Tor que no conozco."
+    si no si cual es NO_CUADRA
+        que_digo es "Alguien ha tocado lo que llega. Cuelgo."
+    si no si cual es SIN_PAPELES
+        que_digo es "No me fío: no enseña su llave. Cuelgo."
+    si no si cual es ES_OTRO
+        que_digo es "No me fío: no es el repetidor de la lista. Cuelgo."
+    si no si cual es EN_MEDIO
+        que_digo es "No me fío: hay alguien en medio. Cuelgo."
+    si no si cual es CADUCADO
+        que_digo es "No me fío: su certificado ha caducado. Cuelgo."
+    si no si cual es RELOJ_ATRASADO
+        que_digo es "El reloj de este ordenador va atrasado. Cuelgo."
+    fin
+    texto_en con AVISO y 2 y que_digo y ROJO_CLARO
+    texto_en con RENGLONES y 2 y "Intro para probar con otro." y GRIS_OSCURO
+fin
+
+funcion llama_a_uno
+    comparte renglon
+    renglon es 5
+    limpia_desde con 3
+    hecho es elige_uno
+    si hecho es menor que 0
+        di_el_fallo con hecho
+        devuelve nada
+    fin
+    c es pega_apuntado con 3 y 2 y sitio_nombre y BLANCO
+    c es pega_apuntado con 3 y c mas 2 y sitio_ip y CIAN_CLARO
+    c es texto_en con 3 y c y ", puerto " y GRIS
+    pega_apuntado con 3 y c y sitio_puerto y GRIS
+    hecho es cifra_la_conexion
+    si hecho es mayor o igual que 0
+        hecho_esto con "Va cifrado"
+        hecho es presentate
+    fin
+    llama_al_sistema con CIERRA_TCP
+    borra_tls con casa
+    si hecho es menor que 0
+        di_el_fallo con hecho
+        devuelve nada
+    fin
+    limpia_desde con AVISO menos 1
+    texto_en con AVISO menos 1 y 2 y "Esto es la puerta, y aún no te esconde: él ve tu dirección." y AMARILLO
+    texto_en con AVISO y 2 y "Para eso hacen falta tres repetidores en fila. He colgado." y AMARILLO
+    texto_en con RENGLONES y 2 y "Intro para probar con otro." y GRIS_OSCURO
+fin
+
+llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
+limpia_desde con 1
+si grande es menor que 0
+    texto_en con 1 y 2 y "No hay memoria para mí." y ROJO_CLARO
+si no
+    cuantos_hay es cuenta_repetidores
+    c es texto_en con 1 y 2 y "La entrada a la red Tor. Me sé " y GRIS
+    c es numero_en con 1 y c y cuantos_hay y GRIS
+    texto_en con 1 y c y " repetidores." y GRIS
+    texto_en con 3 y 2 y "Pulsa intro y llamo a uno al azar." y BLANCO
+fin
+mientras verdadero
+    tecla es llama_al_sistema con LEE_TECLA
+    si tecla es TECLA_INTRO y grande es mayor que 0
+        llama_a_uno
+    si no si tecla es 0
+        llama_al_sistema con DUERME y 2
+    fin
+fin

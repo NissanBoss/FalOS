@@ -6,6 +6,8 @@
   caja        guarda un secreto y contesta si le preguntan
   curioso     quiere saber el secreto de la caja
   busca       pregunta al DNS dónde está fal-lang.org, si le dejas
+  web         abre páginas de texto, también las cifradas
+  tor         llama a un repetidor de Tor y mira si es el de verdad
   fal         escribe un programa en Fal y lo compila aquí mismo
 
   apaga       intenta apagar el ordenador

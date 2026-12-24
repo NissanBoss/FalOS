@@ -1,0 +1,213 @@
+funcion constantes_ed
+    devuelve "a3785913ca4deb75abd841414d0a700098e879777940c78c73fe6f2bee6c035259f1b226949bd6eb56b183829a14e00030d1f3eef2808e19e7fcdf56dcd90624b0a00e4a271beec478e42fad0618432fa7d7fb3d99004d2b0bdfc14f8024832b1ad5258f602d56c9b2a7259560c72c695cdcd6fd31e2a4c0fe536ecdd33669215866666666666666666666666666666666666666666666666666666666666666a3ddb7a5b38ade6df5525177809ff0207de3ab648e4eea6665768bd70f5f8767"
+fin
+
+funcion orden_ed
+    devuelve "1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed"
+fin
+
+funcion carga_curva con x y bytes y desde
+    para cada i desde 1 hasta 16
+        elemento i de x es (elemento desde mas i por 2 menos 2 de bytes) mas (elemento desde mas i por 2 menos 1 de bytes) por 256
+    fin
+fin
+
+funcion pon_numero con x y n
+    para cada i desde 1 hasta 16
+        elemento i de x es 0
+    fin
+    elemento 1 de x es n
+fin
+
+funcion mismo_numero con a y b
+    reduce_curva con a
+    reduce_curva con b
+    para cada i desde 1 hasta 16
+        si (elemento i de a) no es igual a (elemento i de b)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion suma_ed con taller y p y q
+    a es trozo_curva con taller y 32
+    b es trozo_curva con taller y 33
+    c es trozo_curva con taller y 34
+    d es trozo_curva con taller y 35
+    f es trozo_curva con taller y 36
+    g es trozo_curva con taller y 37
+    h es trozo_curva con taller y 38
+    m es trozo_curva con taller y 39
+    x es trozo_curva con taller y p
+    otra_y es trozo_curva con taller y p mas 1
+    z es trozo_curva con taller y p mas 2
+    t es trozo_curva con taller y p mas 3
+    resta_curva con a y otra_y y x
+    resta_curva con m y (trozo_curva con taller y q mas 1) y (trozo_curva con taller y q)
+    producto_curva con taller y a y a y m
+    suma_curva con b y x y otra_y
+    suma_curva con m y (trozo_curva con taller y q) y (trozo_curva con taller y q mas 1)
+    producto_curva con taller y b y b y m
+    producto_curva con taller y c y t y (trozo_curva con taller y q mas 3)
+    producto_curva con taller y c y c y (trozo_curva con taller y 43)
+    producto_curva con taller y d y z y (trozo_curva con taller y q mas 2)
+    suma_curva con d y d y d
+    resta_curva con m y b y a
+    resta_curva con f y d y c
+    suma_curva con g y d y c
+    suma_curva con h y b y a
+    producto_curva con taller y x y m y f
+    producto_curva con taller y otra_y y h y g
+    producto_curva con taller y z y g y f
+    producto_curva con taller y t y m y h
+fin
+
+funcion raiz_ed con taller y x
+    base es trozo_curva con taller y 40
+    copia_region con base y 1 y x y 1 y 16
+    para cada k desde 250 hasta 0
+        producto_curva con taller y x y x y x
+        si k no es igual a 1
+            producto_curva con taller y x y x y base
+        fin
+    fin
+fin
+
+funcion abre_punto_ed con taller y bytes y desde y p
+    x es trozo_curva con taller y p
+    otra_y es trozo_curva con taller y p mas 1
+    num es trozo_curva con taller y 32
+    den es trozo_curva con taller y 33
+    dos es trozo_curva con taller y 34
+    vista es trozo_curva con taller y 35
+    carga_curva con otra_y y bytes y desde
+    signo es cociente con (elemento 16 de otra_y) y 32768
+    elemento 16 de otra_y es (elemento 16 de otra_y) resto 32768
+    copia_region con vista y 1 y otra_y y 1 y 16
+    reduce_curva con vista
+    para cada i desde 1 hasta 16
+        si (elemento i de vista) no es igual a (elemento i de otra_y)
+            devuelve falso
+        fin
+    fin
+    pon_numero con (trozo_curva con taller y p mas 2) y 1
+    producto_curva con taller y num y otra_y y otra_y
+    producto_curva con taller y den y num y (trozo_curva con taller y 42)
+    pon_numero con dos y 1
+    resta_curva con num y num y dos
+    suma_curva con den y den y dos
+    producto_curva con taller y dos y den y den
+    producto_curva con taller y x y dos y dos
+    producto_curva con taller y x y x y dos
+    producto_curva con taller y x y x y num
+    producto_curva con taller y x y x y den
+    raiz_ed con taller y x
+    producto_curva con taller y x y x y num
+    producto_curva con taller y x y x y dos
+    producto_curva con taller y x y x y den
+    producto_curva con taller y vista y x y x
+    producto_curva con taller y vista y vista y den
+    si no (mismo_numero con vista y num)
+        producto_curva con taller y x y x y (trozo_curva con taller y 44)
+        producto_curva con taller y vista y x y x
+        producto_curva con taller y vista y vista y den
+        si no (mismo_numero con vista y num)
+            devuelve falso
+        fin
+    fin
+    reduce_curva con x
+    si (elemento 1 de x) resto 2 es signo
+        pon_numero con dos y 0
+        resta_curva con x y dos y x
+        acarrea con x
+    fin
+    producto_curva con taller y (trozo_curva con taller y p mas 3) y x y otra_y
+    devuelve verdadero
+fin
+
+funcion resto_del_orden con x y huella y orden
+    para cada i desde 1 hasta largo de x
+        elemento i de x es 0
+    fin
+    para cada i desde largo de huella hasta 1
+        byte es elemento i de huella
+        repite 8 veces
+            byte es byte por 2
+            lleva es cociente con byte y 256
+            byte es byte resto 256
+            para cada k desde 1 hasta largo de x
+                v es (elemento k de x) por 2 mas lleva
+                elemento k de x es v resto 67108864
+                lleva es cociente con v y 67108864
+            fin
+            quita_si_cabe con x y orden
+        fin
+    fin
+fin
+
+funcion cuadra_ed con taller y llave y sitio_llave y bytes y desde y cuantos y firma y sitio_firma
+    si cuantos es menor que 0 o cuantos es mayor que 1024
+        devuelve falso
+    fin
+    revuelto es region con taller mas 6656 y 1088
+    huella es region con taller mas 6336 y 64
+    numeros es region con taller mas 6400 y 192
+    copia_region con revuelto y 1 y firma y sitio_firma y 32
+    copia_region con revuelto y 33 y llave y sitio_llave y 32
+    si cuantos es mayor que 0
+        copia_region con revuelto y 65 y bytes y desde y cuantos
+    fin
+    sha_larga con taller y revuelto y 1 y 64 mas cuantos y huella
+    orden es region con taller mas 5888 y 11 y 8
+    h es region con taller mas 5976 y 11 y 8
+    s es region con taller mas 6064 y 11 y 8
+    de_hexa con (region con taller mas 6400 y 32) y (orden_ed) y 0
+    lee_grande con orden y numeros y 1 y 32
+    para cada i desde 1 hasta 32
+        elemento i de numeros es elemento sitio_firma mas 64 menos i de firma
+    fin
+    lee_grande con s y numeros y 1 y 32
+    si llega_a con s y orden
+        devuelve falso
+    fin
+    resto_del_orden con h y huella y orden
+    de_hexa con numeros y (constantes_ed) y 0
+    para cada i desde 0 hasta 2
+        carga_curva con (trozo_curva con taller y 42 mas i) y numeros y i por 32 mas 1
+        carga_curva con (trozo_curva con taller y 20 mas i) y numeros y i por 32 mas 97
+    fin
+    copia_region con (trozo_curva con taller y 23) y 1 y (trozo_curva con taller y 22) y 1 y 16
+    pon_numero con (trozo_curva con taller y 22) y 1
+    si no (abre_punto_ed con taller y llave y sitio_llave y 24)
+        devuelve falso
+    fin
+    para cada i desde 0 hasta 3
+        copia_region con (trozo_curva con taller y 28 mas i) y 1 y (trozo_curva con taller y 24 mas i) y 1 y 16
+        pon_numero con (trozo_curva con taller y 16 mas i) y 0
+    fin
+    pon_numero con (trozo_curva con taller y 17) y 1
+    pon_numero con (trozo_curva con taller y 18) y 1
+    suma_ed con taller y 28 y 20
+    para cada k desde 252 hasta 0
+        suma_ed con taller y 16 y 16
+        cual es (bit_de con s y k) mas 2 por (bit_de con h y k)
+        si cual es mayor que 0
+            suma_ed con taller y 16 y 16 mas 4 por cual
+        fin
+    fin
+    x es trozo_curva con taller y 16
+    otra_y es trozo_curva con taller y 17
+    z es trozo_curva con taller y 18
+    invierte_curva con taller y z
+    producto_curva con taller y x y x y z
+    producto_curva con taller y otra_y y otra_y y z
+    reduce_curva con x
+    reduce_curva con otra_y
+    elemento 16 de otra_y es (elemento 16 de otra_y) mas ((elemento 1 de x) resto 2) por 32768
+    malos es 0
+    para cada i desde 1 hasta 16
+        malos es malos mas o_exclusivo con (elemento i de otra_y) y ((elemento i por 2 menos 1 de revuelto) mas (elemento i por 2 de revuelto) por 256)
+    fin
+    devuelve malos es 0
+fin

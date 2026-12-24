@@ -1,0 +1,208 @@
+funcion cuentas_celdas con celdas
+    devuelve region con celdas y 8 y 8
+fin
+
+funcion lo_recibido con celdas
+    devuelve region con celdas mas 64 y 40000
+fin
+
+funcion empieza_celdas con celdas
+    cuentas es cuentas_celdas con celdas
+    para cada i desde 1 hasta 8
+        elemento i de cuentas es 0
+    fin
+    elemento 3 de cuentas es 2
+fin
+
+funcion mete_celdas con celdas y bytes y desde y cuantos
+    cuentas es cuentas_celdas con celdas
+    recibido es lo_recibido con celdas
+    leido es elemento 2 de cuentas
+    quedan es (elemento 1 de cuentas) menos leido
+    si quedan mas cuantos es mayor que 40000
+        devuelve 0 menos 102
+    fin
+    si leido es mayor que 0 y quedan es mayor que 0
+        copia_region con recibido y 1 y recibido y leido mas 1 y quedan
+    fin
+    si cuantos es mayor que 0
+        copia_region con recibido y quedan mas 1 y bytes y desde y cuantos
+    fin
+    elemento 1 de cuentas es quedan mas cuantos
+    elemento 2 de cuentas es 0
+    devuelve 0
+fin
+
+funcion saca_celda con celdas
+    cuentas es cuentas_celdas con celdas
+    recibido es lo_recibido con celdas
+    ancho es elemento 3 de cuentas
+    aqui es (elemento 2 de cuentas) mas 1
+    hay es (elemento 1 de cuentas) menos (elemento 2 de cuentas)
+    si hay es menor que ancho mas 1
+        devuelve 0
+    fin
+    orden es elemento aqui mas ancho de recibido
+    si (orden es 7) no es igual a (ancho es 2)
+        devuelve 0 menos 102
+    fin
+    empieza es aqui mas ancho mas 1
+    mide es 509
+    si orden es 7 o orden es mayor o igual que 128
+        si hay es menor que ancho mas 3
+            devuelve 0
+        fin
+        mide es numero_en_bytes con recibido y empieza y 2
+        empieza es empieza mas 2
+        si mide es mayor que 20000
+            devuelve 0 menos 102
+        fin
+    fin
+    si empieza mas mide menos 1 es mayor que (elemento 1 de cuentas)
+        devuelve 0
+    fin
+    si (numero_en_bytes con recibido y aqui y ancho) no es igual a 0
+        devuelve 0 menos 102
+    fin
+    elemento 2 de cuentas es empieza mas mide menos 1
+    elemento 4 de cuentas es empieza
+    elemento 5 de cuentas es mide
+    devuelve orden
+fin
+
+funcion elige_version con celdas
+    cuentas es cuentas_celdas con celdas
+    recibido es lo_recibido con celdas
+    desde es elemento 4 de cuentas
+    mide es elemento 5 de cuentas
+    mejor es 0
+    si mide resto 2 es 1
+        devuelve 0 menos 102
+    fin
+    para cada i desde 1 hasta cociente con mide y 2
+        cual es numero_en_bytes con recibido y desde mas i por 2 menos 2 y 2
+        si (cual es 4 o cual es 5) y cual es mayor que mejor
+            mejor es cual
+        fin
+    fin
+    si mejor es 0
+        devuelve 0 menos 101
+    fin
+    elemento 3 de cuentas es 4
+    devuelve mejor
+fin
+
+funcion lee_papel_ed con bytes y desde y hasta y papel
+    para cada i desde 1 hasta largo de papel
+        elemento i de papel es 0
+    fin
+    fin_de_lo_firmado es hasta menos 64
+    si fin_de_lo_firmado es menor que desde mas 39
+        devuelve falso
+    fin
+    si (elemento desde de bytes) no es igual a 1
+        devuelve falso
+    fin
+    elemento 1 de papel es elemento desde mas 1 de bytes
+    elemento 2 de papel es numero_en_bytes con bytes y desde mas 2 y 4
+    elemento 3 de papel es elemento desde mas 6 de bytes
+    elemento 4 de papel es desde mas 7
+    i es desde mas 40
+    repite elemento desde mas 39 de bytes veces
+        si i mas 3 es mayor que fin_de_lo_firmado
+            devuelve falso
+        fin
+        ocupa es numero_en_bytes con bytes y i y 2
+        si i mas 3 mas ocupa es mayor que fin_de_lo_firmado
+            devuelve falso
+        fin
+        si (elemento i mas 2 de bytes) es 4
+            si ocupa no es igual a 32 o (elemento 5 de papel) no es igual a 0
+                devuelve falso
+            fin
+            elemento 5 de papel es i mas 4
+        si no si (elemento i mas 3 de bytes) resto 2 es 1
+            devuelve falso
+        fin
+        i es i mas 4 mas ocupa
+    fin
+    devuelve i es fin_de_lo_firmado mas 1
+fin
+
+funcion mismas_letras con a y i y b y j y cuantas
+    para cada k desde 0 hasta cuantas menos 1
+        si (elemento i mas k de a) no es igual a (elemento j mas k de b)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion comprueba_repetidor con taller y bytes y desde y mide y eterna y del_tls y hoy
+    suya es region con taller mas 8192 y 5 y 8
+    del_cifrado es region con taller mas 8232 y 5 y 8
+    hasta es desde mas mide menos 1
+    si mide es menor que 1
+        devuelve 0 menos 102
+    fin
+    con_suya es 0
+    con_cifrado es 0
+    i es desde mas 1
+    repite elemento desde de bytes veces
+        si i mas 2 es mayor que hasta
+            devuelve 0 menos 102
+        fin
+        clase es elemento i de bytes
+        acaba es i mas 2 mas numero_en_bytes con bytes y i mas 1 y 2
+        si acaba es mayor que hasta
+            devuelve 0 menos 102
+        fin
+        si clase es 4
+            si con_suya no es igual a 0 o no (lee_papel_ed con bytes y i mas 3 y acaba y suya)
+                devuelve 0 menos 102
+            fin
+            con_suya es acaba
+            suya_desde es i mas 3
+        si no si clase es 5
+            si con_cifrado no es igual a 0 o no (lee_papel_ed con bytes y i mas 3 y acaba y del_cifrado)
+                devuelve 0 menos 102
+            fin
+            con_cifrado es acaba
+            cifrado_desde es i mas 3
+        fin
+        i es acaba mas 1
+    fin
+    si con_suya es 0 o con_cifrado es 0
+        devuelve 0 menos 106
+    fin
+    si (elemento 1 de suya) no es igual a 4 o (elemento 3 de suya) no es igual a 1 o (elemento 5 de suya) es 0 o (elemento 1 de del_cifrado) no es igual a 5 o (elemento 3 de del_cifrado) no es igual a 3
+        devuelve 0 menos 102
+    fin
+    si no (mismas_letras con bytes y (elemento 5 de suya) y eterna y 1 y 32)
+        devuelve 0 menos 107
+    fin
+    si no (cuadra_ed con taller y eterna y 1 y bytes y suya_desde y con_suya menos 63 menos suya_desde y bytes y con_suya menos 63)
+        devuelve 0 menos 107
+    fin
+    si no (cuadra_ed con taller y bytes y (elemento 4 de suya) y bytes y cifrado_desde y con_cifrado menos 63 menos cifrado_desde y bytes y con_cifrado menos 63)
+        devuelve 0 menos 111
+    fin
+    si no (mismas_letras con bytes y (elemento 4 de del_cifrado) y del_tls y 1 y 32)
+        devuelve 0 menos 111
+    fin
+    si (elemento 2 de suya) es menor que hoy por 24 o (elemento 2 de del_cifrado) es menor que hoy por 24
+        devuelve 0 menos 108
+    fin
+    devuelve 0
+fin
+
+funcion huella_del_papel con casa y salida
+    cuentas es cuentas_tls con casa
+    acta es acta_tls con casa
+    desde es elemento 12 de cuentas
+    si (reparte_papeles con (papeles_tls con casa) y acta y desde y (elemento 13 de cuentas)) es 0
+        devuelve 0 menos 102
+    fin
+    sha256 con casa mas 1024 y acta y desde mas 7 y (numero_en_bytes con acta y desde mas 4 y 3) y salida
+    devuelve 0
+fin
