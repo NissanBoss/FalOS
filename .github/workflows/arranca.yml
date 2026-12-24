@@ -1737,7 +1737,7 @@ jobs:
             exit 1
           fi
           grep -q "pantalla del cargador: 1024 por 768" pendrive.txt
-          grep -q "disco en memoria: 4096" pendrive.txt
+          grep -q "disco en memoria: 6144" pendrive.txt
           grep -q "veces leyó de la memoria: -3" pendrive.txt
           grep -q "veces guardó en la memoria: 2" pendrive.txt
           grep -q "veces leyó de la memoria: 2" pendrive.txt
@@ -1760,7 +1760,7 @@ jobs:
             exit 1
           fi
           grep -a -q "pantalla del cargador: 1024 por 768" uefi.txt
-          grep -a -q "disco en memoria: 4096" uefi.txt
+          grep -a -q "disco en memoria: 6144" uefi.txt
           grep -a -q "pantalla lista" uefi.txt
           cp /usr/share/OVMF/OVMF_VARS_4M.fd variables.fd
           {
