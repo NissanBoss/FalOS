@@ -1,117 +1,14 @@
-import base64, os, re, shutil, socket, ssl, subprocess, sys, threading, time
+import base64, os, shutil, socket, ssl, subprocess, sys, threading, time
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from repetidor53 import (HOY, PAPELES, PRESENTACION, RELLENO, RETO, SALUDO, Certificado, celda, disco_con, junta,
-                         lista_de_verdad, papel, publica, renglon)
+from repetidor53 import (HOY, PAPELES, PRESENTACION, RELLENO, RETO, SALUDO, Certificado, Ordenador, celda, disco_con, escucha,
+                         junta, lista_de_verdad, papel, pasa, publica, renglon)
 
 TOR, PUERTA, FALSO_UNO, FALSO_DOS, EN_2020 = range(9053, 9058)
-BIEN = "Nos hemos presentado"
+BIEN, = Ordenador.BIEN
 for sobra in os.listdir():
     if sobra.startswith("tor53_") and sobra.endswith((".txt", ".pem", ".img")):
         os.remove(sobra)
-
-
-class Ordenador:
-    def __init__(self, nombre, *opciones):
-        self.nombre = nombre
-        self.serie = nombre + ".txt"
-        self.qemu = subprocess.Popen(
-            ["qemu-system-x86_64", "-m", "512", "-cpu", "max", "-kernel", "sistema.bin",
-             "-initrd", nombre + ".img", "-display", "none", "-serial", "file:" + self.serie,
-             "-monitor", "stdio", "-no-reboot", "-netdev", "user,id=n1", "-device", "ne2k_pci,netdev=n1", *opciones],
-            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
-
-    def arranca(self):
-        self.espera("pantalla lista", 1, 60)
-        time.sleep(3)
-        self.teclea("lanza tor", 3)
-
-    def pide(self, orden, pausa=0.12):
-        self.qemu.stdin.write((orden + "\n").encode())
-        self.qemu.stdin.flush()
-        time.sleep(pausa)
-
-    def teclea(self, texto, pausa=1):
-        for letra in texto:
-            self.pide("sendkey " + {" ": "spc"}.get(letra, letra))
-        self.pide("sendkey ret", pausa)
-
-    def dicho(self):
-        if not os.path.exists(self.serie):
-            return ""
-        with open(self.serie, encoding="utf-8", errors="replace") as serie:
-            return serie.read()
-
-    def espera(self, frase, veces=1, segundos=40):
-        hasta = time.time() + segundos
-        while time.time() < hasta:
-            if self.dicho().count(frase) >= veces:
-                return
-            time.sleep(0.2)
-        self.falla("no dice " + frase)
-
-    def llama(self, vez, frase):
-        if vez == 1:
-            self.teclea("teclado 1", 0.5)
-        self.pide("sendkey ret")
-        if vez == 1:
-            self.espera("tor pide permiso para conectarse")
-            self.teclea("deja 1", 0.5)
-            self.teclea("teclado 1", 0)
-        self.espera("tor cerró la conexión: ", vez, 60)
-        time.sleep(0.7)
-        self.pide("pmemsave 0 134217728 %s.mem" % self.nombre, 2)
-        with open(self.nombre + ".mem", "rb") as f:
-            memoria = f.read()
-        se_ve = lambda esto: re.search(b"".join(re.escape(bytes([letra])) + b"." for letra in esto.encode("cp437")), memoria, re.S)
-        if not se_ve(frase):
-            self.falla("no está en la pantalla: " + frase)
-        if frase != BIEN and se_ve(BIEN):
-            self.falla("se ha presentado a quien no debía, y dice: " + frase)
-
-    def falla(self, por_que):
-        print(self.dicho())
-        self.qemu.kill()
-        sys.exit("%s: %s" % (self.nombre, por_que))
-
-    def fuera(self):
-        self.pide("quit")
-        self.qemu.wait(20)
-        os.remove(self.nombre + ".mem")
-        if re.search(r"X  [A-Z]", self.dicho()):
-            sys.exit("tor ha tumbado a FalOS:\n" + self.dicho())
-
-
-def pasa(origen, destino):
-    try:
-        while trozo := origen.recv(4096):
-            destino.sendall(trozo)
-    except OSError:
-        pass
-    for lado in (origen, destino):
-        try:
-            lado.close()
-        except OSError:
-            pass
-
-
-def escucha(puerto, *maneras):
-    puerta = socket.create_server(("127.0.0.1", puerto))
-
-    def atiende():
-        for manera in maneras:
-            cliente = puerta.accept()[0]
-            cliente.settimeout(30)
-            threading.Thread(target=con_cuidado, args=(manera, cliente), daemon=True).start()
-
-    threading.Thread(target=atiende, daemon=True).start()
-
-
-def con_cuidado(manera, cliente):
-    try:
-        manera(cliente)
-    except OSError:
-        pass
 
 
 def tal_cual(cliente):

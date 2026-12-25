@@ -61,7 +61,9 @@ funcion saca_celda con celdas
     si empieza mas mide menos 1 es mayor que (elemento 1 de cuentas)
         devuelve 0
     fin
-    si (numero_en_bytes con recibido y aqui y ancho) no es igual a 0
+    cual es numero_en_bytes con recibido y aqui y ancho
+    de_un_circuito es orden es 3 o orden es 4 o orden es 6
+    si (de_un_circuito y (cual es 0 o cual no es igual a (elemento 7 de cuentas))) o (cual no es igual a 0 y no de_un_circuito)
         devuelve 0 menos 102
     fin
     elemento 2 de cuentas es empieza mas mide menos 1

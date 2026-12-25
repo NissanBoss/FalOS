@@ -1,0 +1,363 @@
+funcion estado_infla con zona
+    devuelve region con zona y 8 y 8
+fin
+
+funcion entrada_infla con zona
+    devuelve region con zona mas 16384 y 32768
+fin
+
+funcion salida_infla con zona
+    devuelve region con zona mas 49152 y 66000
+fin
+
+funcion empieza_infla con zona
+    estado es estado_infla con zona
+    para cada i desde 1 hasta 8
+        elemento i de estado es 0
+    fin
+    elemento 1 de estado es 1
+    elemento 7 de estado es 32768
+    elemento 1 de (region con zona mas 456 y 1 y 8) es 0
+    elemento 1 de (region con zona mas 464 y 1 y 8) es 0
+    potencias es region con zona mas 64 y 49 y 8
+    n es 1
+    para cada i desde 1 hasta 49
+        elemento i de potencias es n
+        n es n por 2
+    fin
+fin
+
+funcion mete_en_infla con zona y bytes y desde y cuantos
+    estado es estado_infla con zona
+    entrada es entrada_infla con zona
+    leido es (elemento 1 de estado) menos 1
+    quedan es (elemento 2 de estado) menos leido
+    si quedan mas cuantos es mayor que 32768
+        devuelve falso
+    fin
+    si leido es mayor que 0 y quedan es mayor que 0
+        copia_region con entrada y 1 y entrada y leido mas 1 y quedan
+    fin
+    si cuantos es mayor que 0
+        copia_region con entrada y quedan mas 1 y bytes y desde y cuantos
+    fin
+    elemento 1 de estado es 1
+    elemento 2 de estado es quedan mas cuantos
+    devuelve verdadero
+fin
+
+funcion llena_bolsa con zona
+    estado es estado_infla con zona
+    entrada es entrada_infla con zona
+    potencias es region con zona mas 64 y 49 y 8
+    sitio es elemento 1 de estado
+    hasta es elemento 2 de estado
+    bolsa es elemento 3 de estado
+    hay es elemento 4 de estado
+    mientras hay es menor o igual que 40
+        si sitio es menor o igual que hasta
+            bolsa es bolsa mas (elemento sitio de entrada) por (elemento hay mas 1 de potencias)
+            sitio es sitio mas 1
+        si no
+            elemento 8 de estado es (elemento 8 de estado) mas 1
+        fin
+        hay es hay mas 8
+    fin
+    elemento 1 de estado es sitio
+    elemento 3 de estado es bolsa
+    elemento 4 de estado es hay
+fin
+
+funcion saca_bits con zona y cuantos
+    estado es estado_infla con zona
+    si (elemento 4 de estado) es menor que cuantos
+        llena_bolsa con zona
+    fin
+    potencia es elemento cuantos mas 1 de (region con zona mas 64 y 49 y 8)
+    bolsa es elemento 3 de estado
+    elemento 3 de estado es cociente con bolsa y potencia
+    elemento 4 de estado es (elemento 4 de estado) menos cuantos
+    devuelve bolsa resto potencia
+fin
+
+funcion prepara_letras con zona y arbol y medidas y desde y cuantas
+    cuentas es region con arbol y 16 y 2
+    simbolos es region con arbol mas 32 y 288 y 2
+    rapidas es region con arbol mas 608 y 1024 y 2
+    sitios es region con arbol mas 2656 y 16 y 8
+    codigos es region con arbol mas 2784 y 16 y 8
+    para cada i desde 1 hasta 16
+        elemento i de cuentas es 0
+    fin
+    para cada i desde 1 hasta 1024
+        elemento i de rapidas es 0
+    fin
+    para cada i desde 0 hasta cuantas menos 1
+        mide es (elemento desde mas i de medidas) mas 1
+        elemento mide de cuentas es (elemento mide de cuentas) mas 1
+    fin
+    libres es 1
+    codigo es 0
+    elemento 1 de sitios es 0
+    elemento 2 de sitios es 0
+    elemento 2 de codigos es 0
+    para cada i desde 2 hasta 16
+        libres es libres por 2 menos elemento i de cuentas
+        si libres es menor que 0
+            devuelve falso
+        fin
+        si i es menor que 16
+            codigo es (codigo mas elemento i de cuentas) por 2
+            elemento i mas 1 de codigos es codigo
+            elemento i mas 1 de sitios es (elemento i de sitios) mas elemento i de cuentas
+        fin
+    fin
+    si libres es mayor que 0 y cuantas menos (elemento 1 de cuentas) es mayor que 1
+        devuelve falso
+    fin
+    para cada i desde 0 hasta cuantas menos 1
+        mide es elemento desde mas i de medidas
+        si mide es mayor que 0
+            elemento mide mas 1 de sitios es (elemento mide mas 1 de sitios) mas 1
+            elemento (elemento mide mas 1 de sitios) de simbolos es i
+            codigo es elemento mide mas 1 de codigos
+            elemento mide mas 1 de codigos es codigo mas 1
+            si mide es menor o igual que 10
+                reves es 0
+                salto es 1
+                repite mide veces
+                    reves es reves por 2 mas codigo resto 2
+                    codigo es cociente con codigo y 2
+                    salto es salto por 2
+                fin
+                mientras reves es menor que 1024
+                    elemento reves mas 1 de rapidas es i por 16 mas mide
+                    reves es reves mas salto
+                fin
+            fin
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion siguiente_letra con zona y arbol
+    estado es estado_infla con zona
+    si (elemento 4 de estado) es menor que 15
+        llena_bolsa con zona
+    fin
+    bolsa es elemento 3 de estado
+    rapida es elemento bolsa resto 1024 mas 1 de (region con arbol mas 608 y 1024 y 2)
+    si rapida es mayor que 0
+        mide es rapida resto 16
+        elemento 3 de estado es cociente con bolsa y (elemento mide mas 1 de (region con zona mas 64 y 49 y 8))
+        elemento 4 de estado es (elemento 4 de estado) menos mide
+        devuelve cociente con rapida y 16
+    fin
+    cuentas es region con arbol y 16 y 2
+    codigo es 0
+    primero es 0
+    sitio es 0
+    para cada mide desde 1 hasta 15
+        codigo es codigo mas bolsa resto 2
+        bolsa es cociente con bolsa y 2
+        hay es elemento mide mas 1 de cuentas
+        si codigo menos hay es menor que primero
+            elemento 3 de estado es bolsa
+            elemento 4 de estado es (elemento 4 de estado) menos mide
+            devuelve elemento sitio mas codigo menos primero mas 1 de (region con arbol mas 32 y 288 y 2)
+        fin
+        sitio es sitio mas hay
+        primero es (primero mas hay) por 2
+        codigo es codigo por 2
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion letras_fijas con zona
+    medidas es region con zona mas 512 y 320
+    para cada i desde 1 hasta 288
+        mide es 8
+        si i es mayor que 144 y i es menor que 257
+            mide es 9
+        si no si i es mayor que 256 y i es menor que 281
+            mide es 7
+        fin
+        elemento i de medidas es mide
+    fin
+    para cada i desde 289 hasta 320
+        elemento i de medidas es 5
+    fin
+    prepara_letras con zona y zona mas 1024 y medidas y 1 y 288
+    prepara_letras con zona y zona mas 4096 y medidas y 289 y 32
+fin
+
+funcion letras_a_medida con zona
+    medidas es region con zona mas 512 y 320
+    literales es (saca_bits con zona y 5) mas 257
+    distancias es (saca_bits con zona y 5) mas 1
+    cuantas es (saca_bits con zona y 4) mas 4
+    si literales es mayor que 286 o distancias es mayor que 30
+        devuelve falso
+    fin
+    para cada i desde 1 hasta 19
+        elemento i de medidas es 0
+    fin
+    para cada i desde 1 hasta cuantas
+        elemento (elemento i de "qrsaihjgkflemdncobp") menos 96 de medidas es saca_bits con zona y 3
+    fin
+    si no (prepara_letras con zona y zona mas 1024 y medidas y 1 y 19)
+        devuelve falso
+    fin
+    van es 0
+    todas es literales mas distancias
+    mientras van es menor que todas
+        letra es siguiente_letra con zona y zona mas 1024
+        si letra es menor que 0
+            devuelve falso
+        si no si letra es menor que 16
+            van es van mas 1
+            elemento van de medidas es letra
+        si no
+            valor es 0
+            si letra es 16
+                si van es 0
+                    devuelve falso
+                fin
+                valor es elemento van de medidas
+                veces es (saca_bits con zona y 2) mas 3
+            si no si letra es 17
+                veces es (saca_bits con zona y 3) mas 3
+            si no
+                veces es (saca_bits con zona y 7) mas 11
+            fin
+            si van mas veces es mayor que todas
+                devuelve falso
+            fin
+            repite veces veces
+                van es van mas 1
+                elemento van de medidas es valor
+            fin
+        fin
+    fin
+    si (elemento 257 de medidas) es 0
+        devuelve falso
+    fin
+    devuelve (prepara_letras con zona y zona mas 1024 y medidas y 1 y literales) y (prepara_letras con zona y zona mas 4096 y medidas y literales mas 1 y distancias)
+fin
+
+funcion empieza_bloque con zona
+    estado es estado_infla con zona
+    elemento 6 de estado es saca_bits con zona y 1
+    clase es saca_bits con zona y 2
+    si clase es 0
+        saca_bits con zona y (elemento 4 de estado) resto 8
+        mide es saca_bits con zona y 16
+        si mide mas (saca_bits con zona y 16) no es igual a 65535
+            devuelve falso
+        fin
+        elemento 5 de estado es 1
+        elemento 1 de (region con zona mas 456 y 1 y 8) es mide
+        devuelve verdadero
+    fin
+    elemento 5 de estado es 2
+    si clase es 1
+        letras_fijas con zona
+        devuelve verdadero
+    fin
+    devuelve clase es 2 y letras_a_medida con zona
+fin
+
+funcion copia_de_atras con zona y sale y letra
+    si letra es menor que 265
+        mide es letra menos 254
+    si no si letra es 285
+        mide es 258
+    si no
+        extra es cociente con letra menos 261 y 4
+        mide es (4 mas (letra menos 261) resto 4) por (elemento extra mas 1 de (region con zona mas 64 y 49 y 8)) mas 3 mas saca_bits con zona y extra
+    fin
+    cual es siguiente_letra con zona y zona mas 4096
+    si letra es mayor que 285 o cual es menor que 0 o cual es mayor que 29
+        devuelve 0 menos 1
+    fin
+    lejos es cual mas 1
+    si cual es mayor que 3
+        extra es (cociente con cual y 2) menos 1
+        lejos es (2 mas cual resto 2) por (elemento extra mas 1 de (region con zona mas 64 y 49 y 8)) mas 1 mas saca_bits con zona y extra
+    fin
+    escritos es region con zona mas 464 y 1 y 8
+    si lejos es mayor que elemento 1 de escritos
+        devuelve 0 menos 1
+    fin
+    salida es salida_infla con zona
+    si lejos es mayor o igual que mide
+        copia_region con salida y sale mas 1 y salida y sale mas 1 menos lejos y mide
+    si no
+        para cada k desde sale mas 1 hasta sale mas mide
+            elemento k de salida es elemento k menos lejos de salida
+        fin
+    fin
+    devuelve sale mas mide
+fin
+
+funcion infla_trozo con zona y se_acabo
+    estado es estado_infla con zona
+    salida es salida_infla con zona
+    guardado es region con zona mas 456 y 1 y 8
+    escritos es region con zona mas 464 y 1 y 8
+    sale es elemento 7 de estado
+    si sale es mayor que 32768
+        copia_region con salida y 1 y salida y sale menos 32767 y 32768
+        sale es 32768
+    fin
+    antes es elemento 1 de escritos
+    mientras sale es menor que 65536
+        quedan es (elemento 2 de estado) menos (elemento 1 de estado) mas 1
+        clase es elemento 5 de estado
+        si clase es 3 o (quedan es menor que 1024 y no se_acabo) o (elemento 8 de estado) por 8 es mayor que elemento 4 de estado
+            detente
+        fin
+        si clase es 0
+            si (elemento 6 de estado) es 1
+                elemento 5 de estado es 3
+            si no si no (empieza_bloque con zona)
+                devuelve 0 menos 102
+            fin
+        si no si clase es 1
+            si (elemento 1 de guardado) es 0
+                elemento 5 de estado es 0
+            si no
+                sale es sale mas 1
+                elemento sale de salida es saca_bits con zona y 8
+                elemento 1 de escritos es antes mas sale menos 32768
+                elemento 1 de guardado es (elemento 1 de guardado) menos 1
+            fin
+        si no
+            letra es siguiente_letra con zona y zona mas 1024
+            si letra es menor que 0
+                devuelve 0 menos 102
+            si no si letra es menor que 256
+                sale es sale mas 1
+                elemento sale de salida es letra
+            si no si letra es 256
+                elemento 5 de estado es 0
+            si no
+                elemento 1 de escritos es antes mas sale menos 32768
+                sale es copia_de_atras con zona y sale y letra
+                si sale es menor que 0
+                    devuelve 0 menos 102
+                fin
+            fin
+        fin
+    fin
+    elemento 7 de estado es sale
+    elemento 1 de escritos es antes mas sale menos 32768
+    si (elemento 8 de estado) por 8 es mayor que elemento 4 de estado
+        devuelve 0 menos 102
+    fin
+    devuelve sale menos 32768
+fin
+
+funcion acabo_de_inflar con zona
+    devuelve (elemento 5 de (estado_infla con zona)) es 3
+fin

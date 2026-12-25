@@ -1,0 +1,109 @@
+funcion comprime_sha1 con taller
+    h es region con taller y 5 y 8
+    bloque es region con taller mas 48 y 64
+    w es region con taller mas 112 y 80 y 8
+    para cada i desde 1 hasta 16
+        elemento i de w es ((elemento i por 4 menos 3 de bloque) por 256 mas elemento i por 4 menos 2 de bloque) por 65536 mas (elemento i por 4 menos 1 de bloque) por 256 mas elemento i por 4 de bloque
+    fin
+    para cada i desde 17 hasta 80
+        elemento i de w es gira_doble con (o_exclusivo con (o_exclusivo con (elemento i menos 3 de w) y (elemento i menos 8 de w)) y (o_exclusivo con (elemento i menos 14 de w) y (elemento i menos 16 de w))) y 1
+    fin
+    a es elemento 1 de h
+    b es elemento 2 de h
+    c es elemento 3 de h
+    d es elemento 4 de h
+    f es elemento 5 de h
+    para cada i desde 1 hasta 80
+        si i es menor o igual que 20
+            mezcla es (o_exclusivo con d y (ambos con b y (o_exclusivo con c y d))) mas 1518500249
+        si no si i es menor o igual que 40
+            mezcla es (o_exclusivo con b y (o_exclusivo con c y d)) mas 1859775393
+        si no si i es menor o igual que 60
+            mezcla es (o_exclusivo con (ambos con b y c) y (ambos con d y (o_exclusivo con b y c))) mas 2400959708
+        si no
+            mezcla es (o_exclusivo con b y (o_exclusivo con c y d)) mas 3395469782
+        fin
+        nueva es ((gira_doble con a y 5) mas mezcla mas f mas elemento i de w) resto 4294967296
+        f es d
+        d es c
+        c es gira_doble con b y 30
+        b es a
+        a es nueva
+    fin
+    elemento 1 de h es ((elemento 1 de h) mas a) resto 4294967296
+    elemento 2 de h es ((elemento 2 de h) mas b) resto 4294967296
+    elemento 3 de h es ((elemento 3 de h) mas c) resto 4294967296
+    elemento 4 de h es ((elemento 4 de h) mas d) resto 4294967296
+    elemento 5 de h es ((elemento 5 de h) mas f) resto 4294967296
+fin
+
+funcion empieza_sha1 con taller
+    h es region con taller y 6 y 8
+    elemento 1 de h es 1732584193
+    elemento 2 de h es 4023233417
+    elemento 3 de h es 2562383102
+    elemento 4 de h es 271733878
+    elemento 5 de h es 3285377520
+    elemento 6 de h es 0
+fin
+
+funcion mete_sha1 con taller y datos y desde y cuantos
+    bloque es region con taller mas 48 y 64
+    van es region con taller mas 40 y 1 y 8
+    hecho es 0
+    mientras hecho es menor que cuantos
+        lleno es (elemento 1 de van) resto 64
+        n es 64 menos lleno
+        si n es mayor que cuantos menos hecho
+            n es cuantos menos hecho
+        fin
+        copia_region con bloque y lleno mas 1 y datos y desde mas hecho y n
+        hecho es hecho mas n
+        elemento 1 de van es (elemento 1 de van) mas n
+        si lleno mas n es 64
+            comprime_sha1 con taller
+        fin
+    fin
+fin
+
+funcion acaba_sha1 con taller y salida
+    h es region con taller y 5 y 8
+    bloque es region con taller mas 48 y 64
+    van es region con taller mas 40 y 1 y 8
+    bits es (elemento 1 de van) por 8
+    i es (elemento 1 de van) resto 64 mas 1
+    elemento i de bloque es 128
+    mientras i es menor que 64
+        i es i mas 1
+        elemento i de bloque es 0
+    fin
+    si (elemento 1 de van) resto 64 es mayor que 55
+        comprime_sha1 con taller
+        para cada j desde 1 hasta 56
+            elemento j de bloque es 0
+        fin
+    fin
+    para cada j desde 0 hasta 7
+        elemento 64 menos j de bloque es bits resto 256
+        bits es cociente con bits y 256
+    fin
+    comprime_sha1 con taller
+    para cada j desde 1 hasta 5
+        queda es elemento j de h
+        para cada k desde 0 hasta 3
+            elemento j por 4 menos k de salida es queda resto 256
+            queda es cociente con queda y 256
+        fin
+    fin
+fin
+
+funcion sha1 con taller y datos y desde y cuantos y salida
+    empieza_sha1 con taller
+    mete_sha1 con taller y datos y desde y cuantos
+    acaba_sha1 con taller y salida
+fin
+
+funcion sha1_hasta_aqui con taller y otro y salida
+    copia_region con (region con otro y 112) y 1 y (region con taller y 112) y 1 y 112
+    acaba_sha1 con otro y salida
+fin

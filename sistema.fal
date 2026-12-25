@@ -562,6 +562,7 @@ VIDEO_MODO es 7
 VIDEO_COLORES es 8
 VIDEO_INICIO es 9
 VIDEO_FILAS es 10
+VIDEO_GORRO es 11
 TOPE_PAGINAS_VIDEO es 64
 modo_video es SIN_VIDEO
 video_paginas es 0
@@ -14875,8 +14876,13 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 53"
+    pinta con "día 54"
     pon_color con GRIS y NEGRO
+fin
+
+funcion son_navidades con dia
+    agno es 1970 mas cociente con dia por 4 mas 2 y 1461
+    devuelve dia es mayor o igual que (dias_hasta con agno y 12 y 24) o dia es menor o igual que (dias_hasta con agno y 1 y 6)
 fin
 
 funcion pon_cernicalo con renglon y c
@@ -14955,6 +14961,10 @@ fin
 portada
 compone
 si hay_graficos
+    hoy_es es da_el_dia
+    si hoy_es es mayor que 0 y son_navidades con hoy_es
+        pon_video con VIDEO_GORRO y 1
+    fin
     lanza_controlador con TAREA_PANTALLA
 fin
 lanza_controlador con TAREA_TECLADO

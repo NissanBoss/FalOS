@@ -1,0 +1,121 @@
+funcion cuentas_circuito con circuito
+    devuelve region con circuito y 8 y 8
+fin
+
+funcion sello_del_ultimo con circuito
+    devuelve region con circuito mas 2848 y 20
+fin
+
+funcion pide_circuito con circuito y celdas y caja
+    cuentas es cuentas_circuito con circuito
+    para cada i desde 1 hasta 8
+        elemento i de cuentas es 0
+    fin
+    cual es numero_en_bytes con caja y 21 y 4
+    si cual es menor que 2147483648
+        cual es cual mas 2147483648
+    fin
+    elemento 1 de cuentas es cual
+    elemento 7 de (cuentas_celdas con celdas) es cual
+    copia_region con (region con circuito mas 2880 y 20) y 1 y caja y 1 y 20
+    empieza_en_blanco con circuito y caja y 5
+    copia_region con caja y 11 y (region con circuito mas 2880 y 20) y 1 y 20
+fin
+
+funcion empieza_en_blanco con circuito y caja y orden
+    cual es elemento 1 de (cuentas_circuito con circuito)
+    para cada i desde 10 hasta 519
+        elemento i de caja es 0
+    fin
+    para cada i desde 0 hasta 3
+        elemento 9 menos i de caja es cual resto 256
+        cual es cociente con cual y 256
+    fin
+    elemento 10 de caja es orden
+fin
+
+funcion abre_circuito con circuito y celdas
+    de_las_celdas es cuentas_celdas con celdas
+    recibido es lo_recibido con celdas
+    desde es elemento 4 de de_las_celdas
+    semilla es region con circuito mas 2880 y 41
+    claves es region con circuito mas 2928 y 100
+    copia_region con semilla y 21 y recibido y desde y 20
+    para cada i desde 0 hasta 4
+        elemento 41 de semilla es i
+        sha1 con circuito mas 512 y semilla y 1 y 41 y (region con circuito mas 2928 mas i por 20 y 20)
+    fin
+    si no (mismas_letras con claves y 1 y recibido y desde mas 20 y 20)
+        devuelve 0 menos 103
+    fin
+    empieza_sha1 con circuito mas 512
+    mete_sha1 con circuito mas 512 y claves y 21 y 20
+    empieza_sha1 con circuito mas 1280
+    mete_sha1 con circuito mas 1280 y claves y 41 y 20
+    prepara_aes con circuito mas 4096
+    clave_aes con circuito mas 4096 y circuito mas 64 y claves y 61
+    clave_aes con circuito mas 4096 y circuito mas 280 y claves y 77
+    para cada i desde 1 hasta 148
+        elemento i de (region con circuito mas 2880 y 148) es 0
+    fin
+    devuelve 0
+fin
+
+funcion sella_de_rele con circuito y caja y mando y corriente y mide
+    sello es region con circuito mas 2816 y 20
+    elemento 11 de caja es mando
+    corrige_dos con caja y 14 y corriente
+    corrige_dos con caja y 20 y mide
+    mete_sha1 con circuito mas 512 y caja y 11 y 509
+    sha1_hasta_aqui con circuito mas 512 y circuito mas 2048 y sello
+    copia_region con caja y 16 y sello y 1 y 4
+    cifra_aes con circuito mas 4096 y circuito mas 64 y caja y 11 y 509
+    devuelve 514
+fin
+
+funcion abre_de_rele con circuito y celdas
+    cuentas es cuentas_circuito con circuito
+    recibido es lo_recibido con celdas
+    desde es elemento 4 de (cuentas_celdas con celdas)
+    sello es sello_del_ultimo con circuito
+    traia es region con circuito mas 2816 y 4
+    cifra_aes con circuito mas 4096 y circuito mas 280 y recibido y desde y 509
+    si (elemento desde mas 1 de recibido) no es igual a 0 o (elemento desde mas 2 de recibido) no es igual a 0
+        devuelve 0 menos 103
+    fin
+    copia_region con traia y 1 y recibido y desde mas 5 y 4
+    para cada i desde 5 hasta 8
+        elemento desde mas i de recibido es 0
+    fin
+    mete_sha1 con circuito mas 1280 y recibido y desde y 509
+    sha1_hasta_aqui con circuito mas 1280 y circuito mas 2048 y sello
+    si no (mismas_letras con traia y 1 y sello y 1 y 4)
+        devuelve 0 menos 103
+    fin
+    mide es numero_en_bytes con recibido y desde mas 9 y 2
+    si mide es mayor que 498
+        devuelve 0 menos 102
+    fin
+    elemento 2 de cuentas es numero_en_bytes con recibido y desde mas 3 y 2
+    elemento 3 de cuentas es desde mas 11
+    elemento 4 de cuentas es mide
+    devuelve elemento desde de recibido
+fin
+
+funcion pide_mas con circuito y caja y corriente
+    empieza_en_blanco con circuito y caja y 3
+    si corriente es mayor que 0
+        devuelve sella_de_rele con circuito y caja y 5 y corriente y 0
+    fin
+    elemento 22 de caja es 1
+    corrige_dos con caja y 23 y 20
+    copia_region con caja y 25 y (sello_del_ultimo con circuito) y 1 y 20
+    devuelve sella_de_rele con circuito y caja y 5 y 0 y 23
+fin
+
+funcion borra_circuito con circuito
+    todo es region con circuito y 512 y 8
+    para cada i desde 1 hasta 512
+        elemento i de todo es 0
+    fin
+fin

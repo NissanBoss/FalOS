@@ -42,7 +42,7 @@ pintado es region con 807395328 y 2000 y 2
 tintas es region con 807399328 y 16 y 4
 letras es region con 807313408 y 73728
 chica es region con 807387136 y 72
-tonos es region con 807391232 y 25 y 4
+tonos es region con 807391232 y 26 y 4
 VIDEO_EN es 809500672
 VIDEO_ORIGEN es 5
 VIDEO_PASO es 6
@@ -50,6 +50,7 @@ VIDEO_MODO es 7
 VIDEO_COLORES es 8
 VIDEO_INICIO es 9
 VIDEO_FILAS es 10
+VIDEO_GORRO es 11
 VIDEO_QEMU es 1
 paso es elemento VIDEO_PASO de control
 video es region con VIDEO_EN mas (elemento VIDEO_ORIGEN de control) y EN_ALTO por paso y 4
@@ -60,6 +61,8 @@ DIBUJO_ANCHO es 25
 DIBUJO_ALTO es 10
 DIBUJO_RENGLON es 151
 cernicalo es incluye_archivo de "controladores/cernicalo.txt"
+gorro es incluye_archivo de "controladores/gorro.txt"
+GORRO_ALTO es 3
 
 subidas_vistas es 0
 cursor_pintado es 0 menos 1
@@ -132,6 +135,7 @@ funcion prepara_tonos
     pon_tono con 22 y 216 y 50 y 42
     pon_tono con 23 y 233 y 180 y 143
     pon_tono con 24 y 59 y 60 y 64
+    pon_tono con 25 y 158 y 28 y 30
 fin
 
 funcion prepara_tintas
@@ -244,11 +248,16 @@ funcion pinta_trozo con i y cual
     sitio es (cociente con i menos 1 y ANCHO) por LETRA_ALTO por paso mas ((i menos 1) resto ANCHO) por LETRA_ANCHO
     punto es (cociente con cual y DIBUJO_ANCHO) por CHICA_ALTO por DIBUJO_RENGLON mas (cual resto DIBUJO_ANCHO) por CHICA_ANCHO
     dentro es cual es menor que DIBUJO_ANCHO por DIBUJO_ALTO
+    con_gorro es cual es menor que DIBUJO_ANCHO por GORRO_ALTO y (elemento VIDEO_GORRO de control) es 1
     repite CHICA_ALTO veces
         para cada x desde 1 hasta CHICA_ANCHO
             tinta es fondo
             si dentro
-                b es elemento punto mas x de cernicalo
+                si con_gorro
+                    b es elemento punto mas x de gorro
+                si no
+                    b es elemento punto mas x de cernicalo
+                fin
                 si b es mayor o igual que 97
                     tinta es elemento b menos 96 de tonos
                 fin

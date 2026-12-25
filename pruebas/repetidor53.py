@@ -1,4 +1,4 @@
-import base64, contextlib, datetime, hashlib, os, ssl, subprocess, time
+import base64, contextlib, datetime, hashlib, os, re, socket, ssl, subprocess, sys, threading, time
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -6,7 +6,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.x509.oid import NameOID
 
-LISTA = os.path.join("comun", "repetidores.txt")
+LISTA, AUTORIDADES = os.path.join("comun", "repetidores.txt"), os.path.join("comun", "autoridades.txt")
 SALUDO, PRESENTACION, RELLENO, PAPELES, RETO = 7, 8, 128, 129, 130
 HOY = int(time.time()) // 86400
 
@@ -60,17 +60,129 @@ def renglon(nombre, puerto, eterna, huella=bytes(20)):
 
 @contextlib.contextmanager
 def lista_de_verdad():
-    with open(LISTA, "rb") as f:
-        de_verdad = f.read()
+    de_verdad = {}
+    for lista in (LISTA, AUTORIDADES):
+        with open(lista, "rb") as f:
+            de_verdad[lista] = f.read()
     try:
         yield
     finally:
-        with open(LISTA, "wb") as f:
-            f.write(de_verdad)
+        for lista, contenido in de_verdad.items():
+            with open(lista, "wb") as f:
+                f.write(contenido)
 
 
-def disco_con(renglones, disco):
+def disco_con(renglones, disco, autoridades=None):
     with open(LISTA, "w", newline="\n") as f:
         f.write("%d\n%s" % (HOY, renglones))
+    if autoridades:
+        with open(AUTORIDADES, "w", newline="\n") as f:
+            f.write(autoridades)
     subprocess.run(["fal", "haz_disco.fal"], check=True, stdout=subprocess.DEVNULL)
     os.replace("disco.img", disco)
+
+
+class Ordenador:
+    BIEN = ("Nos hemos presentado",)
+
+    def __init__(self, nombre, *opciones):
+        self.nombre = nombre
+        self.serie = nombre + ".txt"
+        self.qemu = subprocess.Popen(
+            ["qemu-system-x86_64", "-m", "512", "-cpu", "max", "-kernel", "sistema.bin",
+             "-initrd", nombre + ".img", "-display", "none", "-serial", "file:" + self.serie,
+             "-monitor", "stdio", "-no-reboot", "-netdev", "user,id=n1", "-device", "ne2k_pci,netdev=n1", *opciones],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+
+    def arranca(self):
+        self.espera("pantalla lista", 1, 60)
+        time.sleep(3)
+        self.teclea("lanza tor", 3)
+
+    def pide(self, orden, pausa=0.12):
+        self.qemu.stdin.write((orden + "\n").encode())
+        self.qemu.stdin.flush()
+        time.sleep(pausa)
+
+    def teclea(self, texto, pausa=1):
+        for letra in texto:
+            self.pide("sendkey " + {" ": "spc"}.get(letra, letra))
+        self.pide("sendkey ret", pausa)
+
+    def dicho(self):
+        if not os.path.exists(self.serie):
+            return ""
+        with open(self.serie, encoding="utf-8", errors="replace") as serie:
+            return serie.read()
+
+    def espera(self, frase, veces=1, segundos=40):
+        hasta = time.time() + segundos
+        while time.time() < hasta:
+            if self.dicho().count(frase) >= veces:
+                return
+            time.sleep(0.2)
+        self.falla("no dice " + frase)
+
+    def llama(self, vez, frase, segundos=60):
+        if vez == 1:
+            self.teclea("teclado 1", 0.5)
+        self.pide("sendkey ret")
+        if vez == 1:
+            self.espera("tor pide permiso para conectarse")
+            self.teclea("deja 1", 0.5)
+            self.teclea("teclado 1", 0)
+        self.espera("tor cerró la conexión: ", vez, segundos)
+        time.sleep(0.7)
+        self.pide("pmemsave 0 134217728 %s.mem" % self.nombre, 2)
+        with open(self.nombre + ".mem", "rb") as f:
+            memoria = f.read()
+        se_ve = lambda esto: re.search(b"".join(re.escape(bytes([letra])) + b"." for letra in esto.encode("cp437")), memoria, re.S)
+        if not se_ve(frase):
+            self.falla("no está en la pantalla: " + frase)
+        if not any(una in frase for una in self.BIEN) and any(se_ve(una) for una in self.BIEN):
+            self.falla("se ha fiado de quien no debía, y dice: " + frase)
+        return memoria
+
+    def falla(self, por_que):
+        print(self.dicho())
+        self.qemu.kill()
+        sys.exit("%s: %s" % (self.nombre, por_que))
+
+    def fuera(self):
+        self.pide("quit")
+        self.qemu.wait(20)
+        os.remove(self.nombre + ".mem")
+        if re.search(r"X  [A-Z]", self.dicho()):
+            sys.exit("tor ha tumbado a FalOS:\n" + self.dicho())
+
+
+def pasa(origen, destino):
+    try:
+        while trozo := origen.recv(4096):
+            destino.sendall(trozo)
+    except OSError:
+        pass
+    for lado in (origen, destino):
+        try:
+            lado.close()
+        except OSError:
+            pass
+
+
+def escucha(puerto, *maneras):
+    puerta = socket.create_server(("127.0.0.1", puerto))
+
+    def atiende():
+        for manera in maneras:
+            cliente = puerta.accept()[0]
+            cliente.settimeout(30)
+            threading.Thread(target=con_cuidado, args=(manera, cliente), daemon=True).start()
+
+    threading.Thread(target=atiende, daemon=True).start()
+
+
+def con_cuidado(manera, cliente):
+    try:
+        manera(cliente)
+    except OSError:
+        pass

@@ -1,0 +1,132 @@
+funcion prepara_aes con tablas
+    t es region con tablas y 1024 y 4
+    s es region con tablas mas 4096 y 256
+    p es 1
+    q es 1
+    elemento 1 de s es 99
+    repite 255 veces
+        p es o_exclusivo con p y p por 2
+        si p es mayor que 255
+            p es o_exclusivo con p y 283
+        fin
+        q es (o_exclusivo con q y q por 2) resto 256
+        q es (o_exclusivo con q y q por 4) resto 256
+        q es (o_exclusivo con q y q por 16) resto 256
+        si q es mayor que 127
+            q es o_exclusivo con q y 9
+        fin
+        girado es cociente con q por 257 y 16
+        x es 99
+        repite 5 veces
+            x es o_exclusivo con x y girado resto 256
+            girado es cociente con girado y 2
+        fin
+        elemento p mas 1 de s es x
+    fin
+    para cada i desde 1 hasta 256
+        x es elemento i de s
+        dos es x por 2
+        si dos es mayor que 255
+            dos es o_exclusivo con dos y 283
+        fin
+        junto es (dos por 256 mas x) por 65536 mas x por 256 mas o_exclusivo con dos y x
+        elemento i de t es junto
+        elemento i mas 256 de t es gira_doble con junto y 24
+        elemento i mas 512 de t es gira_doble con junto y 16
+        elemento i mas 768 de t es gira_doble con junto y 8
+    fin
+fin
+
+funcion por_la_caja con s y x
+    devuelve ((elemento (cociente con x y 16777216) mas 1 de s) por 256 mas elemento (cociente con x y 65536) resto 256 mas 1 de s) por 65536 mas (elemento (cociente con x y 256) resto 256 mas 1 de s) por 256 mas elemento x resto 256 mas 1 de s
+fin
+
+funcion clave_aes con tablas y via y bytes y desde
+    s es region con tablas mas 4096 y 256
+    k es region con via y 44 y 4
+    para cada i desde 1 hasta 4
+        elemento i de k es numero_en_bytes con bytes y desde mas i por 4 menos 4 y 4
+    fin
+    ronda es 1
+    para cada i desde 5 hasta 44
+        x es elemento i menos 1 de k
+        si i resto 4 es 1
+            x es o_exclusivo con (por_la_caja con s y (gira_doble con x y 8)) y ronda por 16777216
+            ronda es ronda por 2
+            si ronda es mayor que 255
+                ronda es o_exclusivo con ronda y 283
+            fin
+        fin
+        elemento i de k es o_exclusivo con (elemento i menos 4 de k) y x
+    fin
+    cuenta es region con via mas 176 y 4 y 4
+    para cada i desde 1 hasta 4
+        elemento i de cuenta es 0
+    fin
+    gastado es region con via mas 208 y 1 y 8
+    elemento 1 de gastado es 16
+fin
+
+funcion columna_aes con t y a y b y c y d y k
+    devuelve o_exclusivo con (o_exclusivo con (elemento (cociente con a y 16777216) mas 1 de t) y (elemento (cociente con b y 65536) resto 256 mas 257 de t)) y (o_exclusivo con (o_exclusivo con (elemento (cociente con c y 256) resto 256 mas 513 de t) y (elemento d resto 256 mas 769 de t)) y k)
+fin
+
+funcion siguiente_flujo con tablas y via
+    t es region con tablas y 1024 y 4
+    s es region con tablas mas 4096 y 256
+    k es region con via y 44 y 4
+    cuenta es region con via mas 176 y 4 y 4
+    flujo es region con via mas 192 y 16
+    a es o_exclusivo con (elemento 1 de cuenta) y (elemento 1 de k)
+    b es o_exclusivo con (elemento 2 de cuenta) y (elemento 2 de k)
+    c es o_exclusivo con (elemento 3 de cuenta) y (elemento 3 de k)
+    d es o_exclusivo con (elemento 4 de cuenta) y (elemento 4 de k)
+    i es 5
+    repite 9 veces
+        a2 es columna_aes con t y a y b y c y d y (elemento i de k)
+        b2 es columna_aes con t y b y c y d y a y (elemento i mas 1 de k)
+        c2 es columna_aes con t y c y d y a y b y (elemento i mas 2 de k)
+        d es columna_aes con t y d y a y b y c y (elemento i mas 3 de k)
+        a es a2
+        b es b2
+        c es c2
+        i es i mas 4
+    fin
+    para cada j desde 0 hasta 3
+        x es ((elemento (cociente con a y 16777216) mas 1 de s) por 256 mas elemento (cociente con b y 65536) resto 256 mas 1 de s) por 65536 mas (elemento (cociente con c y 256) resto 256 mas 1 de s) por 256 mas elemento d resto 256 mas 1 de s
+        x es o_exclusivo con x y (elemento 41 mas j de k)
+        para cada m desde 0 hasta 3
+            elemento j por 4 mas 4 menos m de flujo es x resto 256
+            x es cociente con x y 256
+        fin
+        x es a
+        a es b
+        b es c
+        c es d
+        d es x
+    fin
+    j es 4
+    mientras j es mayor que 0
+        x es (elemento j de cuenta) mas 1
+        elemento j de cuenta es x resto 4294967296
+        j es j menos 1
+        si x es menor que 4294967296
+            j es 0
+        fin
+    fin
+fin
+
+funcion cifra_aes con tablas y via y bytes y desde y cuantos
+    flujo es region con via mas 192 y 16
+    gastado es region con via mas 208 y 1 y 8
+    van es elemento 1 de gastado
+    para cada i desde desde hasta desde mas cuantos menos 1
+        si van es 16
+            siguiente_flujo con tablas y via
+            van es 0
+        fin
+        van es van mas 1
+        elemento i de bytes es o_exclusivo con (elemento i de bytes) y (elemento van de flujo)
+    fin
+    elemento 1 de gastado es van
+fin

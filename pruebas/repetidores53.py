@@ -3,7 +3,8 @@ import base64, datetime, hashlib, re, sys, urllib.request
 from cryptography.hazmat.primitives import serialization
 
 VERSION = "4c76f9089ab5809f941bb2fb7e8412a12124b6d9"
-LISTA = "https://raw.githubusercontent.com/torproject/tor/%s/src/app/config/fallback_dirs.inc" % VERSION
+CARPETA = "https://raw.githubusercontent.com/torproject/tor/%s/src/app/config/" % VERSION
+LISTA, FIRMANTES = CARPETA + "fallback_dirs.inc", CARPETA + "auth_dirs.inc"
 AUTORIDADES = ("128.31.0.39:9131", "131.188.40.189:80", "199.58.81.140:80", "204.13.164.118:80")
 ARCHIVO = "comun/repetidores.txt"
 
@@ -71,3 +72,9 @@ if __name__ == "__main__":
         if len(base64.b64decode(eterna + "=")) != 32:
             sys.exit("la llave de %s no mide 32 bytes" % nombre)
     print("%d repetidores, todos de los %d que trae Tor de fábrica" % (len(apuntados), len(de_tor)))
+    with open("comun/autoridades.txt", encoding="ascii") as archivo:
+        apuntadas = archivo.read()
+    de_fabrica = sorted(re.findall(r'"(\w+) orport=\d+[^"]*"\s+"v3ident=([0-9A-F]{40}) ', baja(FIRMANTES)))
+    if apuntadas != "".join("%s %s\n" % una for una in de_fabrica):
+        sys.exit("las autoridades no son las de Tor: %r" % de_fabrica)
+    print("y las %d autoridades que firman el mapa" % len(de_fabrica))

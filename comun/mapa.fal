@@ -1,0 +1,539 @@
+funcion cuentas_mapa con mapa
+    devuelve region con mapa y 24 y 8
+fin
+
+funcion linea_mapa con mapa
+    devuelve region con mapa mas 512 y 4096
+fin
+
+funcion ficha_firma con mapa y k
+    devuelve region con mapa mas 3968 mas k por 640 y 640
+fin
+
+funcion hueco_64 con mapa y cual
+    devuelve region con mapa mas 14848 mas cual por 640 y 600
+fin
+
+funcion empieza_mapa con mapa
+    cuentas es cuentas_mapa con mapa
+    para cada i desde 1 hasta 24
+        elemento i de cuentas es 0
+    fin
+    empieza_sha con mapa mas 18176
+fin
+
+funcion empieza_respuesta con mapa
+    cuentas es cuentas_mapa con mapa
+    para cada i desde 1 hasta 4
+        elemento i de cuentas es 0
+    fin
+fin
+
+funcion corta_linea con mapa y bytes y desde y hasta
+    cuentas es cuentas_mapa con mapa
+    linea es linea_mapa con mapa
+    si (elemento 2 de cuentas) es 1
+        elemento 1 de cuentas es 0
+        elemento 2 de cuentas es 0
+    fin
+    i es desde
+    sigue es verdadero
+    mientras sigue y i es menor o igual que hasta
+        sigue es (elemento i de bytes) no es igual a 10
+        i es i mas 1
+    fin
+    cuantos es i menos desde
+    si cuantos mas (elemento 1 de cuentas) es mayor que 4096
+        devuelve 0 menos 102
+    fin
+    si cuantos es mayor que 0
+        copia_region con linea y (elemento 1 de cuentas) mas 1 y bytes y desde y cuantos
+        elemento 1 de cuentas es (elemento 1 de cuentas) mas cuantos
+    fin
+    si no sigue
+        elemento 2 de cuentas es 1
+    fin
+    devuelve i
+fin
+
+funcion linea_entera con mapa
+    devuelve (elemento 2 de (cuentas_mapa con mapa)) es 1
+fin
+
+funcion empieza_por con mapa y texto
+    linea es linea_mapa con mapa
+    si (elemento 1 de (cuentas_mapa con mapa)) es menor o igual que largo de texto
+        devuelve falso
+    fin
+    para cada i desde 1 hasta largo de texto
+        si (elemento i de linea) no es igual a (elemento i de texto)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion dice_justo con mapa y texto
+    devuelve (elemento 1 de (cuentas_mapa con mapa)) es largo de texto mas 1 y empieza_por con mapa y texto
+fin
+
+funcion tiene_la_palabra con mapa y texto
+    linea es linea_mapa con mapa
+    i es 0
+    repite (elemento 1 de (cuentas_mapa con mapa)) veces
+        i es i mas 1
+        si (elemento i de linea) es 32 y i mas largo de texto es menor que (elemento 1 de (cuentas_mapa con mapa))
+            k es 1
+            mientras k es menor o igual que largo de texto y (elemento i mas k de linea) es (elemento k de texto)
+                k es k mas 1
+            fin
+            si k es mayor que largo de texto y (elemento i mas k de linea) es menor o igual que 32
+                devuelve verdadero
+            fin
+        fin
+    fin
+    devuelve falso
+fin
+
+funcion dia_escrito con mapa y desde
+    linea es linea_mapa con mapa
+    si (elemento 1 de (cuentas_mapa con mapa)) no es igual a desde mas 19
+        devuelve 0 menos 1
+    fin
+    para cada i desde 0 hasta 9
+        letra es elemento desde mas i de linea
+        si i es 4 o i es 7
+            si letra no es igual a 45
+                devuelve 0 menos 1
+            fin
+        si no si letra es menor que 48 o letra es mayor que 57
+            devuelve 0 menos 1
+        fin
+    fin
+    agno es (dos_cifras con linea y desde) por 100 mas dos_cifras con linea y desde mas 2
+    mes es dos_cifras con linea y desde mas 5
+    dia es dos_cifras con linea y desde mas 8
+    si agno es menor que 1970 o mes es menor que 1 o mes es mayor que 12 o dia es menor que 1 o dia es mayor que 31
+        devuelve 0 menos 1
+    fin
+    devuelve dias_hasta con agno y mes y dia
+fin
+
+funcion es_de_64 con letra
+    si letra es mayor o igual que 97
+        devuelve letra es menor o igual que 122
+    si no si letra es mayor o igual que 65
+        devuelve letra es menor o igual que 90
+    fin
+    devuelve letra es 43 o (letra es mayor o igual que 47 y letra es menor o igual que 57)
+fin
+
+funcion mete_64 con mapa y cual y van
+    linea es linea_mapa con mapa
+    letras es (elemento 1 de (cuentas_mapa con mapa)) menos 1
+    destino es hueco_64 con mapa y cual
+    si letras es 0 o letras es mayor que 64 o letras resto 4 no es igual a 0 o van mas 48 es mayor que largo de destino
+        devuelve 0 menos 102
+    fin
+    sobran es 0
+    para cada i desde 1 hasta letras
+        letra es elemento i de linea
+        si letra es 61 y i es mayor que letras menos 2
+            sobran es sobran mas 1
+        si no si sobran es mayor que 0 o no (es_de_64 con letra)
+            devuelve 0 menos 102
+        fin
+    fin
+    cuantos es (cociente con letras y 4) por 3 menos sobran
+    de_64 con (region con mapa mas 14848 mas cual por 640 mas van y cuantos) y linea y 1
+    devuelve van mas cuantos
+fin
+
+funcion en_hexa con destino y bytes
+    para cada i desde 1 hasta largo de bytes
+        para cada k desde 0 hasta 1
+            cifra es (cociente con (elemento i de bytes) y 16)
+            si k es 1
+                cifra es (elemento i de bytes) resto 16
+            fin
+            si cifra es mayor que 9
+                cifra es cifra mas 7
+            fin
+            elemento i por 2 menos 1 mas k de destino es cifra mas 48
+        fin
+    fin
+fin
+
+funcion sin_letras_raras con bytes y desde y cuantas
+    para cada i desde desde hasta desde mas cuantas menos 1
+        letra es elemento i de bytes
+        si no ((letra es mayor o igual que 48 y letra es menor o igual que 57) o (letra es mayor o igual que 65 y letra es menor o igual que 70))
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion autoridad_apuntada con autoridades y letras y desde
+    i es 1
+    mientras i mas 41 es menor o igual que largo de autoridades
+        mientras (elemento i de autoridades) no es igual a 32
+            i es i mas 1
+        fin
+        si mismas_letras con autoridades y i mas 1 y letras y desde y 40
+            devuelve verdadero
+        fin
+        i es i mas 42
+    fin
+    devuelve falso
+fin
+
+funcion cuantas_autoridades con autoridades
+    van es 0
+    para cada letra en autoridades
+        si letra es 10
+            van es van mas 1
+        fin
+    fin
+    devuelve van
+fin
+
+funcion lee_cabecera con mapa y bytes y desde y hasta
+    cuentas es cuentas_mapa con mapa
+    mientras desde es menor o igual que hasta
+        desde es corta_linea con mapa y bytes y desde y hasta
+        si desde es menor que 0
+            devuelve desde
+        fin
+        si linea_entera con mapa
+            si (elemento 3 de cuentas) es 0
+                si no (empieza_por con mapa y "HTTP/1.0 200 ")
+                    devuelve 0 menos 112
+                fin
+                elemento 3 de cuentas es 1
+            si no si (elemento 1 de cuentas) es menor o igual que 2
+                elemento 4 de cuentas es 1
+                devuelve desde
+            fin
+        fin
+    fin
+    devuelve desde
+fin
+
+funcion ya_hay_cuerpo con mapa
+    devuelve (elemento 4 de (cuentas_mapa con mapa)) es 1
+fin
+
+funcion lee_mapa con mapa y autoridades y bytes y desde y hasta
+    cuentas es cuentas_mapa con mapa
+    mientras desde es menor o igual que hasta
+        desde es corta_linea con mapa y bytes y desde y hasta
+        si desde es menor que 0
+            devuelve desde
+        fin
+        si linea_entera con mapa
+            si (elemento 5 de cuentas) es menor que 4
+                hecho es linea_firmada con mapa
+            si no
+                hecho es linea_de_firma con mapa y autoridades
+            fin
+            si hecho es menor que 0
+                devuelve hecho
+            fin
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion linea_firmada con mapa
+    cuentas es cuentas_mapa con mapa
+    linea es linea_mapa con mapa
+    fase es elemento 5 de cuentas
+    si empieza_por con mapa y "directory-signature "
+        si fase no es igual a 3 o (elemento 9 de cuentas) es 0 o (elemento 10 de cuentas) es 0
+            devuelve 0 menos 102
+        fin
+        mete_sha con mapa mas 18176 y linea y 1 y 20
+        acaba_sha con mapa mas 18176 y (region con mapa mas 256 y 32)
+        elemento 5 de cuentas es 4
+        devuelve apunta_firma con mapa
+    fin
+    mete_sha con mapa mas 18176 y linea y 1 y (elemento 1 de cuentas)
+    si fase es 0
+        si no (dice_justo con mapa y "network-status-version 3 microdesc")
+            devuelve 0 menos 102
+        fin
+        elemento 5 de cuentas es 1
+    si no si fase es 1
+        si no (dice_justo con mapa y "vote-status consensus")
+            devuelve 0 menos 102
+        fin
+        elemento 5 de cuentas es 2
+    si no si empieza_por con mapa y "r "
+        elemento 5 de cuentas es 3
+        elemento 6 de cuentas es (elemento 6 de cuentas) mas 1
+        elemento 11 de cuentas es 1
+    si no si empieza_por con mapa y "s "
+        si (elemento 11 de cuentas) es 0
+            devuelve 0 menos 102
+        fin
+        elemento 11 de cuentas es 0
+        si tiene_la_palabra con mapa y "Guard"
+            elemento 7 de cuentas es (elemento 7 de cuentas) mas 1
+        fin
+        si (tiene_la_palabra con mapa y "Exit") y no (tiene_la_palabra con mapa y "BadExit")
+            elemento 8 de cuentas es (elemento 8 de cuentas) mas 1
+        fin
+    si no si fase es 2 y empieza_por con mapa y "valid-"
+        cual es 0
+        si empieza_por con mapa y "valid-after "
+            cual es 9
+            dia es dia_escrito con mapa y 13
+        si no si empieza_por con mapa y "valid-until "
+            cual es 10
+            dia es dia_escrito con mapa y 13
+        fin
+        si cual es mayor que 0
+            si dia es menor o igual que 0 o (elemento cual de cuentas) no es igual a 0
+                devuelve 0 menos 102
+            fin
+            elemento cual de cuentas es dia
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion apunta_firma con mapa
+    cuentas es cuentas_mapa con mapa
+    linea es linea_mapa con mapa
+    si no (empieza_por con mapa y "directory-signature sha256 ") o (elemento 1 de cuentas) no es igual a 109
+        devuelve 0 menos 102
+    fin
+    si no (sin_letras_raras con linea y 28 y 40) o (elemento 68 de linea) no es igual a 32 o no (sin_letras_raras con linea y 69 y 40)
+        devuelve 0 menos 102
+    fin
+    k es (elemento 12 de cuentas) mas 1
+    si k es mayor que 16
+        devuelve 0 menos 102
+    fin
+    otra es 1
+    mientras otra es menor que k
+        si mismas_letras con (ficha_firma con mapa y otra) y 1 y linea y 28 y 40
+            devuelve 0 menos 102
+        fin
+        otra es otra mas 1
+    fin
+    ficha es ficha_firma con mapa y k
+    copia_region con ficha y 1 y linea y 28 y 40
+    copia_region con ficha y 41 y linea y 69 y 40
+    elemento 81 de ficha es 0
+    elemento 12 de cuentas es k
+    elemento 5 de cuentas es 5
+    devuelve 0
+fin
+
+funcion linea_de_firma con mapa y autoridades
+    cuentas es cuentas_mapa con mapa
+    fase es elemento 5 de cuentas
+    si fase es 4
+        devuelve apunta_firma con mapa
+    si no si fase es 5
+        si no (dice_justo con mapa y "-----BEGIN SIGNATURE-----")
+            devuelve 0 menos 102
+        fin
+        elemento 13 de cuentas es 0
+        elemento 5 de cuentas es 6
+        devuelve 0
+    fin
+    van es elemento 13 de cuentas
+    si dice_justo con mapa y "-----END SIGNATURE-----"
+        ficha es ficha_firma con mapa y (elemento 12 de cuentas)
+        si van es menor que 256 o van es mayor que 512
+            devuelve 0 menos 102
+        fin
+        elemento 82 de ficha es cociente con van y 256
+        elemento 83 de ficha es van resto 256
+        copia_region con ficha y 129 y (hueco_64 con mapa y 0) y 1 y van
+        elemento 5 de cuentas es 4
+        si no (autoridad_apuntada con autoridades y ficha y 1)
+            elemento 12 de cuentas es (elemento 12 de cuentas) menos 1
+        fin
+        devuelve 0
+    fin
+    van es mete_64 con mapa y 0 y van
+    elemento 13 de cuentas es van
+    devuelve van
+fin
+
+funcion mapa_entero con mapa
+    cuentas es cuentas_mapa con mapa
+    devuelve (elemento 5 de cuentas) es 4 y (elemento 2 de cuentas) es 1
+fin
+
+funcion lee_llaves con mapa y bytes y desde y hasta y hoy
+    cuentas es cuentas_mapa con mapa
+    mientras desde es menor o igual que hasta
+        desde es corta_linea con mapa y bytes y desde y hasta
+        si desde es menor que 0
+            devuelve desde
+        fin
+        si linea_entera con mapa
+            hecho es linea_de_llave con mapa y hoy
+            si hecho es menor que 0
+                devuelve hecho
+            fin
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion linea_de_llave con mapa y hoy
+    cuentas es cuentas_mapa con mapa
+    linea es linea_mapa con mapa
+    cual es elemento 15 de cuentas
+    si dice_justo con mapa y "dir-key-certificate-version 3"
+        si cual es mayor que 0
+            devuelve 0 menos 102
+        fin
+        empieza_sha1 con mapa mas 19584
+        para cada i desde 14 hasta 22
+            elemento i de cuentas es 0
+        fin
+        elemento 14 de cuentas es 1
+    si no si (elemento 14 de cuentas) es 0
+        devuelve 0
+    fin
+    si (elemento 14 de cuentas) es 1
+        mete_sha1 con mapa mas 19584 y linea y 1 y (elemento 1 de cuentas)
+    fin
+    si cual es mayor que 0
+        si empieza_por con mapa y "-----END "
+            elemento 15 de cuentas es 0
+            si cual es 4
+                elemento 14 de cuentas es 0
+                devuelve prueba_autoridad con mapa y hoy
+            fin
+            devuelve 0
+        si no si cual es 5
+            devuelve 0
+        fin
+        van es mete_64 con mapa y cual y (elemento 15 mas cual de cuentas)
+        elemento 15 mas cual de cuentas es van
+        devuelve van
+    fin
+    si (empieza_por con mapa y "fingerprint ") y (elemento 1 de cuentas) es 53
+        copia_region con (region con mapa mas 288 y 40) y 1 y linea y 13 y 40
+        elemento 20 de cuentas es (elemento 20 de cuentas) mas 1
+    si no si empieza_por con mapa y "dir-key-expires "
+        elemento 21 de cuentas es dia_escrito con mapa y 17
+    si no si dice_justo con mapa y "dir-identity-key"
+        elemento 22 de cuentas es 1
+    si no si dice_justo con mapa y "dir-signing-key"
+        elemento 22 de cuentas es 2
+    si no si dice_justo con mapa y "dir-key-crosscert"
+        elemento 22 de cuentas es 5
+    si no si dice_justo con mapa y "dir-key-certification"
+        elemento 22 de cuentas es 4
+        elemento 14 de cuentas es 2
+    si no si empieza_por con mapa y "-----BEGIN "
+        cual es elemento 22 de cuentas
+        elemento 22 de cuentas es 0
+        si cual es 0 o ((cual es 1 o cual es 2 o cual es 4) y (elemento 15 mas cual de cuentas) no es igual a 0)
+            devuelve 0 menos 102
+        fin
+        elemento 15 de cuentas es cual
+    fin
+    devuelve 0
+fin
+
+funcion llave_rsa con bytes y mide y papel
+    sitio es region con papel y 3 y 8
+    numero es region con papel mas 24 y 3 y 8
+    si mide es menor que 2
+        devuelve falso
+    fin
+    si no (abre_esta_clase con bytes y 1 y mide y sitio y 48) o (elemento 3 de sitio) no es igual a mide
+        devuelve falso
+    fin
+    si no (abre_entero con bytes y (elemento 2 de sitio) y mide y numero)
+        devuelve falso
+    fin
+    elemento 1 de sitio es elemento 2 de numero
+    elemento 2 de sitio es (elemento 3 de numero) menos (elemento 2 de numero) mas 1
+    si no (abre_entero con bytes y (elemento 3 de numero) mas 1 y mide y numero) o (elemento 3 de numero) no es igual a mide o mide menos (elemento 2 de numero) es mayor que 3
+        devuelve falso
+    fin
+    elemento 3 de sitio es numero_en_bytes con bytes y (elemento 2 de numero) y mide menos (elemento 2 de numero) mas 1
+    devuelve verdadero
+fin
+
+funcion firma_pelada con mapa y bytes y papel y firma y huella
+    taller es mapa mas 20480
+    mide es largo de firma
+    si no (abre_rsa con taller y bytes y (elemento 1 de papel) y (elemento 2 de papel) y (elemento 3 de papel) y firma y 1 y mide)
+        devuelve falso
+    fin
+    abierta es region con taller mas 2048 y mide
+    aqui es mide menos largo de huella
+    malos es (elemento 1 de abierta) mas (o_exclusivo con (elemento 2 de abierta) y 1) mas elemento aqui de abierta
+    para cada i desde 3 hasta aqui menos 1
+        malos es malos mas 255 menos elemento i de abierta
+    fin
+    para cada i desde 1 hasta largo de huella
+        malos es malos mas o_exclusivo con (elemento aqui mas i de abierta) y (elemento i de huella)
+    fin
+    devuelve malos es 0
+fin
+
+funcion prueba_autoridad con mapa y hoy
+    cuentas es cuentas_mapa con mapa
+    suma es region con mapa mas 368 y 20
+    certificado es region con mapa mas 392 y 20
+    letras es region con mapa mas 328 y 40
+    papel es mapa mas 416
+    eterna es hueco_64 con mapa y 1
+    de_firmar es hueco_64 con mapa y 2
+    acaba_sha1 con mapa mas 19584 y certificado
+    si (elemento 20 de cuentas) no es igual a 1 o (elemento 21 de cuentas) es menor o igual que hoy
+        devuelve 0
+    fin
+    suya es region con mapa mas 288 y 40
+    cual es 0
+    k es 0
+    repite (elemento 12 de cuentas) veces
+        k es k mas 1
+        ficha es ficha_firma con mapa y k
+        si (elemento 81 de ficha) es 0 y mismas_letras con ficha y 1 y suya y 1 y 40
+            cual es k
+        fin
+    fin
+    si cual es 0 o (elemento 19 de cuentas) es 0
+        devuelve 0
+    fin
+    ficha es ficha_firma con mapa y cual
+    sha1 con mapa mas 19584 y eterna y 1 y (elemento 16 de cuentas) y suma
+    en_hexa con letras y suma
+    si no (mismas_letras con letras y 1 y suya y 1 y 40)
+        devuelve 0
+    fin
+    sha1 con mapa mas 19584 y de_firmar y 1 y (elemento 17 de cuentas) y suma
+    en_hexa con letras y suma
+    si no (mismas_letras con letras y 1 y ficha y 41 y 40)
+        devuelve 0
+    fin
+    si no (llave_rsa con eterna y (elemento 16 de cuentas) y papel)
+        devuelve 0
+    fin
+    si no (firma_pelada con mapa y eterna y (region con papel y 3 y 8) y (region con mapa mas 17408 y (elemento 19 de cuentas)) y certificado)
+        devuelve 0
+    fin
+    si no (llave_rsa con de_firmar y (elemento 17 de cuentas) y papel)
+        devuelve 0
+    fin
+    mide es (elemento 82 de ficha) por 256 mas elemento 83 de ficha
+    si firma_pelada con mapa y de_firmar y (region con papel y 3 y 8) y (region con mapa mas 4096 mas cual por 640 y mide) y (region con mapa mas 256 y 32)
+        elemento 81 de ficha es 1
+        elemento 23 de cuentas es (elemento 23 de cuentas) mas 1
+    fin
+    devuelve 0
+fin

@@ -2,6 +2,51 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 54: el mapa de Tor, comprobado
+
+![La ventana de tor con el repetidor theTorDoor: Tengo un circuito con él; Tengo el mapa: 9986 repetidores, 3012 con salida; Lo firman 9 de las 9 autoridades de Tor. Debajo, en amarillo, que aún no te esconde](capturas/dia-54.png)
+
+**Lo que hay.** `tor` ya no cuelga al presentarse. Le pide al repetidor que abra un
+circuito, y por dentro se baja el mapa de la red: hoy, 9.986 repetidores, 3.012 de
+ellos con salida a internet. Antes de creérselo comprueba quién lo firma. **Sigue sin
+esconderte**: el circuito tiene un repetidor, y hacen falta tres.
+
+**Lo que se aprende.** El mapa te lo da un desconocido, y si pudiera cambiarlo te
+llevaría por donde él quisiera. Por eso no manda el que lo da, sino quien lo firma:
+nueve autoridades, llevadas por gente distinta, que votan cada hora qué repetidores
+hay. FalOS trae apuntadas las nueve y pide la firma de cinco. Con cuatro no le vale,
+aunque las cuatro sean buenas.
+
+Son 3,6 MB de texto que llegan comprimidos en 0,87. Un programa de FalOS solo puede
+pedir 2 MB de memoria, así que el mapa nunca está entero: lo descomprime a trozos, lo
+lee línea a línea y lo va olvidando. En el emulador tarda unos 40 segundos.
+
+Dentro del circuito va todo cifrado otra vez, con AES. Eso, SHA-1 y la descompresión
+están escritos en Fal, en `tor` y sin permisos.
+
+**Lo que falló.**
+
+- **`tor` no cabía.** Con lo de hoy pasaba del tope de 1,75 MB. La culpa era del
+  compilador de Fal: si traías un archivo para usar una función, metía todas. Ahora
+  solo mete las que llamas, y con eso `web` ha pasado de 1,5 MB a 1,1.
+- **Tres fallos que no salían con el mapa bueno.** Las piezas daban lo mismo que
+  Python con los datos de verdad, y me fiaba. Luego les di miles de casos rotos: SHA-1
+  se equivocaba con algunos largos, la descompresión no entendía una de las tres
+  formas de comprimir, y una letra rara en una firma cerraba el programa.
+
+Para probarlo, tres Tor de verdad montan una red en el ordenador de las pruebas, votan
+su propio mapa, y FalOS se lo pide y lo da por bueno. Luego, repetidores que mienten de
+23 maneras: cambian un repetidor después de firmar, firman con llaves de otros, dan el
+mapa de anteayer. Con todos cuelga y dice por qué. Y con tres de los de verdad, los
+tres bien.
+
+**Y es Navidad.** Del 24 de diciembre al 6 de enero, Fal sale con gorro al arrancar.
+
+![El arranque de FalOS, con el cernícalo de Fal y un gorro de Navidad](capturas/dia-54-navidad.png)
+
+**Lo que queda.** Alargar el circuito: elegir otros dos repetidores de ese mapa y
+llegar a tres.
+
 ## Día 53: FalOS llama a la puerta de Tor
 
 ![La ventana de tor con el repetidor jolt: Me he conectado, Va cifrado, Hablamos Tor versión 5, Es él, no hay nadie en medio, Nos hemos presentado. Debajo, en amarillo, que aún no te esconde](capturas/dia-53.png)

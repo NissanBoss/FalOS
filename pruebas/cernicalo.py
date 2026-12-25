@@ -5,7 +5,10 @@ RAIZ = os.path.dirname(AQUI)
 ANCHO, ALTO, IZQUIERDA, ARRIBA = 150, 120, 53 * 12, 2 * 24
 FONDO = (13, 17, 23)
 
-dibujo = open(os.path.join(RAIZ, "controladores", "cernicalo.txt")).read().split()
+sin_gorro = open(os.path.join(RAIZ, "controladores", "cernicalo.txt")).read().split()
+gorro = open(os.path.join(RAIZ, "controladores", "gorro.txt")).read().split()
+con_gorro = gorro + sin_gorro[len(gorro):]
+dibujo = sin_gorro
 fuente = open(os.path.join(RAIZ, "controladores", "pantalla.fal"), encoding="utf-8").read()
 tonos = {chr(97 + int(i)): (int(r), int(v), int(a))
          for i, r, v, a in re.findall(r"pon_tono con (\d+) y (\d+) y (\d+) y (\d+)", fuente)}
@@ -88,12 +91,19 @@ class Ordenador:
             sys.exit("FalOS ha reventado")
 
 
-if len(dibujo) != ALTO or any(len(fila) != ANCHO for fila in dibujo):
-    sys.exit("cernicalo.txt no mide %d por %d" % (ANCHO, ALTO))
-if not set("".join(dibujo)) - {"."} <= set(tonos):
-    sys.exit("hay letras en cernicalo.txt sin su color en pantalla.fal")
+for uno in (sin_gorro, con_gorro):
+    if len(uno) != ALTO or any(len(fila) != ANCHO for fila in uno):
+        sys.exit("el dibujo no mide %d por %d" % (ANCHO, ALTO))
+    if not set("".join(uno)) - {"."} <= set(tonos):
+        sys.exit("hay letras en el dibujo sin su color en pantalla.fal")
 
-o = Ordenador("cernicalo")
+for fecha, dibujo in (("2026-12-23T23:00:00", sin_gorro), ("2026-12-24T00:10:00", con_gorro), ("2027-01-06T12:00:00", con_gorro), ("2027-01-07T00:10:00", sin_gorro)):
+    o = Ordenador("cernicalo_dia", "-rtc", "base=" + fecha)
+    o.exige(o.distintos() == 0, "el %s no sale el dibujo que toca" % fecha[:10])
+    o.fuera()
+
+dibujo = sin_gorro
+o = Ordenador("cernicalo", "-rtc", "base=2026-11-05T12:00:00")
 o.exige(o.distintos() == 0, "el dibujo no sale como está en cernicalo.txt")
 
 o.lleva(IZQUIERDA + 120, ARRIBA + 100)

@@ -10,6 +10,11 @@ usa "../comun/dias.fal"
 usa "../comun/papeles.fal"
 usa "../comun/ed25519.fal"
 usa "../comun/enlace.fal"
+usa "../comun/sha1.fal"
+usa "../comun/aes.fal"
+usa "../comun/infla.fal"
+usa "../comun/circuito.fal"
+usa "../comun/mapa.fal"
 
 DUERME es 4
 LEE_TECLA es 11
@@ -36,15 +41,25 @@ ES_OTRO es 0 menos 107
 CADUCADO es 0 menos 108
 RELOJ_ATRASADO es 0 menos 110
 EN_MEDIO es 0 menos 111
+NO_LO_TIENE es 0 menos 112
+FALTAN_FIRMAS es 0 menos 113
+MAPA_VIEJO es 0 menos 114
 
 TECLA_INTRO es 256
 COLUMNAS es 60
-RENGLONES es 16
-AVISO es 14
+RENGLONES es 18
+AVISO es 15
 
 SALUDO_TOR es 7
 PRESENTACION es 8
 SUS_PAPELES es 129
+DE_RELE es 3
+CIRCUITO_CERRADO es 4
+CIRCUITO_ABIERTO es 6
+TOMA_DATOS es 2
+CORRIENTE_CERRADA es 3
+CORRIENTE_ABIERTA es 4
+ABRE_DIRECTORIO es 13
 
 GRIS es 7
 GRIS_OSCURO es 8
@@ -62,12 +77,18 @@ taller es grande mas 262144
 celdas es grande mas 278528
 suya es region con grande mas 327680 y 32
 del_tls es region con grande mas 327712 y 32
+circuito es grande mas 335872
+mapa es grande mas 348160
+inflado es grande mas 393216
+autoridades es incluye_archivo de "../comun/autoridades.txt"
 repetidores es incluye_archivo de "../comun/repetidores.txt"
 cuantos_hay es 0
 renglon es 5
 sitio_nombre es 0
 sitio_ip es 0
 sitio_puerto es 0
+de_la_cabeza es 0
+dichos es 0
 
 funcion pon con fila y columna y color y letra
     llama_al_sistema con PON_CASILLA y fila por 256 mas columna y color por 256 mas letra
@@ -361,6 +382,248 @@ funcion saluda_yo
     devuelve 0
 fin
 
+funcion celda_del_circuito
+    mientras verdadero
+        orden es siguiente_celda
+        si orden es menor que 0
+            devuelve orden
+        si no si orden es CIRCUITO_CERRADO
+            devuelve ME_CUELGA
+        si no si orden es DE_RELE o orden es CIRCUITO_ABIERTO
+            devuelve orden
+        fin
+    fin
+fin
+
+funcion abre_el_circuito
+    espera_a con "Le pido un circuito..."
+    dados es llama_al_sistema con PIDE_AZAR y 0 y 24
+    si dados es menor que 0
+        devuelve dados
+    fin
+    pide_circuito con circuito y celdas y caja
+    hecho es manda_celda con 514
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    orden es celda_del_circuito
+    si orden es menor que 0
+        devuelve orden
+    si no si orden es DE_RELE
+        devuelve MAL_DICHO
+    fin
+    hecho es abre_circuito con circuito y celdas
+    si hecho es mayor o igual que 0
+        hecho_esto con "Tengo un circuito con él"
+    fin
+    devuelve hecho
+fin
+
+funcion pon_letras con desde y texto
+    para cada letra en texto
+        elemento desde de caja es letra
+        desde es desde mas 1
+    fin
+    devuelve desde
+fin
+
+funcion pide_pagina con corriente y pagina
+    empieza_en_blanco con circuito y caja y DE_RELE
+    i es pon_letras con 22 y "GET "
+    i es pon_letras con i y pagina
+    i es pon_letras con i y " HTTP/1.0"
+    repite 2 veces
+        elemento i de caja es 13
+        elemento i mas 1 de caja es 10
+        i es i mas 2
+    fin
+    devuelve manda_celda con (sella_de_rele con circuito y caja y TOMA_DATOS y corriente y i menos 22)
+fin
+
+funcion cuenta_lo_que_llevo
+    comparte dichos
+    llevo es elemento 6 de (cuentas_mapa con mapa)
+    si llevo es menor que dichos mas 137
+        devuelve nada
+    fin
+    dichos es llevo
+    c es texto_en con AVISO y 2 y "Bajo el mapa de Tor: ya veo " y AMARILLO
+    c es numero_en con AVISO y c y llevo y AMARILLO
+    texto_en con AVISO y c y " repetidores" y AMARILLO
+fin
+
+funcion estira_el_mapa con se_acabo
+    del_mapa es cuentas_mapa con mapa
+    mientras no (acabo_de_inflar con inflado)
+        n es infla_trozo con inflado y se_acabo
+        si n es menor que 0
+            devuelve n
+        fin
+        si n es 0
+            devuelve 0
+        fin
+        elemento 24 de del_mapa es (elemento 24 de del_mapa) mas n
+        si (elemento 24 de del_mapa) es mayor que 20000000
+            devuelve MAL_DICHO
+        fin
+        n es lee_mapa con mapa y autoridades y (salida_infla con inflado) y 32769 y 32768 mas n
+        si n es menor que 0
+            devuelve n
+        fin
+        cuenta_lo_que_llevo
+    fin
+    devuelve 0
+fin
+
+funcion mete_lo_del_mapa con bytes y desde y hasta
+    comparte de_la_cabeza
+    mientras de_la_cabeza es menor que 2 y desde es menor o igual que hasta
+        de_la_cabeza es de_la_cabeza mas 1
+        si de_la_cabeza es 1 y (elemento desde de bytes) resto 16 no es igual a 8
+            devuelve MAL_DICHO
+        fin
+        desde es desde mas 1
+    fin
+    si desde es mayor que hasta
+        devuelve 0
+    fin
+    si no (mete_en_infla con inflado y bytes y desde y hasta menos desde mas 1)
+        devuelve MAL_DICHO
+    fin
+    devuelve estira_el_mapa con falso
+fin
+
+funcion pide_al_directorio con corriente y pagina y hoy
+    recibido es lo_recibido con celdas
+    del_circuito es cuentas_circuito con circuito
+    empieza_respuesta con mapa
+    empieza_en_blanco con circuito y caja y DE_RELE
+    hecho es manda_celda con (sella_de_rele con circuito y caja y ABRE_DIRECTORIO y corriente y 0)
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    llegado es 0
+    abierta es falso
+    mientras verdadero
+        orden es celda_del_circuito
+        si orden es menor que 0
+            devuelve orden
+        si no si orden es CIRCUITO_ABIERTO
+            devuelve MAL_DICHO
+        fin
+        mando es abre_de_rele con circuito y celdas
+        si mando es menor que 0
+            devuelve mando
+        fin
+        desde es elemento 3 de del_circuito
+        mide es elemento 4 de del_circuito
+        es_la_mia es (elemento 2 de del_circuito) es corriente
+        si mando es CORRIENTE_ABIERTA y es_la_mia y no abierta
+            abierta es verdadero
+            hecho es pide_pagina con corriente y pagina
+        si no si mando es CORRIENTE_CERRADA y es_la_mia
+            si mide es menor que 1
+                devuelve ME_CUELGA
+            fin
+            si (elemento desde de recibido) no es igual a 6
+                devuelve ME_CUELGA
+            fin
+            si no (ya_hay_cuerpo con mapa)
+                devuelve NO_LO_TIENE
+            fin
+            devuelve 0
+        si no si mando es TOMA_DATOS
+            elemento 5 de del_circuito es (elemento 5 de del_circuito) mas 1
+            si (elemento 5 de del_circuito) resto 100 es 0
+                hecho es manda_celda con (pide_mas con circuito y caja y 0)
+            fin
+            si es_la_mia
+                si no abierta
+                    devuelve MAL_DICHO
+                fin
+                llegado es llegado mas 1
+                si llegado es mayor que 10000
+                    devuelve MAL_DICHO
+                fin
+                si llegado resto 50 es 0 y hecho es mayor o igual que 0
+                    hecho es manda_celda con (pide_mas con circuito y caja y corriente)
+                fin
+                si hecho es mayor o igual que 0
+                    hecho es lee_lo_que_llega con recibido y desde y desde mas mide menos 1 y corriente y hoy
+                fin
+            fin
+        fin
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+    fin
+fin
+
+funcion lee_lo_que_llega con recibido y desde y hasta y corriente y hoy
+    si no (ya_hay_cuerpo con mapa)
+        desde es lee_cabecera con mapa y recibido y desde y hasta
+        si desde es menor que 0
+            devuelve desde
+        fin
+    fin
+    si no (ya_hay_cuerpo con mapa) o desde es mayor que hasta
+        devuelve 0
+    fin
+    si corriente es 1
+        devuelve mete_lo_del_mapa con recibido y desde y hasta
+    fin
+    devuelve lee_llaves con mapa y recibido y desde y hasta y hoy
+fin
+
+funcion baja_el_mapa
+    comparte renglon y de_la_cabeza y dichos
+    del_mapa es cuentas_mapa con mapa
+    hoy es llama_al_sistema con QUE_DIA_ES
+    de_la_cabeza es 0
+    dichos es 0
+    empieza_mapa con mapa
+    empieza_infla con inflado
+    espera_a con "Le pido el mapa de Tor..."
+    hecho es pide_al_directorio con 1 y "/tor/status-vote/current/consensus-microdesc.z" y hoy
+    si hecho es mayor o igual que 0
+        hecho es estira_el_mapa con verdadero
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    si no (acabo_de_inflar con inflado) o no (mapa_entero con mapa)
+        devuelve MAL_DICHO
+    fin
+    espera_a con "Compruebo quién lo firma..."
+    hecho es pide_al_directorio con 2 y "/tor/keys/all" y hoy
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    todas es cuantas_autoridades con autoridades
+    si (elemento 23 de del_mapa) por 2 es menor o igual que todas
+        devuelve FALTAN_FIRMAS
+    fin
+    si (elemento 9 de del_mapa) es mayor que hoy mas 1
+        devuelve RELOJ_ATRASADO
+    fin
+    si (elemento 10 de del_mapa) es menor que hoy menos 1
+        devuelve MAPA_VIEJO
+    fin
+    c es texto_en con renglon y 2 y "Tengo el mapa: " y VERDE_CLARO
+    c es numero_en con renglon y c y (elemento 6 de del_mapa) y VERDE_CLARO
+    c es texto_en con renglon y c y " repetidores, " y VERDE_CLARO
+    c es numero_en con renglon y c y (elemento 8 de del_mapa) y VERDE_CLARO
+    texto_en con renglon y c y " con salida" y VERDE_CLARO
+    renglon es renglon mas 1
+    c es texto_en con renglon y 2 y "Lo firman " y VERDE_CLARO
+    c es numero_en con renglon y c y (elemento 23 de del_mapa) y VERDE_CLARO
+    c es texto_en con renglon y c y " de las " y VERDE_CLARO
+    c es numero_en con renglon y c y todas y VERDE_CLARO
+    texto_en con renglon y c y " autoridades de Tor" y VERDE_CLARO
+    renglon es renglon mas 1
+    devuelve 0
+fin
+
 funcion di_el_fallo con cual
     limpia_desde con AVISO
     que_digo es "Lo que llega no se entiende. Cuelgo."
@@ -388,6 +651,12 @@ funcion di_el_fallo con cual
         que_digo es "No me fío: su certificado ha caducado. Cuelgo."
     si no si cual es RELOJ_ATRASADO
         que_digo es "El reloj de este ordenador va atrasado. Cuelgo."
+    si no si cual es NO_LO_TIENE
+        que_digo es "No me da el mapa. Prueba con otro."
+    si no si cual es FALTAN_FIRMAS
+        que_digo es "No me fío: a ese mapa le faltan firmas. Cuelgo."
+    si no si cual es MAPA_VIEJO
+        que_digo es "No me fío: me da un mapa viejo. Cuelgo."
     fin
     texto_en con AVISO y 2 y que_digo y ROJO_CLARO
     texto_en con RENGLONES y 2 y "Intro para probar con otro." y GRIS_OSCURO
@@ -411,15 +680,22 @@ funcion llama_a_uno
         hecho_esto con "Va cifrado"
         hecho es presentate
     fin
+    si hecho es mayor o igual que 0
+        hecho es abre_el_circuito
+    fin
+    si hecho es mayor o igual que 0
+        hecho es baja_el_mapa
+    fin
     llama_al_sistema con CIERRA_TCP
     borra_tls con casa
+    borra_circuito con circuito
     si hecho es menor que 0
         di_el_fallo con hecho
         devuelve nada
     fin
-    limpia_desde con AVISO menos 1
-    texto_en con AVISO menos 1 y 2 y "Esto es la puerta, y aún no te esconde: él ve tu dirección." y AMARILLO
-    texto_en con AVISO y 2 y "Para eso hacen falta tres repetidores en fila. He colgado." y AMARILLO
+    limpia_desde con AVISO
+    texto_en con AVISO y 2 y "Aún no te esconde: él ve tu dirección, y el circuito" y AMARILLO
+    texto_en con AVISO mas 1 y 2 y "tiene un repetidor y hacen falta tres. He colgado." y AMARILLO
     texto_en con RENGLONES y 2 y "Intro para probar con otro." y GRIS_OSCURO
 fin
 

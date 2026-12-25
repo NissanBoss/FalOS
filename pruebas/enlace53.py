@@ -174,7 +174,7 @@ def celdas_que_salen(tira):
                 return salen + [1102]
         if j + mide > len(tira):
             return salen + ["fin"]
-        if any(tira[i:i + ancho]):
+        if any(tira[i:i + ancho]) or orden in (3, 4, 6):
             return salen + [1102]
         if orden == 7:
             sabe = {int.from_bytes(tira[k:k + 2], "big") for k in range(j, j + mide, 2)} & {4, 5}
