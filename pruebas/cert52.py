@@ -137,6 +137,19 @@ def etiqueta(secreto, nombre, cuantos):
     return cuenta.finalize()[:cuantos]
 
 
+def la_suya(cabecera, cuerpo):
+    with open(LLAVES) as llaves:
+        secretos = [bytes.fromhex(r.split()[2]) for r in llaves if r.startswith("SERVER_HANDSHAKE_TRAFFIC_SECRET")]
+    for secreto in reversed(secretos):
+        caja, iv = ChaCha20Poly1305(etiqueta(secreto, b"key", 32)), etiqueta(secreto, b"iv", 12)
+        try:
+            caja.decrypt(iv, cuerpo, cabecera)
+            return caja, int.from_bytes(iv, "big")
+        except InvalidTag:
+            pass
+    raise EOFError
+
+
 tocadas = []
 
 
@@ -157,10 +170,7 @@ def cambia_la_firma():
                     cuerpo = lee(servidor, int.from_bytes(cabecera[3:], "big"))
                     if cabecera[0] == 23:
                         if caja is None:
-                            secreto = bytes.fromhex([r.split()[2] for r in open(LLAVES)
-                                                     if r.startswith("SERVER_HANDSHAKE_TRAFFIC_SECRET")][-1])
-                            caja = ChaCha20Poly1305(etiqueta(secreto, b"key", 32))
-                            iv = int.from_bytes(etiqueta(secreto, b"iv", 12), "big")
+                            caja, iv = la_suya(cabecera, cuerpo)
                         try:
                             nonce = (iv ^ vez).to_bytes(12, "big")
                             claro = bytearray(caja.decrypt(nonce, cuerpo, cabecera))
