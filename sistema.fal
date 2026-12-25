@@ -35,6 +35,7 @@ color es GRIS
 a_medias es 0
 hay_graficos es falso
 pantalla_sucia es falso
+pintando es falso
 aviso_disco_hasta es 0
 disco_lo_usa es 0
 aviso_red_hasta es 0
@@ -81,7 +82,8 @@ funcion ensucia
 fin
 
 funcion pon_letra con codigo
-    comparte columna
+    comparte columna y pintando
+    pintando es verdadero
     si codigo es 10
         baja
     si no
@@ -91,6 +93,7 @@ funcion pon_letra con codigo
             baja
         fin
     fin
+    pintando es falso
 fin
 
 funcion baja
@@ -3365,6 +3368,9 @@ fin
 funcion se_puede_correr con t
     si t es CONSOLA
         devuelve no esperando o entra no es igual a sale o hay_cerradas o hay_orden o hay_encargos o hay_cortes o falta_codigo o disco_listo o red_lista o pen_listo o (despierta_consola_en no es igual a 0 y tics es mayor o igual que despierta_consola_en)
+    fin
+    si t es TAREA_CONSOLA y pintando
+        devuelve falso
     fin
     si (elemento t de estados_tarea) es DORMIDA y tics es mayor o igual que elemento t de hora_de_despertar
         elemento t de estados_tarea es EN_MARCHA

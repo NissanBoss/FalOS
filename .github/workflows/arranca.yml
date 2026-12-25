@@ -74,6 +74,11 @@ jobs:
           fi
           grep -q "pantalla lista" serie.txt
 
+      - name: Teclear mientras el núcleo sube la pantalla no lo tumba
+        if: matrix.grupo == 'nucleo'
+        run: |
+          timeout 300 python3 pruebas/cursor54.py
+
       - name: Programas que intentan lo que no deben
         if: matrix.grupo == 'nucleo'
         run: |

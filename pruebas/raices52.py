@@ -1,4 +1,4 @@
-import base64, datetime, hashlib, re, sys, unicodedata, urllib.request
+import base64, datetime, hashlib, re, sys, time, unicodedata, urllib.request
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 
@@ -41,8 +41,19 @@ def anota(papel):
     return se_llama(papel) + "|" + base64.b64encode(ficha + letras).decode()
 
 
+def baja(donde):
+    for espera in (5, 20, 0):
+        try:
+            return urllib.request.urlopen(donde, timeout=60).read()
+        except OSError as fallo:
+            if not espera:
+                raise
+            print("reintento: %s" % fallo)
+            time.sleep(espera)
+
+
 def de_mozilla():
-    texto = urllib.request.urlopen(LISTA, timeout=120).read().decode()
+    texto = baja(LISTA).decode()
     papeles, fiables = {}, set()
     for trozo in re.split(r"\n(?=CKA_CLASS )", texto):
         quien = en_octal(trozo, "CKA_ISSUER"), en_octal(trozo, "CKA_SERIAL_NUMBER")

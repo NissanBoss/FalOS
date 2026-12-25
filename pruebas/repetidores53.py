@@ -1,4 +1,4 @@
-import base64, datetime, hashlib, re, sys, urllib.request
+import base64, datetime, hashlib, re, sys, time, urllib.request
 
 from cryptography.hazmat.primitives import serialization
 
@@ -13,8 +13,19 @@ def baja(donde):
     return urllib.request.urlopen(donde, timeout=60).read().decode("ascii", "replace")
 
 
+def de_github(donde):
+    for espera in (5, 20, 0):
+        try:
+            return baja(donde)
+        except OSError as fallo:
+            if not espera:
+                raise
+            print("reintento: %s" % fallo)
+            time.sleep(espera)
+
+
 def los_de_tor():
-    vistos = re.findall(r'"([\d.]+) orport=(\d+) id=([0-9A-F]{40})"\n(?:" ipv6=.*\n)?/\* nickname=(\w+)', baja(LISTA))
+    vistos = re.findall(r'"([\d.]+) orport=(\d+) id=([0-9A-F]{40})"\n(?:" ipv6=.*\n)?/\* nickname=(\w+)', de_github(LISTA))
     return {huella: (nombre, ip, puerto) for ip, puerto, huella, nombre in vistos}
 
 
@@ -32,7 +43,6 @@ def fichas(huellas):
 
 
 def firmada_por(ficha):
-    # El mapa llega sin cifrar: vale porque cada repetidor firma su ficha y la huella de esa llave está en la lista de Tor.
     pem = re.search(r"^signing-key\n(-----BEGIN.*?-----END RSA PUBLIC KEY-----)", ficha, re.S | re.M)[1]
     llave = serialization.load_pem_public_key(pem.encode())
     cuenta = llave.public_numbers()
@@ -74,7 +84,7 @@ if __name__ == "__main__":
     print("%d repetidores, todos de los %d que trae Tor de fábrica" % (len(apuntados), len(de_tor)))
     with open("comun/autoridades.txt", encoding="ascii") as archivo:
         apuntadas = archivo.read()
-    de_fabrica = sorted(re.findall(r'"(\w+) orport=\d+[^"]*"\s+"v3ident=([0-9A-F]{40}) ', baja(FIRMANTES)))
+    de_fabrica = sorted(re.findall(r'"(\w+) orport=\d+[^"]*"\s+"v3ident=([0-9A-F]{40}) ', de_github(FIRMANTES)))
     if apuntadas != "".join("%s %s\n" % una for una in de_fabrica):
         sys.exit("las autoridades no son las de Tor: %r" % de_fabrica)
     print("y las %d autoridades que firman el mapa" % len(de_fabrica))

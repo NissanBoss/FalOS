@@ -118,7 +118,6 @@ subido = o.subido()
 o.exige(subido is not None, "al cerrar la ventana no vuelve el dibujo")
 o.exige(subido > 0, "la consola ha subido y el dibujo no")
 
-# El renglon cruza el dibujo, y las casillas del dibujo no son letras.
 renglon = "La letra y el cernícalo los pinta, píxel a píxel,"
 o.lleva(6, (5 - subido) * 24 + 12)
 o.pide("mouse_button 1", 0.3)
