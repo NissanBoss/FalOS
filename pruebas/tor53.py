@@ -131,7 +131,8 @@ def prueba(o, visitas):
                 o.llama(vez, frase)
                 print("%s, %s: %s" % (o.nombre, que, frase))
             o.fuera()
-        except SystemExit as fallo:
+        except (SystemExit, Exception) as fallo:
+            o.qemu.kill()
             fallos.append(fallo)
     hilo = threading.Thread(target=tarea)
     hilo.start()

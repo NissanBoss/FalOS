@@ -228,7 +228,8 @@ def prueba(o, *visitas):
                 o.visita("10.0.2.2:%d" % puerto, frase, renglon)
                 print("%s, puerto %d: %s" % (o.nombre, puerto, frase))
             o.fuera()
-        except SystemExit as fallo:
+        except (SystemExit, Exception) as fallo:
+            o.qemu.kill()
             fallos.append(fallo)
     return tarea
 

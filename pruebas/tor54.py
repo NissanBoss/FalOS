@@ -107,7 +107,8 @@ def prueba(o, visitas):
                 if clave in memoria or palabras in memoria:
                     o.falla("una clave del circuito sigue en la memoria")
         o.fuera()
-    except SystemExit as fallo:
+    except (SystemExit, Exception) as fallo:
+        o.qemu.kill()
         fallos.append(fallo)
 
 
