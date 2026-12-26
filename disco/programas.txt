@@ -7,7 +7,7 @@
   curioso     quiere saber el secreto de la caja
   busca       pregunta al DNS dónde está fal-lang.org, si le dejas
   web         abre páginas de texto, también las cifradas
-  tor         baja el mapa de Tor de un repetidor y mira quién lo firma
+  tor         hace un circuito por tres repetidores de la red Tor
   fal         escribe un programa en Fal y lo compila aquí mismo
 
   apaga       intenta apagar el ordenador

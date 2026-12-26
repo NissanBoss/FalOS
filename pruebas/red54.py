@@ -8,7 +8,8 @@ from repetidor53 import Ordenador, disco_con, lista_de_verdad, renglon
 
 CARPETA = os.path.abspath("red54_datos")
 EN_PEM = serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption()
-Ordenador.BIEN = "Tengo el mapa", "Lo firman"
+TRES = "Tu circuito de Tor, con tres repetidores"
+Ordenador.BIEN = TRES, "Elegidos de 3."
 
 
 def guarda(donde, contenido):
@@ -17,7 +18,10 @@ def guarda(donde, contenido):
 
 
 class Tor:
-    """Un Tor de verdad que hace de autoridad en una red de tres, sin salir de este ordenador."""
+    """Un Tor de verdad que hace de autoridad y de repetidor en una red de tres, sin salir de este ordenador.
+
+    Cada uno en su propia 127.x: FalOS no pone en el mismo circuito a dos de la misma red.
+    """
 
     def __init__(self, i):
         self.i, self.autoridad = i, Autoridad("aut%d" % i)
@@ -32,7 +36,8 @@ class Tor:
         guarda(os.path.join(llaves, "authority_certificate"), self.autoridad.certificado().encode())
 
     def renglon(self):
-        return "DirAuthority aut%d orport=%d no-v2 v3ident=%s 127.0.0.1:%d %s\n" % (self.i, self.puerto, self.autoridad.huella, self.directorio, self.huella)
+        return "DirAuthority aut%d orport=%d no-v2 v3ident=%s 127.%d.0.1:%d %s\n" % (
+            self.i, self.puerto, self.autoridad.huella, self.i, self.directorio, self.huella)
 
     def arranca(self, todas):
         ajustes = os.path.join(self.carpeta, "torrc")
@@ -40,13 +45,14 @@ class Tor:
             f.write("""DataDirectory %s
 TestingTorNetwork 1
 Nickname aut%d
-Address 127.0.0.1
-ORPort 127.0.0.1:%d IPv4Only
-DirPort 127.0.0.1:%d IPv4Only
+Address 127.%d.0.1
+ORPort 127.%d.0.1:%d IPv4Only
+ORPort 127.0.0.1:%d IPv4Only NoAdvertise
+DirPort 127.%d.0.1:%d IPv4Only
 SocksPort 0
 AssumeReachable 1
 ExitRelay 1
-ExitPolicy accept *:80
+ExitPolicy accept *:443
 ContactInfo nadie
 AuthoritativeDirectory 1
 V3AuthoritativeDirectory 1
@@ -59,12 +65,15 @@ TestingV3AuthInitialDistDelay 4
 TestingDirAuthVoteGuard *
 TestingDirAuthVoteExit *
 Log notice file %s
-%s""" % (self.carpeta.replace("\\", "/"), self.i, self.puerto, self.directorio, self.carpeta.replace("\\", "/") + "/dice.txt", todas))
+%s""" % (self.carpeta.replace("\\", "/"), self.i, self.i, self.i, self.puerto, self.puerto, self.i, self.directorio, self.carpeta.replace("\\", "/") + "/dice.txt", todas))
         self.proceso = subprocess.Popen([os.environ.get("TOR", "tor"), "-f", ajustes, "--defaults-torrc", os.devnull], stdout=subprocess.DEVNULL)
 
     def eterna(self):
         with open(os.path.join(self.carpeta, "fingerprint-ed25519")) as f:
             return base64.b64decode(f.read().split()[1] + "=")
+
+    def en_mi_lista(self):
+        return renglon("aut%d" % self.i, self.puerto, self.eterna(), bytes.fromhex(self.huella))
 
     def mapa(self):
         donde = os.path.join(self.carpeta, "cached-microdesc-consensus")
@@ -92,14 +101,14 @@ try:
     print("tres Tor de verdad han votado su mapa")
     suyas = [tor.autoridad for tor in red]
     with lista_de_verdad():
-        disco_con(renglon("aut1", red[0].puerto, red[0].eterna()), "red54_a.img", lista_de(suyas))
-        disco_con(renglon("aut2", red[1].puerto, red[1].eterna()), "red54_b.img", lista_de(suyas + extranas))
+        disco_con(red[0].en_mi_lista(), "red54_a.img", lista_de(suyas))
+        disco_con(red[1].en_mi_lista(), "red54_b.img", lista_de(suyas + extranas))
     buena, desconfiada = Ordenador("red54_a"), Ordenador("red54_b")
     for ordenador in (buena, desconfiada):
         ordenador.arranca()
-    buena.llama(1, "Tengo el mapa: 3 repetidores, 3 con salida")
+    buena.llama(1, TRES)
     desconfiada.llama(1, "a ese mapa le faltan firmas.")
-    buena.llama(2, "Lo firman 3 de las 3 autoridades de Tor")
+    buena.llama(2, "Elegidos de 3. El mapa lo firman 3 de 3 autoridades.")
     for ordenador in (buena, desconfiada):
         ordenador.fuera()
 finally:

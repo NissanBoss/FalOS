@@ -1,0 +1,91 @@
+funcion pega_letras con destino y desde y texto
+    para cada letra en texto
+        elemento desde de destino es letra
+        desde es desde mas 1
+    fin
+    devuelve desde
+fin
+
+funcion marca_ntor con zona y cola
+    marca es region con zona mas 4800 y 40
+    i es pega_letras con marca y 1 y "ntor-curve25519-sha256-1"
+    i es pega_letras con marca y i y cola
+    devuelve region con zona mas 4800 y i menos 1
+fin
+
+funcion publica_ntor con zona
+    devuelve region con zona mas 4128 y 32
+fin
+
+funcion empieza_ntor con zona y huella y llave
+    nueve es region con zona mas 4352 y 32
+    para cada i desde 1 hasta 32
+        elemento i de nueve es 0
+    fin
+    elemento 1 de nueve es 9
+    copia_region con (region con zona mas 4160 y 32) y 1 y llave y 1 y 32
+    copia_region con (region con zona mas 4192 y 20) y 1 y huella y 1 y 20
+    x25519 con zona y (region con zona mas 4096 y 32) y nueve y (publica_ntor con zona)
+fin
+
+funcion acaba_ntor con zona y bytes y desde y claves
+    secreta es region con zona mas 4096 y 32
+    mia es publica_ntor con zona
+    llave es region con zona mas 4160 y 32
+    huella es region con zona mas 4192 y 20
+    suya es region con zona mas 4224 y 32
+    entrada es region con zona mas 4352 y 256
+    semilla es region con zona mas 4608 y 32
+    prueba es region con zona mas 4640 y 32
+    copia_region con suya y 1 y bytes y desde y 32
+    bien es x25519 con zona y secreta y suya y (region con zona mas 4352 y 32)
+    bien es (x25519 con zona y secreta y llave y (region con zona mas 4384 y 32)) y bien
+    copia_region con entrada y 65 y huella y 1 y 20
+    copia_region con entrada y 85 y llave y 1 y 32
+    copia_region con entrada y 117 y mia y 1 y 32
+    copia_region con entrada y 149 y suya y 1 y 32
+    pega_letras con entrada y 181 y "ntor-curve25519-sha256-1"
+    hmac_sha256 con zona mas 2048 y (marca_ntor con zona y ":key_extract") y entrada y 204 y semilla
+    hmac_sha256 con zona mas 2048 y (marca_ntor con zona y ":verify") y entrada y 204 y prueba
+    copia_region con entrada y 1 y prueba y 1 y 32
+    copia_region con entrada y 33 y huella y 1 y 20
+    copia_region con entrada y 53 y llave y 1 y 32
+    copia_region con entrada y 85 y suya y 1 y 32
+    copia_region con entrada y 117 y mia y 1 y 32
+    i es pega_letras con entrada y 149 y "ntor-curve25519-sha256-1"
+    pega_letras con entrada y i y "Server"
+    hmac_sha256 con zona mas 2048 y (marca_ntor con zona y ":mac") y entrada y 178 y prueba
+    bien es (mismas_letras con prueba y 1 y bytes y desde mas 32 y 32) y bien
+    estira_ntor con zona y semilla y claves
+    borra_ntor con zona
+    devuelve bien
+fin
+
+funcion borra_ntor con zona
+    limpio es region con zona y 612 y 8
+    para cada i desde 1 hasta 612
+        elemento i de limpio es 0
+    fin
+fin
+
+funcion estira_ntor con zona y semilla y claves
+    entrada es region con zona mas 4352 y 256
+    trozo es region con zona mas 4640 y 32
+    van es 0
+    vez es 1
+    i es 1
+    mientras van es menor que largo de claves
+        i es pega_letras con entrada y i y (marca_ntor con zona y ":key_expand")
+        elemento i de entrada es vez
+        hmac_sha256 con zona mas 2048 y semilla y entrada y i y trozo
+        n es 32
+        si n es mayor que (largo de claves) menos van
+            n es (largo de claves) menos van
+        fin
+        copia_region con claves y van mas 1 y trozo y 1 y n
+        copia_region con entrada y 1 y trozo y 1 y 32
+        van es van mas n
+        vez es vez mas 1
+        i es 33
+    fin
+fin

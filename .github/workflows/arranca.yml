@@ -1668,7 +1668,17 @@ jobs:
         run: |
           timeout 1500 /tmp/argon/bin/python pruebas/tor54.py
 
-      - name: Tres Tor de verdad votan un mapa y FalOS lo comprueba
+      - name: El sorteo de repetidores, sus fichas y las llaves de cada salto dan lo mismo que en Python
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/piezas55.py
+
+      - name: tor llega a tres repetidores que no se conocen, y cuelga si alguno miente
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 1500 /tmp/argon/bin/python pruebas/camino55.py
+
+      - name: Tres Tor de verdad votan un mapa y le hacen un circuito a FalOS
         if: matrix.grupo == 'tor'
         run: |
           timeout 900 /tmp/argon/bin/python pruebas/red54.py

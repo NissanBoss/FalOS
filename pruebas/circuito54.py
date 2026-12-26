@@ -6,27 +6,33 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from repetidor53 import HOY, celda
 
-DATOS, FIN, CONECTADO, SIGUE, DIRECTORIO = 2, 3, 4, 5, 13
-DE_RELE, CERRADO, PIDE, ABIERTO = 3, 4, 5, 6
+DATOS, FIN, CONECTADO, SIGUE, CORTADO, DIRECTORIO, ALARGA, ALARGADO = 2, 3, 4, 5, 9, 13, 14, 15
+DE_RELE, CERRADO, PIDE, ABIERTO, PRONTO = 3, 4, 5, 6, 9
 
 
 def sha1(*trozos):
     return hashlib.sha1(b"".join(trozos)).digest()
 
 
-class Circuito:
-    """El lado del repetidor: lo que Tor hace con un CREATE_FAST y con lo que viaja dentro."""
+class Salto:
+    def __init__(self, para_mi, para_el, clave_mia, clave_suya):
+        self.claves = clave_mia, clave_suya
+        self.va, self.vuelve = hashlib.sha1(para_el), hashlib.sha1(para_mi)
+        self.cifra, self.abre = (Cipher(algorithms.AES(clave), modes.CTR(bytes(16))).encryptor() for clave in (clave_suya, clave_mia))
 
-    def __init__(self, conexion, manera):
-        self.conexion, self.manera, self.guardado = conexion, manera, b""
+
+class Circuito:
+    """El lado de los repetidores: lo que Tor hace con un CREATE_FAST y con lo que viaja dentro."""
+
+    def __init__(self, conexion, manera, guardado=b""):
+        self.conexion, self.manera, self.guardado = conexion, manera, guardado
         self.cual, orden, cuerpo = self.lee()
         if orden != PIDE or not self.cual >> 31:
             raise AssertionError("no me pide un circuito: %d" % orden)
         suya, mia = cuerpo[:20], os.urandom(20)
         k = b"".join(sha1(suya, mia, bytes([i])) for i in range(5))
-        self.claves = k[60:76], k[76:92]
-        self.va, self.vuelve = hashlib.sha1(k[40:60]), hashlib.sha1(k[20:40])
-        self.cifra, self.abre = (Cipher(algorithms.AES(k[i:i + 16]), modes.CTR(bytes(16))).encryptor() for i in (76, 60))
+        self.saltos = [Salto(k[20:40], k[40:60], k[60:76], k[76:92])]
+        self.claves = list(self.saltos[0].claves)
         self.manda(ABIERTO, mia + (k[:20] if manera.get("huella", True) else bytes(20)))
         self.ultimos, self.enviadas, self.acuses = [], 0, 0
 
@@ -42,26 +48,38 @@ class Circuito:
     def manda(self, orden, cuerpo, cual=None):
         self.conexion.sendall((self.cual if cual is None else cual).to_bytes(4, "big") + celda(orden, cuerpo)[4:])
 
-    def manda_dentro(self, mando, corriente, datos=b"", mide=None, sello=None, cual=None):
+    def manda_dentro(self, mando, corriente, datos=b"", mide=None, sello=None, cual=None, quien=1, orden=DE_RELE):
+        salto = self.saltos[quien - 1]
         cuerpo = bytes([mando, 0, 0]) + corriente.to_bytes(2, "big") + bytes(4) + (len(datos) if mide is None else mide).to_bytes(2, "big") + datos
         cuerpo = cuerpo.ljust(509, b"\0")
-        self.va.update(cuerpo)
-        huella = self.va.digest()
+        salto.va.update(cuerpo)
+        huella = salto.va.digest()
         if mando == DATOS:
             self.enviadas += 1
             if self.enviadas % 100 == 0:
                 self.ultimos.append(huella)
-        self.manda(DE_RELE, self.cifra.update(cuerpo[:5] + (sello or huella[:4]) + cuerpo[9:]), cual)
+        cuerpo = cuerpo[:5] + (sello or huella[:4]) + cuerpo[9:]
+        for salto in self.saltos[quien - 1::-1]:
+            cuerpo = salto.cifra.update(cuerpo)
+        self.manda(orden, cuerpo, cual)
 
     def recibe_dentro(self):
         cual, orden, cuerpo = self.lee()
-        if cual != self.cual or orden != DE_RELE:
+        if cual != self.cual or orden not in (DE_RELE, PRONTO):
             raise AssertionError("esto no va por el circuito: %d" % orden)
-        cuerpo = self.abre.update(cuerpo)
-        self.vuelve.update(cuerpo[:5] + bytes(4) + cuerpo[9:])
-        mide = int.from_bytes(cuerpo[9:11], "big")
-        if cuerpo[1:3] != b"\0\0" or cuerpo[5:9] != self.vuelve.digest()[:4] or mide > 498:
+        for self.para, salto in enumerate(self.saltos, 1):
+            cuerpo = salto.abre.update(cuerpo)
+            if cuerpo[1:3] == b"\0\0":
+                probada = salto.vuelve.copy()
+                probada.update(cuerpo[:5] + bytes(4) + cuerpo[9:])
+                if probada.digest()[:4] == cuerpo[5:9]:
+                    salto.vuelve = probada
+                    break
+        else:
             raise AssertionError("la celda no cuadra")
+        mide = int.from_bytes(cuerpo[9:11], "big")
+        if mide > 498 or (orden == PRONTO) != (cuerpo[0] == ALARGA):
+            raise AssertionError("la celda no va como debe")
         return cuerpo[0], int.from_bytes(cuerpo[3:5], "big"), cuerpo[11:11 + mide]
 
     def acuse(self):
@@ -84,11 +102,18 @@ class Circuito:
         for _ in paginas:
             corriente, _ = self.espera_mando(DIRECTORIO)
             self.manda_dentro(CONECTADO, corriente)
-            otra, datos = self.espera_mando(DATOS)
+            datos = b""
+            while not datos.endswith(b"\r\n\r\n"):
+                otra, trozo = self.espera_mando(DATOS)
+                datos += trozo
             pagina = datos.decode()
             if otra != corriente or not pagina.startswith("GET ") or not pagina.endswith(" HTTP/1.0\r\n\r\n"):
                 raise AssertionError("no entiendo lo que pide: %r" % datos)
-            self.contesta(corriente, paginas[pagina.split()[1]])
+            pagina = pagina.split()[1]
+            if pagina in paginas:
+                self.contesta(corriente, paginas[pagina])
+            else:
+                self.contesta(corriente, paginas["/tor/micro/d/"](pagina))
 
     def contesta(self, corriente, respuesta):
         if isinstance(respuesta, bytes):
@@ -148,14 +173,15 @@ class Autoridad:
         return "directory-signature sha256 %s %s\n%s" % (quien or self.huella, sha1(en_der(llave)).hex().upper(), en_pem("SIGNATURE", firma(llave, huella)))
 
 
-def mapa(repetidores=40, desde=HOY, hasta=HOY, clase="consensus", cabeza="network-status-version 3 microdesc"):
+def mapa(repetidores=40, desde=HOY, hasta=HOY, clase="consensus", cabeza="network-status-version 3 microdesc", vecinos=(), pesos="Wbd=0 Wbe=0"):
     lineas = [cabeza, "vote-status " + clase, "consensus-method 38", "valid-after " + fecha(desde, "09:00:00"), "fresh-until " + fecha(desde, "10:00:00"),
               "valid-until " + fecha(hasta, "12:00:00"), "voting-delay 300 300", "params " + " ".join("Param%d=%d" % (i, i) for i in range(150))]
     for i in range(repetidores):
         marcas = ["BadExit Exit Fast Running Valid", "Exit Fast Guard Running Valid", "Fast Guard Running Valid", "Running Valid"][i % 4]
         lineas += ["r repetidor%d %s 2038-01-01 00:00:00 10.0.%d.%d 9001 0" % (i, base64.b64encode(os.urandom(20)).decode()[:27], i // 250, i % 250),
                    "m " + base64.b64encode(os.urandom(32)).decode()[:43], "s " + marcas, "v Tor 0.4.9.18", "pr Cons=1-2 Desc=1-4", "w Bandwidth=%d" % (i * 37)]
-    return "\n".join(lineas + ["directory-footer", "bandwidth-weights Wbd=0 Wbe=0"]) + "\n"
+    lineas += [vecino.en_el_mapa() for vecino in vecinos]
+    return "\n".join(lineas + ["directory-footer", "bandwidth-weights " + pesos]) + "\n"
 
 
 def lista_de(autoridades):

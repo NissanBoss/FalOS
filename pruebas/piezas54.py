@@ -21,6 +21,7 @@ usa "comun/sha1.fal"
 usa "comun/aes.fal"
 usa "comun/infla.fal"
 usa "comun/mapa.fal"
+usa "comun/tabla.fal"
 
 base es final_del_nucleo mas 4096
 base es base menos base resto 4096
@@ -127,7 +128,7 @@ funcion a_trozos con cual y desde y mide y trozo
 fin
 
 funcion juzga con desde y mide y llaves y trozo
-    empieza_mapa con base
+    empieza_mapa con base y base mas 2097152
     hecho es a_trozos con 1 y desde y mide y trozo
     si hecho es mayor o igual que 0 y no (mapa_entero con base)
         hecho es 0 menos 102

@@ -1,5 +1,5 @@
 funcion cuentas_mapa con mapa
-    devuelve region con mapa y 24 y 8
+    devuelve region con mapa y 25 y 8
 fin
 
 funcion linea_mapa con mapa
@@ -14,10 +14,14 @@ funcion hueco_64 con mapa y cual
     devuelve region con mapa mas 14848 mas cual por 640 y 600
 fin
 
-funcion empieza_mapa con mapa
+funcion empieza_mapa con mapa y tabla
     cuentas es cuentas_mapa con mapa
     para cada i desde 1 hasta 24
         elemento i de cuentas es 0
+    fin
+    elemento 25 de cuentas es tabla
+    para cada i desde 1 hasta 8
+        elemento i de (cifras_de con tabla y 0) es 10000
     fin
     empieza_sha con mapa mas 18176
 fin
@@ -27,6 +31,11 @@ funcion empieza_respuesta con mapa
     para cada i desde 1 hasta 4
         elemento i de cuentas es 0
     fin
+    elemento 1 de (te_ve_como con mapa) es 0
+fin
+
+funcion te_ve_como con mapa
+    devuelve region con mapa mas 464 y 46
 fin
 
 funcion corta_linea con mapa y bytes y desde y hasta
@@ -214,10 +223,30 @@ funcion lee_cabecera con mapa y bytes y desde y hasta
             si no si (elemento 1 de cuentas) es menor o igual que 2
                 elemento 4 de cuentas es 1
                 devuelve desde
+            si no si empieza_por con mapa y "X-Your-Address-Is: "
+                apunta_como_te_ve con mapa
             fin
         fin
     fin
     devuelve desde
+fin
+
+funcion apunta_como_te_ve con mapa
+    linea es linea_mapa con mapa
+    sitio es te_ve_como con mapa
+    i es 20
+    mientras (elemento i de linea) es mayor que 32
+        letra es elemento i de linea
+        si letra es mayor que 96
+            letra es letra menos 32
+        fin
+        si i es mayor que 64 o no ((letra es mayor o igual que 46 y letra es menor o igual que 58) o (letra es mayor o igual que 65 y letra es menor o igual que 70) o letra es 91 o letra es 93)
+            devuelve nada
+        fin
+        elemento i menos 18 de sitio es elemento i de linea
+        i es i mas 1
+    fin
+    elemento 1 de sitio es i menos 20
 fin
 
 funcion ya_hay_cuerpo con mapa
@@ -273,17 +302,35 @@ funcion linea_firmada con mapa
         elemento 5 de cuentas es 3
         elemento 6 de cuentas es (elemento 6 de cuentas) mas 1
         elemento 11 de cuentas es 1
+        devuelve apunta_repetidor con linea y (elemento 25 de cuentas) y (elemento 6 de cuentas)
+    si no si fase es 3 y empieza_por con mapa y "m "
+        devuelve apunta_ficha con linea y (elemento 1 de cuentas) y (elemento 25 de cuentas) y (elemento 6 de cuentas)
+    si no si fase es 3 y empieza_por con mapa y "w "
+        ancho es valor_de con mapa y " Bandwidth="
+        si ancho es menor que 0
+            devuelve 0 menos 102
+        fin
+        elemento 2 de (cifras_de con (elemento 25 de cuentas) y (elemento 6 de cuentas)) es ancho
+    si no si fase es 3 y empieza_por con mapa y "bandwidth-weights "
+        devuelve apunta_pesos con mapa y (elemento 25 de cuentas)
     si no si empieza_por con mapa y "s "
         si (elemento 11 de cuentas) es 0
             devuelve 0 menos 102
         fin
         elemento 11 de cuentas es 0
+        marcas es 0
+        si (tiene_la_palabra con mapa y "Running") y (tiene_la_palabra con mapa y "Valid") y (tiene_la_palabra con mapa y "Fast")
+            marcas es 4
+        fin
         si tiene_la_palabra con mapa y "Guard"
+            marcas es marcas mas 2
             elemento 7 de cuentas es (elemento 7 de cuentas) mas 1
         fin
         si (tiene_la_palabra con mapa y "Exit") y no (tiene_la_palabra con mapa y "BadExit")
+            marcas es marcas mas 1
             elemento 8 de cuentas es (elemento 8 de cuentas) mas 1
         fin
+        elemento 1 de (cifras_de con (elemento 25 de cuentas) y (elemento 6 de cuentas)) es marcas
     si no si fase es 2 y empieza_por con mapa y "valid-"
         cual es 0
         si empieza_por con mapa y "valid-after "

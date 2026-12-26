@@ -1,0 +1,179 @@
+funcion cifras_de con tabla y k
+    devuelve region con tabla mas k por 96 y 8 y 8
+fin
+
+funcion huella_de con tabla y k
+    devuelve region con tabla mas k por 96 mas 24 y 20
+fin
+
+funcion ficha_de_tabla con tabla y k
+    devuelve region con tabla mas k por 96 mas 44 y 32
+fin
+
+funcion nombre_de con tabla y k
+    devuelve region con tabla mas k por 96 mas 76 y 20
+fin
+
+funcion numero_escrito con linea y desde
+    n es 0
+    i es desde
+    mientras i es menor que desde mas 10 y (elemento i de linea) es mayor o igual que 48 y (elemento i de linea) es menor o igual que 57
+        n es n por 10 mas (elemento i de linea) menos 48
+        i es i mas 1
+    fin
+    si i es desde
+        devuelve 0 menos 1
+    fin
+    devuelve n
+fin
+
+funcion hasta_el con letra y linea y desde
+    i es desde
+    mientras (elemento i de linea) no es igual a letra
+        si (elemento i de linea) es 10
+            devuelve 0
+        fin
+        i es i mas 1
+    fin
+    devuelve i mas 1
+fin
+
+funcion ip_escrita con linea y desde
+    ip es 0
+    i es desde
+    para cada k desde 1 hasta 4
+        trozo es numero_escrito con linea y i
+        si trozo es menor que 0 o trozo es mayor que 255
+            devuelve 0 menos 1
+        fin
+        ip es ip por 256 mas trozo
+        si k es menor que 4
+            i es hasta_el con 46 y linea y i
+            si i es 0
+                devuelve 0 menos 1
+            fin
+        fin
+    fin
+    devuelve ip
+fin
+
+funcion apunta_repetidor con linea y tabla y k
+    si k es mayor que 15000
+        devuelve 0 menos 102
+    fin
+    cifras es cifras_de con tabla y k
+    para cada i desde 1 hasta 3
+        elemento i de cifras es 0
+    fin
+    ficha es ficha_de_tabla con tabla y k
+    para cada i desde 1 hasta 32
+        elemento i de ficha es 0
+    fin
+    nombre es nombre_de con tabla y k
+    para cada i desde 1 hasta 20
+        elemento i de nombre es 0
+    fin
+    i es 3
+    mientras (elemento i de linea) es mayor que 32
+        si i es mayor que 21 o (elemento i de linea) es mayor que 126
+            devuelve 0 menos 102
+        fin
+        elemento i menos 2 de nombre es elemento i de linea
+        i es i mas 1
+    fin
+    si (elemento i de linea) no es igual a 32 o i es 3
+        devuelve 0 menos 102
+    fin
+    si no (en_64_bien con linea y i mas 1 y 27) o (elemento i mas 28 de linea) no es igual a 32
+        devuelve 0 menos 102
+    fin
+    de_64 con (huella_de con tabla y k) y linea y i mas 1
+    i es i mas 28
+    repite 3 veces
+        si i es mayor que 0
+            i es hasta_el con 32 y linea y i
+        fin
+    fin
+    si i es 0
+        devuelve 0 menos 102
+    fin
+    ip es ip_escrita con linea y i
+    i es hasta_el con 32 y linea y i
+    si ip es menor que 0 o i es 0
+        devuelve 0 menos 102
+    fin
+    puerto es numero_escrito con linea y i
+    si puerto es menor que 1 o puerto es mayor que 65535
+        devuelve 0 menos 102
+    fin
+    elemento 3 de cifras es ip por 65536 mas puerto
+    devuelve 0
+fin
+
+funcion en_64_bien con linea y desde y cuantas
+    para cada i desde desde hasta desde mas cuantas menos 1
+        si no (es_de_64 con (elemento i de linea))
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion apunta_ficha con linea y mide y tabla y k
+    si mide no es igual a 46 o k es 0
+        devuelve 0 menos 102
+    fin
+    si no (en_64_bien con linea y 3 y 43)
+        devuelve 0 menos 102
+    fin
+    de_64 con (ficha_de_tabla con tabla y k) y linea y 3
+    devuelve 0
+fin
+
+funcion valor_de con mapa y texto
+    linea es linea_mapa con mapa
+    i es 0
+    mientras i mas largo de texto es menor que elemento 1 de (cuentas_mapa con mapa)
+        i es i mas 1
+        k es 1
+        mientras k es menor o igual que largo de texto y (elemento i mas k menos 1 de linea) es (elemento k de texto)
+            k es k mas 1
+        fin
+        si k es mayor que largo de texto
+            devuelve numero_escrito con linea y i mas largo de texto
+        fin
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion nombre_del_peso con i
+    si i es 1
+        devuelve " Wmm="
+    si no si i es 2
+        devuelve " Wme="
+    si no si i es 3
+        devuelve " Wmg="
+    si no si i es 4
+        devuelve " Wmd="
+    si no si i es 5
+        devuelve " Wem="
+    si no si i es 6
+        devuelve " Wee="
+    si no si i es 7
+        devuelve " Weg="
+    fin
+    devuelve " Wed="
+fin
+
+funcion apunta_pesos con mapa y tabla
+    pesos es cifras_de con tabla y 0
+    para cada i desde 1 hasta 8
+        peso es valor_de con mapa y (nombre_del_peso con i)
+        si peso es mayor que 10000
+            devuelve 0 menos 102
+        si no si peso es mayor o igual que 0
+            elemento i de pesos es peso
+        fin
+    fin
+    devuelve 0
+fin

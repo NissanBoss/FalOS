@@ -732,10 +732,11 @@ ha caducado, caduca hoy, o no lo firma ninguna de ellas, corta sin pedir la pág
 hay forma de seguir adelante. Para las fechas, FalOS le dice a `web` qué día es, pero
 no la hora.
 
-`tor` empieza a entrar en la red Tor. Elige al azar uno de los 183 repetidores que
-trae apuntados, se conecta si le dejas, comprueba que es él, abren un circuito y por
-ahí se baja el mapa de la red. Todavía **no te esconde**: el circuito tiene un
-repetidor, que ve tu dirección, y hacen falta tres. Por eso cuelga ahí, y lo dice.
+`tor` hace un circuito por la red Tor. Elige al azar uno de los 183 repetidores que
+trae apuntados, se conecta si le dejas, comprueba que es él y por ahí se baja el mapa
+de la red. De ese mapa saca otros dos y alarga el circuito hasta tres: el primero sabe
+quién eres, el tercero adónde vas, y ninguno las dos cosas. Todavía **no te esconde al
+navegar**: `web` no pasa por ahí. `tor` enseña el camino, lo dice y cuelga.
 
 ```
 lanza tor
@@ -743,7 +744,7 @@ teclado 1
 deja 1
 ```
 
-![tor abre un circuito con un repetidor de verdad, baja el mapa con 9986 repetidores, comprueba que lo firman las 9 autoridades y avisa de que aún no esconde nada](capturas/dia-54.png)
+![tor con un circuito de tres repetidores de verdad, lo que sabe cada uno, y el tercero viéndonos llegar desde la dirección del segundo](capturas/dia-55.png)
 
 La lista es la de [los repetidores de
 arranque](https://gitlab.torproject.org/tpo/core/tor/-/blob/main/src/app/config/fallback_dirs.inc)
@@ -755,6 +756,11 @@ El mapa no vale por quien lo da, sino por quien lo firma. Tor tiene nueve autori
 que son las de [comun/autoridades.txt](comun/autoridades.txt), y `tor` pide la firma de
 cinco. Si no llega, si han cambiado una letra o si es de anteayer, cuelga y dice
 por qué. Como el TLS, todo vive en su caja y sin permisos.
+
+Los otros dos salen por sorteo, con los pesos del mapa, y nunca hay dos de la misma
+familia ni de la misma red. Sus datos hay que pedírselos al primero, así que `tor` pide
+los de hasta 64 repetidores a la vez y no dice cuáles va a usar. Si le esconde más de la
+cuarta parte, cuelga.
 
 Los programas nacen sin ningún permiso, tampoco el de hablar con otro. Se
 hablan con mensajes, una pregunta y una respuesta, y solo si tienen una llave:
@@ -825,9 +831,10 @@ el saludo le vale; y luego a uno que se pone en medio y a 16 repetidores que mie
 cada uno en una cosa, y con todos cuelga. Las firmas Ed25519, 162, y lo que decide con
 917 papeles casi todos rotos, también los compara con otra cuenta hecha aparte. Monta
 una red con tres Tor de verdad que votan su propio mapa, y mira que FalOS lo da por
-bueno, y que si esperaba más autoridades no. Le da mapas que mienten de 23 maneras,
-260 más estropeados al azar, y compara con Python más de mil casos de SHA-1, AES y
-descompresión.
+bueno, que si esperaba más autoridades no, y que le hacen un circuito de tres. Le da
+mapas que mienten de 23 maneras, 260 más estropeados al azar, y 22 circuitos con
+repetidores inventados que cortan, callan o contestan por otro. Compara con Python más
+de mil casos de SHA-1, AES y descompresión, y las llaves, el sorteo y la elección.
 Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
 enciende y que `rompe red` no saca el núcleo.
@@ -1292,11 +1299,19 @@ vive en él.
   revisado nadie de fuera, y las cuentas de X25519 y de AES no están hechas para tardar
   siempre lo mismo. Cada llave se usa una vez y se borra. Lo de los certificados es
   todo público, y ahí no hay llave que se pueda escapar.
-- **`tor` no esconde nada todavía.** Su circuito tiene un repetidor, que ve tu
-  dirección, y quien mire tu red ve que has hablado con él. Para usar Tor de verdad, el
+- **`tor` no te esconde al navegar.** Hace el circuito, pero `web` no pasa por él. Y
+  quien mire tu red ve que hablas con Tor. Para usarlo de verdad, el
   [Tor Browser](https://www.torproject.org).
-- **El mapa de Tor se baja entero y no se guarda.** De momento solo lo comprueba y
-  cuenta los repetidores: no elige ninguno. Cada vez son casi 900 KB.
+- **El mapa de Tor se baja entero y no se guarda.** Cada circuito son casi 900 KB y cerca
+  de un minuto.
+- **El primer repetidor sabe entre quiénes has elegido, no a quién.** Ve los datos que le
+  pides, hasta 48 salidas. El Tor oficial los pide todos y no le cuenta nada. Son cinco
+  megas, y aquí serían varios minutos por circuito.
+- **El tercero no siempre dice desde dónde te ve llegar.** Solo contestan los que
+  reparten el mapa, más o menos la mitad de las salidas. El circuito es igual de bueno.
+  Y si se hablan por IPv6, lo que sale es la dirección IPv6 del segundo, no la de la lista.
+- **Si no llega a dos repetidores, prueba con otros dos, y así hasta tres veces.** Uno malo
+  podría cortarte los que no son suyos. A la tercera lo deja.
 - **`tor` no sabe la hora, así que con las fechas del mapa deja un día de margen.** Uno
   que caducó ayer lo da por bueno, como hace el Tor oficial durante 24 horas, y uno que
   empieza mañana también, por si tu reloj no va en hora universal.
@@ -1304,7 +1319,7 @@ vive en él.
   Tor, y `tor` no puede pedirles otra cosa. El mapa va con SHA-256.
 - **Se nota que es FalOS.** El saludo de `tor` no es igual que el del Tor oficial, y
   quien lo mire de cerca puede distinguirlo.
-- **Cada vez, un repetidor distinto.** El Tor oficial se queda meses con el mismo,
+- **Cada vez, un primer repetidor distinto.** El Tor oficial se queda meses con el mismo,
   que es más seguro: cuantos más conozcas, más fácil es dar con uno malo.
 - **De cada repetidor, `tor` mira la llave nueva.** Es la Ed25519. La antigua, RSA de
   1024 bits, no la comprueba. Y como no sabe la hora, un certificado que haya caducado

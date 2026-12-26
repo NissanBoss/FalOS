@@ -2,6 +2,56 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 55: tres repetidores, y ninguno lo sabe todo
+
+![La ventana de tor con el circuito entero: este ordenador y debajo los tres repetidores, con su dirección y lo que sabe cada uno. El tercero nos ve llegar desde la dirección del segundo](capturas/dia-55.png)
+
+**Lo que hay.** `tor` ya llega a tres. Del mapa de ayer elige otros dos repetidores y
+alarga el circuito por dentro, primero hasta uno y luego hasta el otro. Para
+comprobarlo le pregunta al tercero desde dónde nos ve llegar, y contesta con la
+dirección del segundo. La nuestra no la tiene. **`web` todavía no pasa por ahí**, así
+que navegar con FalOS sigue sin esconderte.
+
+**Lo que se aprende.** El primero sabe quién eres y el tercero sabe adónde vas. Eso
+solo sirve si no son de la misma persona, así que nunca coge dos de la misma familia ni
+de la misma red. El sorteo lleva los pesos que votan las autoridades: a quien tiene más
+ancho le toca más, y las salidas, que son pocas, se guardan para salir.
+
+Había un sitio por donde se escapaba todo. Para alargar el circuito hacen falta los
+datos de cada repetidor, y esos datos se los pides al primero. Si le pides los de dos,
+ya sabe tu camino entero antes de empezar. Así que `tor` sortea 48 salidas y 15 de los
+de en medio, pide los de todos a la vez, en el orden del mapa, y no dice cuáles va a
+usar. Si le faltan más de la cuarta parte, cuelga: podría estar callándose los buenos
+para que solo queden los suyos.
+
+Cada salto tiene sus claves. Lo que le mandas al tercero va cifrado tres veces, y cada
+uno quita una capa. De ahí la cebolla.
+
+**Lo que falló.**
+
+- **Escribir mientras la pantalla subía podía parar FalOS.** Es antiguo, y la descarga
+  del día 54 lo lleva. La consola pillaba el cursor en la fila 26, que no existe, y
+  FalOS se paraba en rojo. Lo encontró una prueba que falló una vez y a la siguiente no.
+  En vez de repetirla hasta que saliera verde, la forcé hasta que fallara siempre. Hay
+  otra prueba nueva que lo provoca a propósito. Si tienes una descarga anterior, cambia
+  a la de hoy.
+- **Tres pruebas decían «todo bien» con máquinas caídas.** Solo contaban los fallos que
+  esperaban. Al ordenador se le acabó la memoria, dos máquinas de cuatro no arrancaron, y
+  salió verde igual. Ahora, si falta una, la prueba falla.
+- **La dirección del segundo a veces no era la del segundo.** Muchos repetidores se
+  hablan por IPv6, y entonces el tercero contesta con la otra dirección que tiene. La
+  ventana además cortaba las largas. Las busqué en el mapa una a una y eran las suyas.
+- **Un repetidor podía dejar a FalOS esperando.** Tor manda a veces celdas de relleno, y
+  si llegaba una justo delante de la buena, la buena se quedaba sin leer hasta que
+  llegara algo más.
+
+Para probarlo, tres Tor de verdad montan su red en el ordenador de las pruebas y le
+hacen el circuito a FalOS. Luego, 22 casos con repetidores inventados: uno que contesta
+por el siguiente, otro que cambia las llaves, otro que corta para que elijas a los
+suyos. Las llaves, el sorteo y la elección se comparan con los de Python.
+
+**Lo que queda.** Que `web` salga por el circuito. Ahí es donde empieza a servir.
+
 ## Día 54: el mapa de Tor, comprobado
 
 ![La ventana de tor con el repetidor theTorDoor: Tengo un circuito con él; Tengo el mapa: 9986 repetidores, 3012 con salida; Lo firman 9 de las 9 autoridades de Tor. Debajo, en amarillo, que aún no te esconde](capturas/dia-54.png)

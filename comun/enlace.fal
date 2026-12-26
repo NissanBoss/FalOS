@@ -63,12 +63,16 @@ funcion saca_celda con celdas
     fin
     cual es numero_en_bytes con recibido y aqui y ancho
     de_un_circuito es orden es 3 o orden es 4 o orden es 6
-    si (de_un_circuito y (cual es 0 o cual no es igual a (elemento 7 de cuentas))) o (cual no es igual a 0 y no de_un_circuito)
+    del_anterior es de_un_circuito y cual es menor que (elemento 7 de cuentas) y cual es mayor o igual que (elemento 8 de cuentas)
+    si (de_un_circuito y (cual es 0 o (cual no es igual a (elemento 7 de cuentas) y no del_anterior))) o (cual no es igual a 0 y no de_un_circuito)
         devuelve 0 menos 102
     fin
     elemento 2 de cuentas es empieza mas mide menos 1
     elemento 4 de cuentas es empieza
     elemento 5 de cuentas es mide
+    si del_anterior o orden es 0
+        devuelve 128
+    fin
     devuelve orden
 fin
 

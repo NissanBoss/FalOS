@@ -1,0 +1,317 @@
+funcion candidata con fichas y k
+    devuelve region con fichas mas k por 512 y 4 y 8
+fin
+
+funcion ntor_de con fichas y k
+    devuelve region con fichas mas k por 512 mas 32 y 32
+fin
+
+funcion eterna_de con fichas y k
+    devuelve region con fichas mas k por 512 mas 64 y 32
+fin
+
+funcion familia_de con fichas y k
+    devuelve region con fichas mas k por 512 mas 96 y 416
+fin
+
+funcion tiradas_de con fichas
+    devuelve region con fichas mas 33792 y 63 y 8
+fin
+
+funcion misma_red con tabla y a y b
+    de_a es cociente con (elemento 3 de (cifras_de con tabla y a)) y 4294967296
+    de_b es cociente con (elemento 3 de (cifras_de con tabla y b)) y 4294967296
+    devuelve de_a es de_b
+fin
+
+funcion busca_huella con tabla y cuantos y huella
+    k es 0
+    mientras k es menor que cuantos
+        k es k mas 1
+        si mismas_letras con (huella_de con tabla y k) y 1 y huella y 1 y 20
+            devuelve k
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion peso_de con tabla y k y primero y de_salida y a_ciegas
+    cifras es cifras_de con tabla y k
+    marcas es elemento 1 de cifras
+    si marcas es menor que 4 o k es primero
+        devuelve 0
+    fin
+    si misma_red con tabla y k y primero
+        devuelve 0
+    fin
+    si de_salida y marcas resto 2 es 0
+        devuelve 0
+    fin
+    si a_ciegas
+        devuelve 1
+    fin
+    cual es marcas resto 4 mas 1
+    si de_salida
+        cual es cual mas 4
+    fin
+    devuelve (elemento 2 de cifras) por elemento cual de (cifras_de con tabla y 0)
+fin
+
+funcion suma_de_pesos con tabla y cuantos y primero y de_salida y a_ciegas
+    suma es 0
+    para cada k desde 1 hasta cuantos
+        suma es suma mas peso_de con tabla y k y primero y de_salida y a_ciegas
+    fin
+    devuelve suma
+fin
+
+funcion el_que_toca con tabla y primero y de_salida y a_ciegas y dado
+    k es 0
+    mientras dado es mayor o igual que 0
+        k es k mas 1
+        dado es dado menos peso_de con tabla y k y primero y de_salida y a_ciegas
+    fin
+    devuelve k
+fin
+
+funcion empieza_fichas con fichas y primero
+    cuentas es candidata con fichas y 0
+    elemento 1 de cuentas es 0
+    elemento 2 de cuentas es 0
+    elemento 3 de cuentas es 0
+    mete_candidata con fichas y primero
+fin
+
+funcion mete_candidata con fichas y cual
+    cuentas es candidata con fichas y 0
+    k es elemento 1 de cuentas
+    mientras k es mayor que 0 y (elemento 1 de (candidata con fichas y k)) es mayor que cual
+        k es k menos 1
+    fin
+    si k es mayor que 0 y (elemento 1 de (candidata con fichas y k)) es cual
+        devuelve nada
+    fin
+    i es elemento 1 de cuentas
+    mientras i es mayor que k
+        elemento 1 de (candidata con fichas y i mas 1) es elemento 1 de (candidata con fichas y i)
+        i es i menos 1
+    fin
+    elemento 1 de (candidata con fichas y k mas 1) es cual
+    elemento 2 de (candidata con fichas y k mas 1) es 0
+    elemento 1 de cuentas es (elemento 1 de cuentas) mas 1
+    elemento 2 de (candidata con fichas y (elemento 1 de cuentas)) es 0
+fin
+
+funcion busca_candidata con fichas y cual
+    para cada k desde 1 hasta elemento 1 de (candidata con fichas y 0)
+        si (elemento 1 de (candidata con fichas y k)) es cual
+            devuelve k
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion letra_64 con n
+    si n es menor que 26
+        devuelve n mas 65
+    si no si n es menor que 52
+        devuelve n mas 71
+    si no si n es menor que 62
+        devuelve n menos 4
+    si no si n es 62
+        devuelve 43
+    fin
+    devuelve 47
+fin
+
+funcion en_64 con destino y desde y ficha
+    para cada i desde 0 hasta 10
+        junto es 0
+        para cada k desde 1 hasta 3
+            junto es junto por 256
+            si i por 3 mas k es menor o igual que 32
+                junto es junto mas elemento i por 3 mas k de ficha
+            fin
+        fin
+        para cada k desde 3 hasta 0
+            si i por 4 mas k es menor que 43
+                elemento desde mas i por 4 mas k de destino es letra_64 con (junto resto 64)
+            fin
+            junto es cociente con junto y 64
+        fin
+    fin
+    devuelve desde mas 43
+fin
+
+funcion escribe_lo_que_pido con destino y tabla y fichas
+    i es pega_letras con destino y 1 y "GET /tor/micro/d/"
+    para cada k desde 1 hasta elemento 1 de (candidata con fichas y 0)
+        si k es mayor que 1
+            elemento i de destino es 45
+            i es i mas 1
+        fin
+        i es en_64 con destino y i y (ficha_de_tabla con tabla y (elemento 1 de (candidata con fichas y k)))
+    fin
+    devuelve pega_letras con destino y i y ".z"
+fin
+
+funcion empieza_una_ficha con mapa y fichas
+    empieza_sha con mapa mas 18176
+    nueva es candidata con fichas y 65
+    elemento 1 de nueva es 0
+    elemento 2 de nueva es 0
+    elemento 3 de nueva es 0
+    elemento 4 de nueva es 0
+    elemento 2 de (candidata con fichas y 0) es 1
+fin
+
+funcion acaba_una_ficha con mapa y tabla y fichas
+    cuentas es candidata con fichas y 0
+    si (elemento 2 de cuentas) es 0
+        devuelve nada
+    fin
+    elemento 2 de cuentas es 0
+    huella es region con mapa mas 256 y 32
+    acaba_sha con mapa mas 18176 y huella
+    nueva es candidata con fichas y 65
+    si (elemento 1 de nueva) no es igual a 3
+        devuelve nada
+    fin
+    para cada k desde 1 hasta elemento 1 de cuentas
+        suya es candidata con fichas y k
+        si (elemento 2 de suya) es 0 y mismas_letras con (ficha_de_tabla con tabla y (elemento 1 de suya)) y 1 y huella y 1 y 32
+            copia_region con (region con fichas mas k por 512 mas 16 y 496) y 1 y (region con fichas mas 33296 y 496) y 1 y 496
+            elemento 2 de suya es 1
+            elemento 3 de cuentas es (elemento 3 de cuentas) mas 1
+        fin
+    fin
+fin
+
+funcion lee_fichas con mapa y tabla y fichas y bytes y desde y hasta
+    mientras desde es menor o igual que hasta
+        desde es corta_linea con mapa y bytes y desde y hasta
+        si desde es menor que 0
+            devuelve desde
+        fin
+        si linea_entera con mapa
+            linea_de_ficha con mapa y tabla y fichas
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion linea_de_ficha con mapa y tabla y fichas
+    linea es linea_mapa con mapa
+    mide es elemento 1 de (cuentas_mapa con mapa)
+    nueva es candidata con fichas y 65
+    si dice_justo con mapa y "onion-key"
+        acaba_una_ficha con mapa y tabla y fichas
+        empieza_una_ficha con mapa y fichas
+    fin
+    si (elemento 2 de (candidata con fichas y 0)) es 0
+        devuelve nada
+    fin
+    mete_sha con mapa mas 18176 y linea y 1 y mide
+    si (empieza_por con mapa y "ntor-onion-key ") y mide es mayor o igual que 59
+        si (elemento 1 de nueva) resto 2 es 0 y en_64_bien con linea y 16 y 43
+            de_64 con (ntor_de con fichas y 65) y linea y 16
+            elemento 1 de nueva es (elemento 1 de nueva) mas 1
+        fin
+    si no si (empieza_por con mapa y "id ed25519 ") y mide es mayor o igual que 55
+        si (elemento 1 de nueva) es menor que 2 y en_64_bien con linea y 12 y 43
+            de_64 con (eterna_de con fichas y 65) y linea y 12
+            elemento 1 de nueva es (elemento 1 de nueva) mas 2
+        fin
+    si no si empieza_por con mapa y "p accept "
+        si puerto_en_la_lista con linea y 10 y 443
+            elemento 3 de nueva es 1
+        fin
+    si no si empieza_por con mapa y "p reject "
+        si no (puerto_en_la_lista con linea y 10 y 443)
+            elemento 3 de nueva es 1
+        fin
+    si no si empieza_por con mapa y "family-ids "
+        si mide es mayor que 426 o (elemento 4 de nueva) no es igual a 0
+            elemento 1 de nueva es 4
+        si no
+            copia_region con (familia_de con fichas y 65) y 1 y linea y 11 y mide menos 10
+            elemento 4 de nueva es mide menos 10
+        fin
+    fin
+fin
+
+funcion puerto_en_la_lista con linea y desde y puerto
+    i es desde
+    mientras i es mayor que 0
+        primero es numero_escrito con linea y i
+        ultimo es primero
+        fin_de_este es i
+        mientras (elemento fin_de_este de linea) es mayor o igual que 48 y (elemento fin_de_este de linea) es menor o igual que 57
+            fin_de_este es fin_de_este mas 1
+        fin
+        si (elemento fin_de_este de linea) es 45
+            ultimo es numero_escrito con linea y fin_de_este mas 1
+        fin
+        si puerto es mayor o igual que primero y puerto es menor o igual que ultimo
+            devuelve verdadero
+        fin
+        i es hasta_el con 44 y linea y i
+    fin
+    devuelve falso
+fin
+
+funcion de_la_misma_familia con fichas y a y b
+    de_a es familia_de con fichas y a
+    de_b es familia_de con fichas y b
+    i es 1
+    mientras i es menor que elemento 4 de (candidata con fichas y a)
+        si (elemento i de de_a) es 32
+            j es 1
+            mientras j es menor que elemento 4 de (candidata con fichas y b)
+                si (elemento j de de_b) es 32
+                    k es 1
+                    mientras (elemento i mas k de de_a) es mayor que 32 y (elemento i mas k de de_a) es (elemento j mas k de de_b)
+                        k es k mas 1
+                    fin
+                    si k es mayor que 1 y (elemento i mas k de de_a) es menor o igual que 32 y (elemento j mas k de de_b) es menor o igual que 32
+                        devuelve verdadero
+                    fin
+                fin
+                j es j mas 1
+            fin
+        fin
+        i es i mas 1
+    fin
+    devuelve falso
+fin
+
+funcion se_llevan con tabla y fichas y a y b
+    si a es b
+        devuelve falso
+    fin
+    si misma_red con tabla y (elemento 1 de (candidata con fichas y a)) y (elemento 1 de (candidata con fichas y b))
+        devuelve falso
+    fin
+    devuelve no (de_la_misma_familia con fichas y a y b)
+fin
+
+funcion elige_dos con tabla y fichas y primero
+    cuentas es candidata con fichas y 0
+    tiradas es tiradas_de con fichas
+    puerta es busca_candidata con fichas y primero
+    para cada i desde 1 hasta 48
+        e es busca_candidata con fichas y (elemento i de tiradas)
+        si (elemento 2 de (candidata con fichas y e)) es 1 y (elemento 3 de (candidata con fichas y e)) es 1 y se_llevan con tabla y fichas y puerta y e
+            para cada j desde 49 hasta 63
+                m es busca_candidata con fichas y (elemento j de tiradas)
+                si (elemento 2 de (candidata con fichas y m)) es 1 y (se_llevan con tabla y fichas y puerta y m) y se_llevan con tabla y fichas y m y e
+                    elemento 2 de (candidata con fichas y m) es 2
+                    elemento 2 de (candidata con fichas y e) es 2
+                    elemento 4 de cuentas es m por 256 mas e
+                    devuelve verdadero
+                fin
+            fin
+        fin
+    fin
+    devuelve falso
+fin
