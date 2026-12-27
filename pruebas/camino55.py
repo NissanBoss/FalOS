@@ -138,6 +138,7 @@ TANDAS = [[
     ("todos de la familia de la puerta", sirve(barrio(60, familia=DE_LA_PUERTA)), NO_HAY),
 ], [
     ("ninguno deja salir a la web", sirve(barrio(60, salidas="accept 25,6660-6667")), NO_HAY),
+    ("solo dejan salir a las cifradas", sirve(barrio(60, salidas="accept 443")), NO_HAY),
     ("salen a todo menos a eso", sirve(barrio(60, salidas=ABREN[1])), TRES),
     ("ninguno es de salida", sirve(barrio(60, de_salida=0)), NO_HAY),
     ("el tercero nos ve por IPv6", sirve(bueno, dice=POR_IPV6), "Te ve llegar desde " + POR_IPV6),
@@ -147,15 +148,23 @@ TANDAS = [[
 fallos = []
 
 
+def busca_claves(o, memoria, de_quien):
+    for clave in [clave for suyas in de_quien for clave in suyas]:
+        if clave in memoria or b"".join(clave[i:i + 4][::-1] for i in range(0, 16, 4)) in memoria:
+            o.falla("una clave del circuito sigue en la memoria")
+
+
 def prueba(o, visitas):
     try:
         o.arranca()
         for vez, (que, _, frase) in enumerate(visitas, 1):
+            de_antes = list(claves)
             memoria = o.llama(vez, frase, 90)
             print("%s, %s: %s" % (o.nombre, que, frase))
-            for clave in [clave for suyas in claves for clave in suyas]:
-                if clave in memoria or b"".join(clave[i:i + 4][::-1] for i in range(0, 16, 4)) in memoria:
-                    o.falla("una clave del circuito sigue en la memoria")
+            busca_claves(o, memoria, de_antes if o.lleva_la_red() else claves)
+        o.pide("sendkey esc", 0.5)
+        o.teclea("para 1", 2)
+        busca_claves(o, o.memoria(), claves)
         o.fuera()
     except (SystemExit, Exception) as fallo:
         o.qemu.kill()

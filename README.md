@@ -118,7 +118,7 @@ colores y tildes, lee el teclado español con AltGr y entiende unas pocas
 órdenes: `ayuda`, `limpia`, `hora`, `colores`, `encendido`, `memoria`,
 `programas`, `lanza`, `tareas`, `para`, `teclado`, `tablas`, `permisos`, `permite`, `prohibe`,
 `disco`, `lee`, `deja`, `niega`, `olvida`, `registro`, `cerrojo`, `bloquea`,
-`sin cerrojo`, `portapapeles`, `ping`, `red`, `dma`, `usb`, `pendrive`, `cuelga`, `rompe`, `reto`, `reinicia` y `apaga`. Lo que escribes se corrige
+`sin cerrojo`, `portapapeles`, `ping`, `red`, `red directa`, `dma`, `usb`, `pendrive`, `cuelga`, `rompe`, `reto`, `reinicia` y `apaga`. Lo que escribes se corrige
 con las flechas, y las de arriba y abajo traen las órdenes de antes.
 
 Sabe cuánta memoria tiene y la reparte en páginas de 4 KB, que entrega
@@ -735,16 +735,31 @@ no la hora.
 `tor` hace un circuito por la red Tor. Elige al azar uno de los 183 repetidores que
 trae apuntados, se conecta si le dejas, comprueba que es él y por ahí se baja el mapa
 de la red. De ese mapa saca otros dos y alarga el circuito hasta tres: el primero sabe
-quién eres, el tercero adónde vas, y ninguno las dos cosas. Todavía **no te esconde al
-navegar**: `web` no pasa por ahí. `tor` enseña el camino, lo dice y cuelga.
+quién eres, el tercero adónde vas, y ninguno las dos cosas. Desde ahí `web` va por ese
+camino, sin preguntar al DNS: el nombre de la web lo busca el tercer repetidor.
 
 ```
 lanza tor
 teclado 1
 deja 1
+lanza web
+teclado 2
+https://check.torproject.org/api/ip
+deja 2
 ```
 
-![tor con un circuito de tres repetidores de verdad, lo que sabe cada uno, y el tercero viéndonos llegar desde la dirección del segundo](capturas/dia-55.png)
+![web pregunta a la página de Tor si llega por Tor. Contesta que sí, y la dirección que ve es la del tercer repetidor de la ventana de tor](capturas/dia-56.png)
+
+En cuanto le das a intro en `tor`, **nada más sale directo**. No es que los programas
+prometan usarlo: el núcleo tira lo que no vaya por ahí. Si el circuito se cae, `web` no
+abre nada hasta que haya otro, y `ping` tampoco sale. Para volver a salir sin Tor hay que
+cerrar `tor` y escribir `red directa`. La barra dice siempre cómo sales.
+
+Cada web va por otros dos repetidores, así que el tercero de una no sabe que también
+miras la otra. El primero es el mismo hasta que vuelves a pulsar intro. Si un camino no contesta, `tor` prueba solo por otro. `web` y `tor` son dos
+programas y no se fían el uno del otro: con https, `tor` lleva bytes cifrados que no
+puede leer, y `web` no sabe por dónde van. El permiso sigue yendo por web, con `deja` y
+`niega`, y el registro apunta cuántos bytes han ido por Tor, no adónde.
 
 La lista es la de [los repetidores de
 arranque](https://gitlab.torproject.org/tpo/core/tor/-/blob/main/src/app/config/fallback_dirs.inc)
@@ -832,8 +847,10 @@ cada uno en una cosa, y con todos cuelga. Las firmas Ed25519, 162, y lo que deci
 917 papeles casi todos rotos, también los compara con otra cuenta hecha aparte. Monta
 una red con tres Tor de verdad que votan su propio mapa, y mira que FalOS lo da por
 bueno, que si esperaba más autoridades no, y que le hacen un circuito de tres. Le da
-mapas que mienten de 23 maneras, 260 más estropeados al azar, y 22 circuitos con
-repetidores inventados que cortan, callan o contestan por otro. Compara con Python más
+mapas que mienten de 23 maneras, 260 más estropeados al azar, y 23 circuitos con
+repetidores inventados que cortan, callan o contestan por otro. Por esos tres Tor abre
+páginas con `web`, bloquea la pantalla, los mata, y mira en la red que FalOS no ha mandado
+nada a nadie que no sea su primer repetidor, tampoco preguntas al DNS. Compara con Python más
 de mil casos de SHA-1, AES y descompresión, y las llaves, el sorteo y la elección.
 Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
@@ -1299,9 +1316,19 @@ vive en él.
   revisado nadie de fuera, y las cuentas de X25519 y de AES no están hechas para tardar
   siempre lo mismo. Cada llave se usa una vez y se borra. Lo de los certificados es
   todo público, y ahí no hay llave que se pueda escapar.
-- **`tor` no te esconde al navegar.** Hace el circuito, pero `web` no pasa por él. Y
-  quien mire tu red ve que hablas con Tor. Para usarlo de verdad, el
-  [Tor Browser](https://www.torproject.org).
+- **`web` por Tor no es el Tor Browser.** Esconde tu IP, pero no te mezcla con nadie:
+  `web` pide las páginas a su manera, y quien lo sepa reconoce que es FalOS. Quien mire
+  tu red ve que hablas con Tor. Y esto lleva un día hecho y no lo ha revisado nadie de
+  fuera. Si te juegas algo, el [Tor Browser](https://www.torproject.org).
+- **Sin https, el tercero lo lee todo.** Va cifrado hasta él, y de él a la web no. FalOS
+  avisa al pedirte permiso y `web` al enseñarte la página.
+- **Los `.onion` aún no se abren.** `web` lo dice y no saca el nombre de aquí, ni por
+  Tor ni preguntando al DNS.
+- **Muchas webs no quieren a quien viene de Tor.** Contestan 403, o no contestan. No hay
+  nada que hacer desde aquí, salvo volver a pulsar intro.
+- **Al apagar, FalOS olvida que ibas por Tor.** Arranca saliendo directo, y hay que volver
+  a abrir `tor`.
+- **Solo un programa a la vez por Tor.** El segundo espera a que acabe el primero.
 - **El mapa de Tor se baja entero y no se guarda.** Cada circuito son casi 900 KB y cerca
   de un minuto.
 - **El primer repetidor sabe entre quiénes has elegido, no a quién.** Ve los datos que le
@@ -1327,7 +1354,7 @@ vive en él.
 - **La lista de repetidores tampoco se pone al día sola.** Es del 24 de diciembre de
   2026. De los 200 de Tor faltan 17: apagados, mudados o con un Tor anterior al 0.4.9,
   que no sabe el cifrado de `tor`.
-- **Bloquear corta lo que estés bajando.** También si se bloquea sola por no tocar
+- **Bloquear corta lo que estés bajando, y el circuito de Tor.** También si se bloquea sola por no tocar
   nada. Lo que faltaba no vuelve: hay que pedirlo otra vez.
 - **El permiso va por dirección, no por lo que se manda.** FalOS te dice cuántos
   bytes salen, pero no qué llevan. Un programa al que dejas hablar con una

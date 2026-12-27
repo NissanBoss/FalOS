@@ -21,11 +21,17 @@ RECIBE_TCP es 29
 CIERRA_TCP es 30
 PIDE_AZAR es 31
 QUE_DIA_ES es 32
+ABRE_POR_TOR es 33
+COMO_SALGO es 38
 NEGADO es 0 menos 10
 NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
 CORTADO es 0 menos 24
+SOLO_POR_TOR es 0 menos 26
+SIN_TOR es 0 menos 27
 POCO_AZAR es 0 menos 37
+FALLO_DE_TOR es 0 menos 60
+TOPE_FALLO es 20
 NO_NOS_ENTENDEMOS es 0 menos 101
 MAL_DICHO es 0 menos 102
 NO_CUADRA es 0 menos 103
@@ -77,6 +83,7 @@ casa es grande mas CUPO_PAGINA mas 932000
 raices es incluye_archivo de "../comun/raices.txt"
 cifrada es falso
 con_ip es falso
+por_tor es falso
 largo_etiqueta es 0
 largo_direccion es 0
 servidor es 1
@@ -134,27 +141,27 @@ funcion en_437 con punto
     si no si punto es 231
         devuelve 135
     si no si punto es 224
-        devuelve 133
+        devuelve 97
     si no si punto es 232
-        devuelve 138
+        devuelve 101
     si no si punto es 242
-        devuelve 149
+        devuelve 111
     si no si punto es 226
-        devuelve 131
+        devuelve 97
     si no si punto es 234
-        devuelve 136
+        devuelve 101
     si no si punto es 228
-        devuelve 132
+        devuelve 97
     si no si punto es 246
-        devuelve 148
+        devuelve 111
     si no si punto es 171
         devuelve 174
     si no si punto es 187
         devuelve 175
     si no si punto es 176
-        devuelve 248
+        devuelve 111
     si no si punto es 183
-        devuelve 250
+        devuelve 45
     si no si punto es 160
         devuelve 32
     si no si punto es 8216 o punto es 8217
@@ -164,7 +171,7 @@ funcion en_437 con punto
     si no si punto es 8211 o punto es 8212
         devuelve 45
     si no si punto es 8226
-        devuelve 250
+        devuelve 45
     fin
     devuelve 63
 fin
@@ -348,6 +355,14 @@ funcion parte_la_direccion
     fin
     camino es i
     devuelve verdadero
+fin
+
+funcion es_de_onion
+    ultima es servidor mas servidor_mide menos 1
+    si servidor_mide es mayor que 1 y (elemento ultima de direccion) es 46
+        ultima es ultima menos 1
+    fin
+    devuelve ultima es mayor o igual que servidor mas 6 y empieza_por con direccion y ultima menos 5 y ultima y ".onion"
 fin
 
 funcion ip_escrita
@@ -789,6 +804,30 @@ funcion mete_el_destino con ip
     mete con puerto resto 256
 fin
 
+funcion mete_a_donde_va con ip
+    comparte sitio
+    sitio es 0
+    si no por_tor
+        mete_el_destino con ip
+        devuelve nada
+    fin
+    mete con cociente con puerto y 256
+    mete con puerto resto 256
+    mete con servidor_mide
+    para cada i desde servidor hasta servidor mas servidor_mide menos 1
+        mete con (elemento i de direccion)
+    fin
+fin
+
+funcion conecta_mandando con cuantos
+    si por_tor
+        di con "Busco un camino por Tor hasta ahí..." y AMARILLO
+        devuelve llama_al_sistema con ABRE_POR_TOR y 0 y cuantos
+    fin
+    di con "Me conecto..." y AMARILLO
+    devuelve llama_al_sistema con ABRE_TCP y 0 y cuantos
+fin
+
 funcion mete_la_peticion
     mete_texto con "GET "
     si camino es mayor que largo_direccion
@@ -824,11 +863,11 @@ funcion saluda_cifrando con ip
     di con "Preparo las llaves..." y AMARILLO
     nombre es region con grande mas CUPO_PAGINA mas 928099 mas servidor y servidor_mide
     con_nombre es no con_ip
-    n es pon_saludo con casa y caja y 7 y nombre y con_nombre
-    sitio es 0
-    mete_el_destino con ip
-    di con "Me conecto..." y AMARILLO
-    hecho es llama_al_sistema con ABRE_TCP y 0 y 6 mas n
+    mete_a_donde_va con ip
+    detras es sitio
+    n es pon_saludo con casa y caja y detras mas 1 y nombre y con_nombre
+    mete_a_donde_va con ip
+    hecho es conecta_mandando con detras mas n
     si hecho es menor que 0
         devuelve hecho
     fin
@@ -866,14 +905,12 @@ funcion saluda_cifrando con ip
 fin
 
 funcion pide_la_pagina con ip
-    comparte sitio
     si cifrada
         devuelve saluda_cifrando con ip
     fin
-    sitio es 0
-    mete_el_destino con ip
+    mete_a_donde_va con ip
     mete_la_peticion
-    devuelve llama_al_sistema con ABRE_TCP y 0 y sitio
+    devuelve conecta_mandando con sitio
 fin
 
 funcion apunta_lo_traido con origen y desde y n
@@ -1026,7 +1063,11 @@ funcion ensena_lo_traido con como_acabo
         si no si traidos es CUPO_PAGINA
             texto_en con 2 y c y " bytes, y más no me caben." y AMARILLO
         si no
-            si cifrada
+            si cifrada y por_tor
+                texto_en con 2 y c y " bytes, cifrada y por Tor." y color
+            si no si por_tor
+                texto_en con 2 y c y " bytes, por Tor y sin cifrar." y color
+            si no si cifrada
                 texto_en con 2 y c y " bytes, cifrada." y color
             si no
                 texto_en con 2 y c y " bytes, sin cifrar." y color
@@ -1035,13 +1076,15 @@ funcion ensena_lo_traido con como_acabo
     fin
     si cifrada
         di_quien_responde
+    si no si por_tor
+        texto_en con 3 y 2 y "Quien lleve el tercer repetidor ha podido leerla." y AMARILLO
     fin
     clase es busca_cabecera con cabecera y "content-type:"
     es_texto es clase es 0
     es_html es clase es 0
     si clase es mayor que 0
         es_html es empieza_por con traido y clase y cabecera y "text/html"
-        es_texto es empieza_por con traido y clase y cabecera y "text/"
+        es_texto es (empieza_por con traido y clase y cabecera y "text/") o (empieza_por con traido y clase y cabecera y "application/json")
     fin
     si es_html o es_texto
         compon con cabecera mas 1 y traidos y es_html
@@ -1055,9 +1098,28 @@ funcion nada_pedido
     texto_en con 3 y 2 y "No he pedido nada." y GRIS
 fin
 
+funcion di_que_pasa_en_tor con motivo
+    si motivo es 2
+        di con "El tercer repetidor no encuentra esa web." y ROJO_CLARO
+    si no si motivo es 3
+        di con "Ahí no escucha nadie: ha cerrado la conexión." y ROJO_CLARO
+    si no si motivo es 4
+        di con "Ese repetidor no deja salir ahí. Intro, y va por otro." y ROJO_CLARO
+    si no si motivo es 7
+        di con "No contesta. Intro, y va por otro camino." y ROJO_CLARO
+    si no
+        di con "Por ahí no se llega. Intro, y va por otro camino." y ROJO_CLARO
+    fin
+fin
+
 funcion di_el_fallo con cual
     si cual es NEGADO
         di con "No me dejas conectarme." y ROJO_CLARO
+    si no si cual es SIN_TOR o cual es SOLO_POR_TOR
+        di con "Tor no tiene circuito, y sin él no salgo." y ROJO_CLARO
+        texto_en con 3 y 2 y "Abre tor y pulsa intro ahí. No he pedido nada." y GRIS
+    si no si cual es menor que FALLO_DE_TOR y cual es mayor o igual que FALLO_DE_TOR menos TOPE_FALLO
+        di_que_pasa_en_tor con FALLO_DE_TOR menos cual
     si no si cual es CORTADO
         di con "Se cortó al bloquear la pantalla. Pulsa intro otra vez." y ROJO_CLARO
     si no si cual es CERRADO_ALLI
@@ -1101,7 +1163,7 @@ funcion di_el_fallo con cual
 fin
 
 funcion abre_la_escrita
-    comparte lineas y con_ip
+    comparte lineas y con_ip y por_tor
     limpia_renglon con 3
     si empieza_por con direccion y 1 y largo_direccion y "http://"
         quita_del_principio con 7
@@ -1113,17 +1175,27 @@ funcion abre_la_escrita
     fin
     lineas es 0
     pinta_la_pagina
+    si es_de_onion
+        di con "Los .onion aún no sé abrirlos." y ROJO_CLARO
+        texto_en con 3 y 2 y "Fuera de Tor no existen, así que no he pedido nada." y GRIS
+        devuelve nada
+    fin
+    salgo es llama_al_sistema con COMO_SALGO
+    si salgo es 2
+        di_el_fallo con SIN_TOR
+        devuelve nada
+    fin
+    por_tor es salgo es 1
     ip es ip_escrita
     con_ip es ip no es igual a 0
-    si ip es 0
+    si ip es 0 y no por_tor
         di con "Pregunto al DNS dónde está..." y AMARILLO
         ip es pregunta_al_dns
     fin
-    si ip es menor o igual que 0
+    si ip es menor o igual que 0 y no por_tor
         di_el_fallo con ip
         devuelve nada
     fin
-    di con "Me conecto..." y AMARILLO
     acabo es trae_la_pagina con ip
     si traidos es 0 o acabo es NO_CUADRA o acabo es MAL_DICHO
         si acabo es 0
@@ -1151,6 +1223,8 @@ llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
 pinta_la_direccion
 si grande es menor que 0
     di con "No hay memoria para mí." y ROJO_CLARO
+si no si (llama_al_sistema con COMO_SALGO) es 1
+    di con "Vas por Tor. Escribe una dirección y pulsa intro" y VERDE_CLARO
 si no
     di con "Escribe una dirección, como info.cern.ch, y pulsa intro" y GRIS
 fin

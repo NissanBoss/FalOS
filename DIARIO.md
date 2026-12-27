@@ -2,6 +2,60 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 56: `web` sale por Tor
+
+![web pregunta a la página de Tor si llega por Tor. Contesta que sí, y la dirección que ve es la del tercer repetidor de la ventana de tor](capturas/dia-56.png)
+
+**Lo que hay.** `web` ya navega por el circuito. Abres `tor`, le dejas conectarse, y
+desde ahí cada página da tres saltos antes de llegar. Le he preguntado a
+check.torproject.org, que es la página de Tor para mirar esto, y contesta
+`"IsTor":true` con la dirección del tercer repetidor. La nuestra no la ve.
+
+Y desde que pulsas intro en `tor`, **nada más sale directo**. Ni otro programa, ni un
+`ping`, ni la pregunta al DNS. Si el circuito se cae, `web` no abre nada: mejor quedarse
+sin internet que salir a la vista sin enterarte. Para volver a lo de antes hay que
+cerrar `tor` y escribir `red directa`.
+
+**Lo que se aprende.** Lo fácil era que cada programa prometiera ir por Tor. Pero una
+promesa se rompe con un fallo, y los programas de FalOS no son de fiar, tampoco los
+míos. Así que lo hace cumplir el núcleo, que es quien manda las tramas.
+
+`web` y `tor` son dos programas en dos cajas, y entre ellos hay un conducto de 4 KB que
+lleva el núcleo. Con https, por ahí pasan bytes ya cifrados: `tor` sabe a qué web vas,
+pero no qué lees. Y cada web va por otros dos repetidores, para que quien esté al final
+de un camino no sepa qué miras en otro.
+
+El nombre de la web tampoco se pregunta desde aquí. Lo busca el tercero. Si lo
+preguntara `web`, el DNS de tu casa sabría adónde vas y todo lo demás daría igual.
+
+**Lo que falló.**
+
+- **Se quedaba esperando a repetidores que no contestan.** En mi red de prueba todo iba
+  bien. En la de verdad, la primera vez que un repetidor se calló, `tor` esperó por él
+  más de dos minutos, y mientras tanto no se abría ninguna otra página. Ahora cada salto
+  tiene siete segundos, y si un camino no llega, prueba solo hasta otros dos.
+- **`tor` volvió a no caber.** Pasaba de 1,75 MB por programa. El tope sube a 1,875, y
+  ya no puede subir mucho más.
+- **Elegía salidas que no sirven para todo.** Ayer bastaba con que dejaran salir a las
+  webs cifradas. Ahora tienen que dejar también las que no, o la mitad de las direcciones
+  viejas no abrirían.
+- **Algunas letras salían en blanco.** `web` pintaba la à o la ê con dibujos que la
+  pantalla no tiene. Lo vi en la lista de idiomas de la página de Tor. Ahora pone la a y
+  la e.
+- **Una dirección `.onion` se iba de paseo.** FalOS aún no sabe abrirlas, pero `web` lo
+  intentaba igual: por Tor le contaba el nombre al tercer repetidor, y sin Tor, al DNS de
+  casa. Ese nombre no tiene que salir de aquí. Ahora dice que no sabe y no pide nada.
+
+Para probarlo, tres Tor de verdad montan su red en el ordenador de las pruebas y FalOS
+abre páginas por ella, cifradas y sin cifrar, una de 700 KB. Luego les quito la vida a
+los tres, bloqueo la pantalla, lanzo programas que intentan salir y hago `ping`. Se
+graba todo lo que sale por el cable: solo hay tramas hacia el primer repetidor.
+
+**Lo que queda.** Esto esconde tu dirección, no te hace invisible. `web` no se parece al
+Tor Browser, y quien se fije sabe que eres FalOS. Si te juegas algo, usa el
+[Tor Browser](https://www.torproject.org). Lo siguiente es que `web` tenga una portada
+que diga por dónde vas sin mirar otra ventana.
+
 ## Día 55: tres repetidores, y ninguno lo sabe todo
 
 ![La ventana de tor con el circuito entero: este ordenador y debajo los tres repetidores, con su dirección y lo que sabe cada uno. El tercero nos ve llegar desde la dirección del segundo](capturas/dia-55.png)

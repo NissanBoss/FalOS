@@ -123,7 +123,15 @@ class Ordenador:
             time.sleep(0.2)
         self.falla("no dice " + frase)
 
+    def cuenta(self, *frases):
+        return sum(self.dicho().count(una) for una in frases)
+
+    def lleva_la_red(self):
+        return self.cuenta("tor: lleva la red") > self.cuenta("tor: ya no lleva la red")
+
     def llama(self, vez, frase, segundos=60):
+        finales = "tor cerró la conexión: ", "tor: lleva la red"
+        hasta = self.cuenta(*finales) + self.lleva_la_red() + 1
         if vez == 1:
             self.teclea("teclado 1", 0.5)
         self.pide("sendkey ret")
@@ -131,17 +139,24 @@ class Ordenador:
             self.espera("tor pide permiso para conectarse")
             self.teclea("deja 1", 0.5)
             self.teclea("teclado 1", 0)
-        self.espera("tor cerró la conexión: ", vez, segundos)
+        limite = time.time() + segundos
+        while self.cuenta(*finales) < hasta:
+            if time.time() > limite:
+                self.falla("no acaba")
+            time.sleep(0.2)
         time.sleep(0.7)
-        self.pide("pmemsave 0 134217728 %s.mem" % self.nombre, 2)
-        with open(self.nombre + ".mem", "rb") as f:
-            memoria = f.read()
+        memoria = self.memoria()
         se_ve = lambda esto: re.search(b"".join(re.escape(bytes([letra])) + b"." for letra in esto.encode("cp437")), memoria, re.S)
         if not se_ve(frase):
             self.falla("no está en la pantalla: " + frase)
         if not any(una in frase for una in self.BIEN) and any(se_ve(una) for una in self.BIEN):
             self.falla("se ha fiado de quien no debía, y dice: " + frase)
         return memoria
+
+    def memoria(self):
+        self.pide("pmemsave 0 134217728 %s.mem" % self.nombre, 2)
+        with open(self.nombre + ".mem", "rb") as f:
+            return f.read()
 
     def falla(self, por_que):
         print(self.dicho())

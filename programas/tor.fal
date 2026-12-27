@@ -30,10 +30,15 @@ RECIBE_TCP es 29
 CIERRA_TCP es 30
 PIDE_AZAR es 31
 QUE_DIA_ES es 32
+LLEVA_LA_RED es 34
+TOMA_RECADO es 35
+DA_RECADO es 36
+HAY_EN_TCP es 37
 NEGADO es 0 menos 10
 NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
 CORTADO es 0 menos 24
+OTRO_TOR es 0 menos 28
 POCO_AZAR es 0 menos 37
 NO_NOS_ENTENDEMOS es 0 menos 101
 MAL_DICHO es 0 menos 102
@@ -52,6 +57,7 @@ NO_HAY_CAMINO es 0 menos 116
 NO_ALARGA es 0 menos 117
 FALTAN_FICHAS es 0 menos 118
 LO_CIERRA es 0 menos 119
+TODAVIA_NO es 0 menos 120
 
 TECLA_INTRO es 256
 COLUMNAS es 60
@@ -64,9 +70,11 @@ SUS_PAPELES es 129
 DE_RELE es 3
 CIRCUITO_CERRADO es 4
 CIRCUITO_ABIERTO es 6
+ABRE_CORRIENTE es 1
 TOMA_DATOS es 2
 CORRIENTE_CERRADA es 3
 CORRIENTE_ABIERTA es 4
+PUEDES_MAS es 5
 CIRCUITO_CORTADO es 9
 ABRE_DIRECTORIO es 13
 ALARGADO es 15
@@ -77,6 +85,21 @@ PARA_LAS_FICHAS es 3
 PARA_EL_TERCERO es 4
 SALIDAS_QUE_MIRO es 48
 MEDIOS_QUE_MIRO es 15
+PRIMERA_CORRIENTE es 5
+DIEZ_MINUTOS es 60000
+QUINCE_SEGUNDOS es 1500
+CAMINOS_QUE_PRUEBO es 3
+PLAZO_DE_UN_SALTO es 700
+
+RECADO_ABRE es 1
+RECADO_DATOS es 2
+RECADO_FIN es 3
+HA_TERMINADO es 6
+MAS_NO es 1
+TOPE_FALLO es 20
+NO_LA_ENCUENTRA es 2
+NADIE_ESCUCHA es 3
+TARDA es 7
 
 GRIS es 7
 GRIS_OSCURO es 8
@@ -100,6 +123,8 @@ inflado es grande mas 393216
 tabla es grande mas 524288
 fichas es grande mas 1966080
 peticion es region con grande mas 2000896 y 4096
+saliente es region con grande mas 2004992 y 4096
+sitio es region con grande mas 2009088 y 128
 autoridades es incluye_archivo de "../comun/autoridades.txt"
 repetidores es incluye_archivo de "../comun/repetidores.txt"
 cuantos_hay es 0
@@ -110,6 +135,21 @@ sitio_puerto es 0
 de_la_cabeza es 0
 dichos es 0
 primero es 0
+sin_esperar es falso
+aguanta es 0
+sitio_mide es 0
+corriente_de_web es 0
+ultima_corriente es 0
+corriente_lista es falso
+de_web es 0
+puedo_mandar es 0
+puedo_por_el_camino es 0
+camino_usado es falso
+camino_roto es falso
+quieto es 0
+edad es 0
+esperando es 0
+probados es 0
 
 funcion pon con fila y columna y color y letra
     llama_al_sistema con PON_CASILLA y fila por 256 mas columna y color por 256 mas letra
@@ -246,6 +286,20 @@ funcion pon_el_destino
 fin
 
 funcion recibe_crudo
+    comparte aguanta
+    si sin_esperar
+        hay es llama_al_sistema con HAY_EN_TCP
+        mientras hay es 0 y aguanta es mayor que 0
+            llama_al_sistema con DUERME y 1
+            aguanta es aguanta menos 1
+            hay es llama_al_sistema con HAY_EN_TCP
+        fin
+        si hay es 0
+            devuelve TODAVIA_NO
+        si no si hay es menor que 0
+            devuelve hay
+        fin
+    fin
     n es llama_al_sistema con RECIBE_TCP y 0 y 4096
     si n es 0
         devuelve ME_CUELGA
@@ -417,17 +471,21 @@ funcion celda_del_circuito
 fin
 
 funcion abre_el_circuito
+    comparte aguanta
     dados es llama_al_sistema con PIDE_AZAR y 0 y 24
     si dados es menor que 0
         devuelve dados
     fin
+    aguanta es PLAZO_DE_UN_SALTO
     pide_circuito con circuito y celdas y caja
     hecho es manda_celda con 514
     si hecho es menor que 0
         devuelve hecho
     fin
     orden es celda_del_circuito
-    si orden es menor que 0
+    si orden es TODAVIA_NO
+        devuelve NO_ALARGA
+    si no si orden es menor que 0
         devuelve orden
     si no si orden es DE_RELE
         devuelve MAL_DICHO
@@ -739,6 +797,7 @@ funcion baja_las_fichas
 fin
 
 funcion alarga_hasta con k
+    comparte aguanta
     cual es elemento 1 de (candidata con fichas y k)
     donde es elemento 3 de (cifras_de con tabla y cual)
     dados es llama_al_sistema con PIDE_AZAR y 0 y 32
@@ -750,12 +809,10 @@ funcion alarga_hasta con k
     si hecho es menor que 0
         devuelve hecho
     fin
-    esperas es 0
+    aguanta es PLAZO_DE_UN_SALTO
     mientras verdadero
         orden es celda_del_circuito
-        si orden es NADIE_CONTESTA y esperas es menor que 2
-            esperas es esperas mas 1
-        si no si orden es NADIE_CONTESTA o orden es LO_CIERRA
+        si orden es TODAVIA_NO o orden es LO_CIERRA
             devuelve NO_ALARGA
         si no si orden es menor que 0
             devuelve orden
@@ -785,19 +842,37 @@ funcion abre_otro
     devuelve abre_el_circuito
 fin
 
-funcion llega_a_tres
+funcion elige_otros_dos
+    si elige_dos con tabla y fichas y primero
+        devuelve verdadero
+    fin
+    olvida_usados con fichas y 2
+    si elige_dos con tabla y fichas y primero
+        devuelve verdadero
+    fin
+    olvida_usados con fichas y 3
+    devuelve elige_dos con tabla y fichas y primero
+fin
+
+funcion llega_a_tres con otro
+    comparte sin_esperar y aguanta
+    sin_esperar es verdadero
+    hecho es alarga_a_tres con otro
+    sin_esperar es otro
+    aguanta es 0
+    devuelve hecho
+fin
+
+funcion alarga_a_tres con otro
     hecho es NO_ALARGA
     intento es 0
     mientras hecho es NO_ALARGA y intento es menor que 3
         intento es intento mas 1
-        si no (elige_dos con tabla y fichas y primero)
-            si intento es 1
-                devuelve NO_HAY_CAMINO
-            fin
-            devuelve NO_ALARGA
+        si no (elige_otros_dos)
+            devuelve NO_HAY_CAMINO
         fin
         hecho es 0
-        si intento es mayor que 1
+        si otro o intento es mayor que 1
             hecho es abre_otro
         fin
         si hecho es mayor o igual que 0
@@ -848,6 +923,16 @@ funcion un_salto con fila y n y cual y que_sabe
     texto_en con fila mas 1 y 4 y que_sabe y GRIS
 fin
 
+funcion di_para_quien_es
+    c es texto_en con 14 y 2 y "Este camino es solo para " y VERDE_CLARO
+    i es 1
+    mientras i es menor o igual que sitio_mide y (elemento i de sitio) no es igual a 58 y c es menor que COLUMNAS
+        pon con 14 y c y CIAN_CLARO y (elemento i de sitio)
+        c es c mas 1
+        i es i mas 1
+    fin
+fin
+
 funcion ensena_el_camino con contesta_el_tercero
     limpia_desde con 1
     del_mapa es cuentas_mapa con mapa
@@ -873,6 +958,8 @@ funcion ensena_el_camino con contesta_el_tercero
                 c es c mas 1
             fin
         fin
+    si no si camino_usado
+        di_para_quien_es
     si no
         texto_en con 14 y 2 y "El tercero no dice desde dónde te ve llegar." y GRIS
     fin
@@ -883,8 +970,8 @@ funcion ensena_el_camino con contesta_el_tercero
     c es texto_en con 15 y c y " de " y GRIS
     c es numero_en con 15 y c y (cuantas_autoridades con autoridades) y GRIS
     texto_en con 15 y c y " autoridades." y GRIS
-    texto_en con 16 y 2 y "Pero web aún no va por aquí: navegando no te esconde." y AMARILLO
-    texto_en con RENGLONES y 2 y "He colgado. Intro para hacer otro." y GRIS_OSCURO
+    texto_en con 16 y 2 y "Abre web: ya va por aquí. Directo no sale ningún programa." y VERDE_CLARO
+    texto_en con RENGLONES y 2 y "No me cierres. Intro para empezar con otro primero." y GRIS_OSCURO
 fin
 
 funcion di_el_fallo con cual
@@ -892,6 +979,8 @@ funcion di_el_fallo con cual
     que_digo es "Lo que llega no se entiende. Cuelgo."
     si cual es NEGADO
         que_digo es "No me dejas conectarme."
+    si no si cual es OTRO_TOR
+        que_digo es "Ya hay otro tor abierto, y con uno basta."
     si no si cual es CORTADO
         que_digo es "Se cortó al bloquear la pantalla."
     si no si cual es CERRADO_ALLI
@@ -933,15 +1022,358 @@ funcion di_el_fallo con cual
     texto_en con RENGLONES y 2 y "Intro para probar con otro." y GRIS_OSCURO
 fin
 
+funcion di_que_se_acaba con motivo
+    comparte corriente_de_web y corriente_lista
+    corriente_de_web es 0
+    corriente_lista es falso
+    si motivo es mayor que TOPE_FALLO
+        motivo es MAS_NO
+    fin
+    llama_al_sistema con DA_RECADO y 0 y RECADO_FIN por 65536 mas motivo
+fin
+
+funcion otro_camino
+    comparte camino_roto y ultima_corriente y puedo_por_el_camino
+    camino_roto es verdadero
+    hecho es llega_a_tres con verdadero
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    camino_roto es falso
+    ultima_corriente es PRIMERA_CORRIENTE
+    puedo_por_el_camino es 1000
+    devuelve 0
+fin
+
+funcion es_el_mismo_sitio con mide
+    si mide no es igual a sitio_mide
+        devuelve falso
+    fin
+    para cada i desde 1 hasta mide
+        si (elemento i de caja) no es igual a (elemento i de sitio)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion abre_la_corriente con mide
+    comparte sitio_mide y corriente_de_web y corriente_lista y ultima_corriente y puedo_mandar y de_web y camino_usado y camino_roto y edad y esperando
+    vale_este es no camino_roto y (no camino_usado o (edad es menor que DIEZ_MINUTOS y es_el_mismo_sitio con mide))
+    copia_region con sitio y 1 y caja y 1 y mide
+    sitio_mide es mide
+    estrena es no camino_usado o no vale_este
+    camino_usado es verdadero
+    si no vale_este
+        limpia_desde con AVISO
+        hecho es otro_camino
+        si hecho es NO_ALARGA o hecho es NO_HAY_CAMINO o hecho es LO_CIERRA
+            di_que_se_acaba con MAS_NO
+            espera_a con "No consigo otro camino. Prueba otra vez."
+            devuelve 0
+        si no si hecho es menor que 0
+            devuelve hecho
+        fin
+    fin
+    si estrena
+        edad es 0
+        ensena_el_camino con falso
+    fin
+    ultima_corriente es ultima_corriente mas 1
+    si ultima_corriente es 65535
+        camino_roto es verdadero
+    fin
+    corriente_de_web es ultima_corriente
+    corriente_lista es falso
+    puedo_mandar es 500
+    de_web es 0
+    esperando es 0
+    empieza_en_blanco con circuito y caja y DE_RELE
+    copia_region con caja y 22 y sitio y 1 y mide
+    elemento 26 mas mide de caja es 1
+    devuelve manda_celda con (sella_de_rele con circuito y caja y ABRE_CORRIENTE y corriente_de_web y mide mas 5 y 3)
+fin
+
+funcion prueba_otro_camino con motivo
+    comparte camino_roto y corriente_de_web y probados
+    camino_roto es verdadero
+    corriente_de_web es 0
+    si probados es CAMINOS_QUE_PRUEBO
+        di_que_se_acaba con motivo
+        devuelve 1
+    fin
+    probados es probados mas 1
+    copia_region con caja y 1 y sitio y 1 y sitio_mide
+    hecho es abre_la_corriente con sitio_mide
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    devuelve 1
+fin
+
+funcion manda_lo_de_web con mide
+    comparte puedo_mandar y puedo_por_el_camino y camino_roto
+    si corriente_de_web es 0
+        devuelve 0
+    fin
+    copia_region con saliente y 1 y caja y 1 y mide
+    van es 0
+    mientras van es menor que mide
+        n es mide menos van
+        si n es mayor que 498
+            n es 498
+        fin
+        si puedo_mandar es 0 o puedo_por_el_camino es 0
+            camino_roto es verdadero
+            di_que_se_acaba con MAS_NO
+            devuelve 0
+        fin
+        empieza_en_blanco con circuito y caja y DE_RELE
+        copia_region con caja y 22 y saliente y van mas 1 y n
+        hecho es manda_celda con (sella_de_rele con circuito y caja y TOMA_DATOS y corriente_de_web y n y 3)
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+        puedo_mandar es puedo_mandar menos 1
+        puedo_por_el_camino es puedo_por_el_camino menos 1
+        van es van mas n
+    fin
+    para cada i desde 1 hasta mide
+        elemento i de saliente es 0
+    fin
+    devuelve 0
+fin
+
+funcion cierra_la_corriente
+    comparte corriente_de_web y corriente_lista y camino_roto
+    cual es corriente_de_web
+    si no corriente_lista
+        camino_roto es verdadero
+    fin
+    corriente_de_web es 0
+    corriente_lista es falso
+    si cual es 0
+        devuelve 0
+    fin
+    empieza_en_blanco con circuito y caja y DE_RELE
+    elemento 22 de caja es HA_TERMINADO
+    devuelve manda_celda con (sella_de_rele con circuito y caja y CORRIENTE_CERRADA y cual y 1 y 3)
+fin
+
+funcion atiende_un_recado
+    comparte probados
+    recado es llama_al_sistema con TOMA_RECADO y 0 y 4096
+    si recado es menor que 1
+        devuelve 0
+    fin
+    clase es cociente con recado y 65536
+    hecho es 0
+    si clase es RECADO_ABRE
+        probados es 1
+        hecho es abre_la_corriente con recado resto 65536
+    si no si clase es RECADO_DATOS
+        hecho es manda_lo_de_web con recado resto 65536
+    si no si clase es RECADO_FIN
+        hecho es cierra_la_corriente
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    devuelve 1
+fin
+
+funcion da_a_web con desde y mide
+    copia_region con caja y 1 y (lo_recibido con celdas) y desde y mide
+    repite 3000 veces
+        hecho es llama_al_sistema con DA_RECADO y 0 y RECADO_DATOS por 65536 mas mide
+        si hecho no es igual a 0
+            devuelve hecho
+        fin
+        llama_al_sistema con DUERME y 1
+    fin
+    devuelve NADIE_CONTESTA
+fin
+
+funcion llegan_datos con desde y mide y es_la_mia y quien
+    comparte de_web
+    si es_la_mia y mide es mayor que 0
+        si no corriente_lista
+            devuelve MAL_DICHO
+        fin
+        si (da_a_web con desde y mide) es menor que 0
+            hecho es cierra_la_corriente
+            si hecho es menor que 0
+                devuelve hecho
+            fin
+        fin
+    fin
+    del_salto es recibidas_de con circuito y quien
+    elemento 1 de del_salto es (elemento 1 de del_salto) mas 1
+    hecho es 0
+    si (elemento 1 de del_salto) resto 100 es 0
+        hecho es manda_celda con (pide_mas con circuito y caja y 0 y quien)
+    fin
+    si es_la_mia y corriente_de_web no es igual a 0 y hecho es mayor o igual que 0
+        de_web es de_web mas 1
+        si de_web resto 50 es 0
+            hecho es manda_celda con (pide_mas con circuito y caja y corriente_de_web y quien)
+        fin
+    fin
+    devuelve hecho
+fin
+
+funcion se_rompe_el_camino
+    comparte camino_roto
+    camino_roto es verdadero
+    si corriente_de_web no es igual a 0 y no corriente_lista
+        devuelve prueba_otro_camino con MAS_NO
+    si no si corriente_lista
+        di_que_se_acaba con MAS_NO
+    fin
+    espera_a con "Este camino se ha cortado. El próximo será otro."
+    devuelve 1
+fin
+
+funcion mira_lo_que_vuelve
+    comparte corriente_lista y puedo_mandar y puedo_por_el_camino y camino_roto
+    orden es celda_del_circuito
+    si orden es TODAVIA_NO
+        devuelve 0
+    si no si orden es LO_CIERRA
+        devuelve se_rompe_el_camino
+    si no si orden es menor que 0
+        devuelve orden
+    si no si orden es CIRCUITO_ABIERTO
+        devuelve MAL_DICHO
+    si no si camino_roto y corriente_de_web es 0
+        devuelve 1
+    fin
+    mando es abre_de_rele con circuito y celdas
+    si mando es menor que 0
+        devuelve mando
+    si no si mando es CIRCUITO_CORTADO
+        devuelve se_rompe_el_camino
+    fin
+    del_circuito es cuentas_circuito con circuito
+    cual es elemento 2 de del_circuito
+    desde es elemento 3 de del_circuito
+    mide es elemento 4 de del_circuito
+    quien es elemento 6 de del_circuito
+    es_la_mia es quien es 3 y cual es corriente_de_web y cual no es igual a 0
+    hecho es 0
+    si mando es TOMA_DATOS
+        hecho es llegan_datos con desde y mide y es_la_mia y quien
+    si no si mando es CORRIENTE_ABIERTA y es_la_mia y no corriente_lista
+        corriente_lista es verdadero
+        llama_al_sistema con DA_RECADO y 0 y RECADO_ABRE por 65536
+    si no si mando es CORRIENTE_CERRADA y es_la_mia
+        motivo es MAS_NO
+        si mide es mayor que 0
+            motivo es elemento desde de (lo_recibido con celdas)
+        fin
+        si no corriente_lista y motivo no es igual a NO_LA_ENCUENTRA y motivo no es igual a NADIE_ESCUCHA
+            devuelve prueba_otro_camino con motivo
+        fin
+        si no corriente_lista
+            camino_roto es verdadero
+        si no si motivo es HA_TERMINADO
+            motivo es 0
+        fin
+        di_que_se_acaba con motivo
+    si no si mando es PUEDES_MAS y quien es 3 y cual es 0
+        puedo_por_el_camino es puedo_por_el_camino mas 100
+    si no si mando es PUEDES_MAS y es_la_mia
+        puedo_mandar es puedo_mandar mas 50
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    devuelve 1
+fin
+
+funcion sigo_aqui
+    para cada i desde 1 hasta 519
+        elemento i de caja es 0
+    fin
+    devuelve manda_celda con 514
+fin
+
+funcion lleva_a_los_demas
+    comparte sin_esperar y quieto y edad y esperando
+    sin_esperar es verdadero
+    quieto es 0
+    mientras verdadero
+        si (llama_al_sistema con LEE_TECLA) es TECLA_INTRO
+            devuelve 0
+        fin
+        hecho es atiende_un_recado
+        si hecho es 0
+            hecho es mira_lo_que_vuelve
+        fin
+        si hecho es 0 y corriente_de_web no es igual a 0 y no corriente_lista y esperando es mayor o igual que QUINCE_SEGUNDOS
+            hecho es cierra_la_corriente
+            si hecho es mayor o igual que 0
+                hecho es prueba_otro_camino con TARDA
+            fin
+        fin
+        si hecho es 0 y quieto es mayor o igual que 2000
+            quieto es 0
+            hecho es sigo_aqui
+        fin
+        si hecho es menor que 0
+            devuelve hecho
+        fin
+        si hecho no es igual a 0
+            quieto es 0
+        si no si corriente_de_web es 0
+            quieto es quieto mas 1
+            edad es edad mas 3
+            llama_al_sistema con DUERME y 3
+        si no
+            edad es edad mas 1
+            esperando es esperando mas 1
+            llama_al_sistema con DUERME y 1
+        fin
+    fin
+fin
+
+funcion empieza_a_llevar
+    comparte sitio_mide y corriente_de_web y corriente_lista y ultima_corriente y puedo_por_el_camino y camino_usado y camino_roto
+    sitio_mide es 0
+    corriente_de_web es 0
+    corriente_lista es falso
+    ultima_corriente es PRIMERA_CORRIENTE
+    puedo_por_el_camino es 1000
+    camino_usado es falso
+    camino_roto es falso
+    devuelve llama_al_sistema con LLEVA_LA_RED y 1
+fin
+
+funcion cuelga
+    comparte sin_esperar
+    sin_esperar es falso
+    llama_al_sistema con LLEVA_LA_RED y 0
+    llama_al_sistema con CIERRA_TCP
+    borra_tls con casa
+    borra_circuito con circuito
+    borra_ntor con taller
+    para cada i desde 1 hasta 128
+        elemento i de sitio es 0
+    fin
+fin
+
 funcion llama_a_uno
     comparte renglon
     renglon es 5
     limpia_desde con 1
     pon_el_titulo
-    hecho es elige_uno
+    hecho es llama_al_sistema con LLEVA_LA_RED y 0
+    si hecho es mayor o igual que 0
+        hecho es elige_uno
+    fin
     si hecho es menor que 0
         di_el_fallo con hecho
-        devuelve nada
+        devuelve falso
     fin
     c es pega_apuntado con 3 y 2 y sitio_nombre y BLANCO
     c es pega_apuntado con 3 y c mas 2 y sitio_ip y CIAN_CLARO
@@ -964,22 +1396,32 @@ funcion llama_a_uno
         hecho es baja_las_fichas
     fin
     si hecho es mayor o igual que 0
-        hecho es llega_a_tres
+        hecho es llega_a_tres con falso
     fin
     contesta es 0
     si hecho es mayor o igual que 0
         espera_a con "Le pregunto al tercero a quién ve..."
         contesta es pide_al_directorio con PARA_EL_TERCERO y (escribe_peticion con "/tor/server/authority") y 0
     fin
-    llama_al_sistema con CIERRA_TCP
-    borra_tls con casa
-    borra_circuito con circuito
-    borra_ntor con taller
+    si contesta es CORTADO o contesta es CERRADO_ALLI o contesta es LO_CIERRA
+        hecho es contesta
+    fin
+    si hecho es mayor o igual que 0
+        hecho es empieza_a_llevar
+    fin
     si hecho es menor que 0
+        cuelga
         di_el_fallo con hecho
-        devuelve nada
+        devuelve falso
     fin
     ensena_el_camino con contesta es mayor o igual que 0
+    hecho es lleva_a_los_demas
+    cuelga
+    si hecho es menor que 0
+        di_el_fallo con hecho
+        devuelve falso
+    fin
+    devuelve verdadero
 fin
 
 funcion pon_el_titulo
@@ -1000,7 +1442,8 @@ fin
 mientras verdadero
     tecla es llama_al_sistema con LEE_TECLA
     si tecla es TECLA_INTRO y grande es mayor que 0
-        llama_a_uno
+        mientras llama_a_uno
+        fin
     si no si tecla es 0
         llama_al_sistema con DUERME y 2
     fin

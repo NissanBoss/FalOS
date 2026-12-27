@@ -29,7 +29,8 @@ class Autoridad:
                 .not_valid_before(AHORA + datetime.timedelta(desde)).not_valid_after(AHORA + datetime.timedelta(hasta))
                 .add_extension(x509.BasicConstraints(autoridad, None), True))
         if not autoridad:
-            obra = obra.add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(para))]), False)
+            suyo = x509.IPAddress(ipaddress.ip_address(para)) if para[0].isdigit() else x509.DNSName(para)
+            obra = obra.add_extension(x509.SubjectAlternativeName([suyo]), False)
         return obra.sign(self.llave, hashes.SHA256())
 
     def para_la_lista(self):

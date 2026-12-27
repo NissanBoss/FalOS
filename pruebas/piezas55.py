@@ -209,7 +209,8 @@ def vecino(i):
     familia = " ".join(azar.sample(FAMILIAS, azar.choice([1, 1, 1, 2, 6]))) if azar.random() < .7 else None
     uno = Vecino(i, "%d.%d.%d.%d" % (azar.choice([1, 9, 10, 255]), azar.choice([0, 3, 77, 255]), azar.randrange(256), azar.randrange(256)), " ".join(marcas),
                  azar.choice([0, 1, 37, 4000, 370000, 4294967295]), familia,
-                 azar.choice([None, "accept 80,443", "accept 443", "accept 1-442,444-65535", "reject 25", "reject 400-500", "accept 4430,44", "accept 20-23,443-444"]),
+                 azar.choice([None, "accept 80,443", "accept 443", "accept 80", "accept 1-442,444-65535", "accept 20-23,79-81,443-444", "accept 1-65535",
+                               "reject 25", "reject 80", "reject 400-500", "reject 70-90,400-500", "accept 4430,44", "accept 20-23,443-444"]),
                  azar.randbytes(20), azar.choice([1, 443, 9001, 65535]))
     uno.nombre = "".join(azar.choices("abcXYZ019", k=azar.randrange(1, 20)))
     uno.eterna = azar.randbytes(32)
@@ -229,8 +230,8 @@ def deja_salir(uno):
     if not uno.salidas:
         return False
     clase, lista = uno.salidas.split()
-    dentro = any(int(trozo.split("-")[0]) <= 443 <= int(trozo.split("-")[-1]) for trozo in lista.split(","))
-    return dentro == (clase == "accept")
+    dentro = [any(int(trozo.split("-")[0]) <= puerto <= int(trozo.split("-")[-1]) for trozo in lista.split(",")) for puerto in (80, 443)]
+    return all(dentro) if clase == "accept" else not any(dentro)
 
 
 def en_la_tabla(uno):

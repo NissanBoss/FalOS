@@ -18,7 +18,9 @@ Un programa que corra en FalOS y consiga una de estas cosas:
    hablar con una dirección distinta de la que le dejaste. O que salga una trama
    con la dirección de fábrica de la tarjeta, o, después de `red nueva`, con la
    de antes. O que, con la pantalla bloqueada, salga algo más que el RST que corta
-   las conexiones que hubiera.
+   las conexiones que hubiera. O, desde que le das a intro en `tor`, mandar un solo
+   byte que no vaya por él, también si el circuito se cae, y también una pregunta al
+   DNS.
 3. **Guardar sin permiso.** Escribir en el disco sin tu `deja`, o pisar lo que
    guardó otro programa.
 4. **Leer el portapapeles.** Ver lo que copiaste con Ctrl+C sin que tú se lo pegues.

@@ -223,11 +223,11 @@ funcion linea_de_ficha con mapa y tabla y fichas
             elemento 1 de nueva es (elemento 1 de nueva) mas 2
         fin
     si no si empieza_por con mapa y "p accept "
-        si puerto_en_la_lista con linea y 10 y 443
+        si (puerto_en_la_lista con linea y 10 y 443) y puerto_en_la_lista con linea y 10 y 80
             elemento 3 de nueva es 1
         fin
     si no si empieza_por con mapa y "p reject "
-        si no (puerto_en_la_lista con linea y 10 y 443)
+        si no ((puerto_en_la_lista con linea y 10 y 443) o puerto_en_la_lista con linea y 10 y 80)
             elemento 3 de nueva es 1
         fin
     si no si empieza_por con mapa y "family-ids "
@@ -295,6 +295,15 @@ funcion se_llevan con tabla y fichas y a y b
     devuelve no (de_la_misma_familia con fichas y a y b)
 fin
 
+funcion olvida_usados con fichas y cual
+    para cada k desde 1 hasta elemento 1 de (candidata con fichas y 0)
+        suya es candidata con fichas y k
+        si (elemento 2 de suya) es cual
+            elemento 2 de suya es 1
+        fin
+    fin
+fin
+
 funcion elige_dos con tabla y fichas y primero
     cuentas es candidata con fichas y 0
     tiradas es tiradas_de con fichas
@@ -306,7 +315,7 @@ funcion elige_dos con tabla y fichas y primero
                 m es busca_candidata con fichas y (elemento j de tiradas)
                 si (elemento 2 de (candidata con fichas y m)) es 1 y (se_llevan con tabla y fichas y puerta y m) y se_llevan con tabla y fichas y m y e
                     elemento 2 de (candidata con fichas y m) es 2
-                    elemento 2 de (candidata con fichas y e) es 2
+                    elemento 2 de (candidata con fichas y e) es 3
                     elemento 4 de cuentas es m por 256 mas e
                     devuelve verdadero
                 fin
