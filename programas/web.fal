@@ -23,6 +23,7 @@ PIDE_AZAR es 31
 QUE_DIA_ES es 32
 ABRE_POR_TOR es 33
 COMO_SALGO es 38
+ENSENA_CAMINO es 39
 NEGADO es 0 menos 10
 NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
@@ -55,6 +56,7 @@ COLUMNAS es 60
 RENGLONES es 18
 PRIMERO es 4
 A_LA_VISTA es 14
+HUECO_CAMINO es 5
 CABEN es 58
 CUPO_DIRECCION es 200
 CUPO_PAGINA es 1048576
@@ -97,6 +99,7 @@ van_en_palabra es 0
 falta_hueco es falso
 tinta es GRIS
 arriba es 0
+en_portada es falso
 
 funcion pon con renglon y columna y color y letra
     llama_al_sistema con PON_CASILLA y renglon por 256 mas columna y color por 256 mas letra
@@ -1162,8 +1165,26 @@ funcion di_el_fallo con cual
     fin
 fin
 
+funcion pon_la_portada
+    comparte lineas y en_portada
+    lineas es 0
+    limpia_renglon con 3
+    pinta_la_pagina
+    di con "Escribe una dirección, como info.cern.ch, y pulsa intro" y GRIS
+    en_portada es (llama_al_sistema con ENSENA_CAMINO y HUECO_CAMINO) es 0
+fin
+
+funcion quita_la_portada
+    comparte en_portada
+    si en_portada
+        llama_al_sistema con ENSENA_CAMINO y 0
+        en_portada es falso
+    fin
+fin
+
 funcion abre_la_escrita
     comparte lineas y con_ip y por_tor
+    quita_la_portada
     limpia_renglon con 3
     si empieza_por con direccion y 1 y largo_direccion y "http://"
         quita_del_principio con 7
@@ -1223,10 +1244,8 @@ llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
 pinta_la_direccion
 si grande es menor que 0
     di con "No hay memoria para mí." y ROJO_CLARO
-si no si (llama_al_sistema con COMO_SALGO) es 1
-    di con "Vas por Tor. Escribe una dirección y pulsa intro" y VERDE_CLARO
 si no
-    di con "Escribe una dirección, como info.cern.ch, y pulsa intro" y GRIS
+    pon_la_portada
 fin
 mientras verdadero
     tecla es llama_al_sistema con LEE_TECLA
@@ -1234,6 +1253,8 @@ mientras verdadero
         llama_al_sistema con DUERME y 2
     si no si tecla es TECLA_INTRO y largo_direccion es mayor que 0
         abre_la_escrita
+    si no si tecla es TECLA_INTRO
+        pon_la_portada
     si no si tecla es TECLA_BORRA y largo_direccion es mayor que 0
         largo_direccion es largo_direccion menos 1
         pinta_la_direccion

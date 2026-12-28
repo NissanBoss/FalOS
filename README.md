@@ -755,10 +755,16 @@ prometan usarlo: el núcleo tira lo que no vaya por ahí. Si el circuito se cae,
 abre nada hasta que haya otro, y `ping` tampoco sale. Para volver a salir sin Tor hay que
 cerrar `tor` y escribir `red directa`. La barra dice siempre cómo sales.
 
+![La portada de web con el camino entero: este ordenador, los tres repetidores con su dirección y lo que sabe cada uno, y la página](capturas/dia-57.png)
+
+La portada de `web` enseña el camino, y al abrir una página se queda en el borde de abajo
+de la ventana. Lo pinta el núcleo encima de la ventana de `web`, que no puede leerlo ni
+taparlo. Para volver a la portada, borra la dirección y pulsa intro.
+
 Cada web va por otros dos repetidores, así que el tercero de una no sabe que también
 miras la otra. El primero es el mismo hasta que vuelves a pulsar intro. Si un camino no contesta, `tor` prueba solo por otro. `web` y `tor` son dos
 programas y no se fían el uno del otro: con https, `tor` lleva bytes cifrados que no
-puede leer, y `web` no sabe por dónde van. El permiso sigue yendo por web, con `deja` y
+puede leer, y `web` no sabe por dónde van: tú lo ves y él no. El permiso sigue yendo por web, con `deja` y
 `niega`, y el registro apunta cuántos bytes han ido por Tor, no adónde.
 
 La lista es la de [los repetidores de
@@ -1318,7 +1324,7 @@ vive en él.
   todo público, y ahí no hay llave que se pueda escapar.
 - **`web` por Tor no es el Tor Browser.** Esconde tu IP, pero no te mezcla con nadie:
   `web` pide las páginas a su manera, y quien lo sepa reconoce que es FalOS. Quien mire
-  tu red ve que hablas con Tor. Y esto lleva un día hecho y no lo ha revisado nadie de
+  tu red ve que hablas con Tor. Y esto lleva dos días hecho y no lo ha revisado nadie de
   fuera. Si te juegas algo, el [Tor Browser](https://www.torproject.org).
 - **Sin https, el tercero lo lee todo.** Va cifrado hasta él, y de él a la web no. FalOS
   avisa al pedirte permiso y `web` al enseñarte la página.
@@ -1328,6 +1334,8 @@ vive en él.
   nada que hacer desde aquí, salvo volver a pulsar intro.
 - **Al apagar, FalOS olvida que ibas por Tor.** Arranca saliendo directo, y hay que volver
   a abrir `tor`.
+- **Un programa puede dibujar un camino falso en su ventana.** Lo que no puede tocar es el
+  borde ni la barra de arriba. Si no cuadran, cree a esos dos.
 - **Solo un programa a la vez por Tor.** El segundo espera a que acabe el primero.
 - **El mapa de Tor se baja entero y no se guarda.** Cada circuito son casi 900 KB y cerca
   de un minuto.

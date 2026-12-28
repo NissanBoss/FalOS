@@ -2,6 +2,51 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 57: `web` te dice por dónde vas
+
+![La portada de web con el camino entero: este ordenador, los tres repetidores con su dirección y lo que sabe cada uno, y la página](capturas/dia-57.png)
+
+**Lo que hay.** Abres `web` y lo primero que ves es tu camino: los tres repetidores, su
+dirección y qué sabe cada uno de ti. Si no vas por Tor, también lo dice. Y si el circuito
+se cae, cambia solo, sin que toques nada.
+
+Al abrir una página, la portada deja sitio, pero el camino se queda en el borde de abajo
+de la ventana. Cada web va por otros dos repetidores, y ahí se ve. Para volver a la
+portada, borra la dirección y pulsa intro.
+
+**Lo que se aprende.** Lo natural era que `tor` le contase el camino a `web` y que `web`
+lo pintase. Pero entonces `web` sabría cuál es tu primer repetidor, que es el que sabe
+quién eres. `web` es quien lee lo que manda gente que no conoces: es el peor sitio donde
+guardar eso.
+
+Así que lo pinta el núcleo. `web` solo le dice en qué renglón lo quiere, y no puede leerlo
+ni escribir encima. Tú lo ves y el programa no.
+
+**Lo que falló.**
+
+- **El núcleo no se fiaba de nadie.** `tor` le daba el camino y él lo rechazaba siempre.
+  Había escrito mal la comprobación de la dirección, y ninguna le parecía buena.
+- **La portada prometía un camino que ya no servía.** Si cerrabas `web` a medio conectar,
+  `tor` tiraba ese camino, pero en la portada seguía puesto como el siguiente. Ahora se
+  borra en cuanto deja de valer.
+- **El borde decía "por Tor" cuando ya no.** Al volver a la portada se quedaba puesto el
+  camino de la última página, también después de salir directo. No lo pilló la prueba: lo
+  vi en las fotos. Ahora la prueba lo mira.
+- **El borde se podía salir de su ventana.** Si un programa abría una página y luego encogía
+  la ventana, el camino se pintaba igual de largo, encima de lo que hubiera al lado. Lo
+  encontré releyendo el código. Ahora, al cambiar de tamaño, se borra.
+- **La tabla del [reto](RETO.md) se había quedado vieja.** Decía que de la llamada 33 en
+  adelante no había nada, y llevan días ahí. Ya están todas, con la de hoy.
+
+Para probarlo, tres Tor de verdad montan su red y cada uno pregunta a su propio DNS. Así se
+sabe por cuál ha salido cada página, y tiene que ser el que dice el borde. Y un programa
+hecho para eso intenta taparlo, cambiarlo por otro y sacarlo de su ventana: no puede.
+
+**Lo que queda.** Si el camino de la portada no contesta, `tor` prueba por otro, y el bueno es
+el que sale en el borde. Eso dice por dónde ha ido la página, no que sea de fiar. Y un
+programa puede dibujar en su propia ventana un camino inventado: lo que no puede tocar es
+el borde ni la barra de arriba. Lo siguiente son los `.onion`.
+
 ## Día 56: `web` sale por Tor
 
 ![web pregunta a la página de Tor si llega por Tor. Contesta que sí, y la dirección que ve es la del tercer repetidor de la ventana de tor](capturas/dia-56.png)

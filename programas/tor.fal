@@ -94,6 +94,9 @@ PLAZO_DE_UN_SALTO es 700
 RECADO_ABRE es 1
 RECADO_DATOS es 2
 RECADO_FIN es 3
+RECADO_CAMINO es 4
+NOMBRE_SALTO es 20
+MIDE_SALTO es 36
 HA_TERMINADO es 6
 MAS_NO es 1
 TOPE_FALLO es 20
@@ -933,11 +936,58 @@ funcion di_para_quien_es
     fin
 fin
 
+funcion apunta_un_salto con n y cual
+    base es (n menos 1) por MIDE_SALTO
+    van es base
+    para cada letra en (nombre_de con tabla y cual)
+        si letra es mayor que 32
+            van es van mas 1
+            elemento van de caja es letra
+        fin
+    fin
+    ip es cociente con (elemento 3 de (cifras_de con tabla y cual)) y 65536
+    van es base mas NOMBRE_SALTO
+    para cada k desde 3 hasta 0
+        byte es ip
+        repite k veces
+            byte es cociente con byte y 256
+        fin
+        byte es byte resto 256
+        tope es 100
+        mientras tope es mayor que 0
+            si byte es mayor o igual que tope o tope es 1
+                van es van mas 1
+                elemento van de caja es 48 mas (cociente con byte y tope) resto 10
+            fin
+            tope es cociente con tope y 10
+        fin
+        si k es mayor que 0
+            van es van mas 1
+            elemento van de caja es 46
+        fin
+    fin
+fin
+
+funcion cuenta_el_camino con medio y salida
+    para cada i desde 1 hasta 3 por MIDE_SALTO
+        elemento i de caja es 0
+    fin
+    apunta_un_salto con 1 y primero
+    apunta_un_salto con 2 y medio
+    apunta_un_salto con 3 y salida
+    llama_al_sistema con DA_RECADO y 0 y RECADO_CAMINO por 65536 mas 3 por MIDE_SALTO
+fin
+
+funcion olvida_el_camino
+    llama_al_sistema con DA_RECADO y 0 y RECADO_CAMINO por 65536
+fin
+
 funcion ensena_el_camino con contesta_el_tercero
     limpia_desde con 1
     del_mapa es cuentas_mapa con mapa
     medio es elemento 1 de (candidata con fichas y (cociente con (elegidos) y 256))
     salida es elemento 1 de (candidata con fichas y (elegidos) resto 256)
+    cuenta_el_camino con medio y salida
     texto_en con 1 y 2 y "Tu circuito de Tor, con tres repetidores" y VERDE_CLARO
     pon con 3 y 2 y AMARILLO y 254
     texto_en con 3 y 4 y "Este ordenador" y BLANCO
@@ -1066,6 +1116,7 @@ funcion abre_la_corriente con mide
     camino_usado es verdadero
     si no vale_este
         limpia_desde con AVISO
+        olvida_el_camino
         hecho es otro_camino
         si hecho es NO_ALARGA o hecho es NO_HAY_CAMINO o hecho es LO_CIERRA
             di_que_se_acaba con MAS_NO
@@ -1149,6 +1200,7 @@ funcion cierra_la_corriente
     cual es corriente_de_web
     si no corriente_lista
         camino_roto es verdadero
+        olvida_el_camino
     fin
     corriente_de_web es 0
     corriente_lista es falso
@@ -1225,6 +1277,7 @@ fin
 funcion se_rompe_el_camino
     comparte camino_roto
     camino_roto es verdadero
+    olvida_el_camino
     si corriente_de_web no es igual a 0 y no corriente_lista
         devuelve prueba_otro_camino con MAS_NO
     si no si corriente_lista
@@ -1276,6 +1329,7 @@ funcion mira_lo_que_vuelve
         fin
         si no corriente_lista
             camino_roto es verdadero
+            olvida_el_camino
         si no si motivo es HA_TERMINADO
             motivo es 0
         fin

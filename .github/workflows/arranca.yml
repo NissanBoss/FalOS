@@ -1689,6 +1689,12 @@ jobs:
           timeout 1200 /tmp/argon/bin/python pruebas/portor56.py
           fal haz_disco.fal > /dev/null
 
+      - name: La portada de web dice el camino de verdad, y otro programa no lo tapa ni lo falsea
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/portada57.py
+          fal haz_disco.fal > /dev/null
+
       - name: Cerrar un programa mientras FalOS le atiende no lo resucita ni deja salir nada suyo
         if: matrix.grupo == 'red'
         run: |

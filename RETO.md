@@ -164,9 +164,14 @@ núcleo se lo niega, el número es negativo.
 | 30 | Cerrar la conexión abierta. |
 | 31 | Pedir azar: `b` bytes en la mesa, desde el `a`, hasta 32. Devuelve cuántos, o -37 si el procesador no da y aún no has pulsado bastantes teclas. |
 | 32 | Qué día es: los días que han pasado desde el 1 de enero de 1970, y 0 si el reloj del ordenador dice algo imposible. La hora no la da. |
+| 33 | Abrir una conexión por Tor: en la mesa, desde el `a`, el puerto en 2 bytes, cuántas letras tiene el nombre de la web, el nombre y lo primero que mandas. Espera a tu `deja`. Luego se usa con la 28, la 29 y la 30, como si fuera directa. |
+| 34, 35 y 36 | Solo para `tor`: decir si lleva la red, recoger lo que mandan los demás y entregar lo que llega. A cualquier otro se le niega. |
+| 37 | Cuántos bytes han llegado ya por su conexión abierta, sin esperar. |
+| 38 | Cómo sale: 0 directo, 1 por Tor, 2 si tendría que ir por Tor y no hay circuito. |
+| 39 | Que el núcleo pinte en su ventana, desde el renglón `a`, por qué repetidores va: 13 renglones, y la ventana ha de tener 58 columnas. Con 0 lo quita. El programa no puede leerlo ni escribir encima. |
 
 Si al bloquear la pantalla se corta la conexión, la 28, la 29 y la 30 devuelven
--24, y sin ninguna abierta, -25. Del 33 en adelante no hay nada, y pedirlo cuenta
+-24, y sin ninguna abierta, -25. Del 40 en adelante no hay nada, y pedirlo cuenta
 como rechazado.
 
 Lo más rápido es empezar por los que ya lo intentan y FalOS para: `espia`,

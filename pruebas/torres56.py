@@ -1,10 +1,10 @@
-import base64, contextlib, os, shutil, subprocess, sys, time
+import base64, contextlib, os, re, shutil, socket, struct, subprocess, sys, time
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from circuito54 import Autoridad, en_der, sha1
-from repetidor53 import renglon
+from repetidor53 import Ordenador, renglon
 
 CARPETA = os.path.abspath("red54_datos")
 EN_PEM = serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption()
@@ -64,7 +64,7 @@ TestingV3AuthInitialDistDelay 4
 TestingDirAuthVoteGuard *
 TestingDirAuthVoteExit *
 Log notice file %s
-%s""" % (self.carpeta.replace("\\", "/"), self.i, self.i, self.i, self.puerto, self.puerto, self.i, self.directorio, SALIDAS, self.carpeta.replace("\\", "/") + "/dice.txt", todas + mas))
+%s""" % (self.carpeta.replace("\\", "/"), self.i, self.i, self.i, self.puerto, self.puerto, self.i, self.directorio, SALIDAS, self.carpeta.replace("\\", "/") + "/dice.txt", todas + mas.replace("{i}", str(self.i))))
         self.proceso = subprocess.Popen([os.environ.get("TOR", "tor"), "-f", ajustes, "--defaults-torrc", os.devnull], stdout=subprocess.DEVNULL)
 
     def eterna(self):
@@ -104,3 +104,74 @@ def tres_que_votan(mas=""):
         for tor in red:
             if hasattr(tor, "proceso"):
                 tor.proceso.kill()
+
+
+def nombres(puerto, preguntados):
+    """El DNS de los Tor de prueba. Si FalOS preguntase por su cuenta, no sería aquí."""
+    puerta = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    puerta.bind(("127.0.0.1", puerto))
+    while True:
+        try:
+            pregunta, quien = puerta.recvfrom(4096)
+        except OSError:
+            continue
+        i, partes = 12, []
+        while pregunta[i]:
+            partes.append(pregunta[i + 1:i + 1 + pregunta[i]].decode())
+            i += pregunta[i] + 1
+        nombre, clase = ".".join(partes).lower(), struct.unpack(">H", pregunta[i + 1:i + 3])[0]
+        preguntados.append(nombre)
+        esta = nombre.endswith(".prueba")
+        una = esta and clase == 1
+        puerta.sendto(pregunta[:2] + (b"\x81\x80" if esta else b"\x81\x83") + b"\0\1" + struct.pack(">H", una) + bytes(4) + pregunta[12:i + 5]
+                      + (b"\xc0\x0c\0\1\0\1\0\0\0\x3c\0\4\x7f\0\0\1" if una else b""), quien)
+
+
+def se_ve(frase, memoria):
+    return any(re.search(b"".join(re.escape(bytes([letra])) + b"." for letra in una.encode("cp437")), memoria, re.S) for una in frase.split("|"))
+
+
+class DeTor(Ordenador):
+    def teclea(self, texto, pausa=1):
+        for letra in texto:
+            self.pide("sendkey " + {" ": "spc", ".": "dot", "/": "shift-7", ":": "shift-dot"}.get(letra, letra))
+        self.pide("sendkey ret", pausa)
+
+    def ordena(self, texto, pausa=1):
+        self.pide("sendkey esc", 0.4)
+        self.teclea(texto, pausa)
+
+    def en_pantalla(self, *frases, segundos=20):
+        hasta = time.time() + segundos
+        while True:
+            memoria = self.memoria()
+            faltan = [frase for frase in frases if not se_ve(frase, memoria)]
+            if not faltan:
+                return memoria
+            if time.time() > hasta:
+                self.falla("no está en la pantalla: " + faltan[0])
+
+    def visita(self, direccion, *frases, permiso="deja 2", segundos=60):
+        self.ordena("teclado 2", 0.4)
+        for _ in range(48):
+            self.pide("sendkey backspace", 0.03)
+        pedidos, acabados = self.cuenta("web pide permiso para ir por Tor"), self.cuenta("web acabó por Tor: ")
+        self.teclea(direccion, 0)
+        if permiso:
+            self.espera("web pide permiso para ir por Tor", pedidos + 1)
+            self.teclea(permiso, 0.3)
+        if permiso != "niega 2":
+            self.espera("web acabó por Tor: ", acabados + 1, segundos)
+        self.en_pantalla(*frases)
+        print("%s: %s" % (direccion, frases[0]))
+
+    def no_pide(self, direccion):
+        van = self.cuenta("web pide permiso ")
+        self.ordena("teclado 2", 0.4)
+        for _ in range(48):
+            self.pide("sendkey backspace", 0.03)
+        self.teclea(direccion)
+        self.en_pantalla("Los .onion aún no sé abrirlos.")
+        if self.cuenta("web pide permiso ") != van:
+            self.falla("ha querido salir a buscar %s" % direccion)
+        print("%s: ni lo intenta" % direccion)

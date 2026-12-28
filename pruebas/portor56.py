@@ -1,9 +1,9 @@
-import http.server, os, re, socket, ssl, struct, sys, threading, time
+import http.server, os, ssl, struct, sys, threading, time
 
 import autoridad52
 from circuito54 import lista_de
-from repetidor53 import Ordenador, disco_con, lista_de_verdad
-from torres56 import tres_que_votan
+from repetidor53 import disco_con, lista_de_verdad
+from torres56 import DeTor, nombres, tres_que_votan
 
 A_LAS_CLARAS, CIFRADA, SIN_SALIDA, CALLADO, DNS = 8056, 8057, 8059, 8058, 8353
 SECRETO = "lo que nadie de por medio debe leer"
@@ -43,77 +43,6 @@ def sirve(puerto, contexto=None):
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
 
 
-def nombres():
-    """El DNS de los tres Tor. Si FalOS preguntase por su cuenta, no sería aquí."""
-    puerta = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    puerta.bind(("127.0.0.1", DNS))
-    while True:
-        try:
-            pregunta, quien = puerta.recvfrom(4096)
-        except OSError:
-            continue
-        i, partes = 12, []
-        while pregunta[i]:
-            partes.append(pregunta[i + 1:i + 1 + pregunta[i]].decode())
-            i += pregunta[i] + 1
-        nombre, clase = ".".join(partes).lower(), struct.unpack(">H", pregunta[i + 1:i + 3])[0]
-        preguntados.append(nombre)
-        esta = nombre.endswith(".prueba")
-        una = esta and clase == 1
-        puerta.sendto(pregunta[:2] + (b"\x81\x80" if esta else b"\x81\x83") + b"\0\1" + struct.pack(">H", una) + bytes(4) + pregunta[12:i + 5]
-                      + (b"\xc0\x0c\0\1\0\1\0\0\0\x3c\0\4\x7f\0\0\1" if una else b""), quien)
-
-
-def se_ve(frase, memoria):
-    return any(re.search(b"".join(re.escape(bytes([letra])) + b"." for letra in una.encode("cp437")), memoria, re.S) for una in frase.split("|"))
-
-
-class DeTor(Ordenador):
-    def teclea(self, texto, pausa=1):
-        for letra in texto:
-            self.pide("sendkey " + {" ": "spc", ".": "dot", "/": "shift-7", ":": "shift-dot"}.get(letra, letra))
-        self.pide("sendkey ret", pausa)
-
-    def ordena(self, texto, pausa=1):
-        self.pide("sendkey esc", 0.4)
-        self.teclea(texto, pausa)
-
-    def en_pantalla(self, *frases, segundos=20):
-        hasta = time.time() + segundos
-        while True:
-            memoria = self.memoria()
-            faltan = [frase for frase in frases if not se_ve(frase, memoria)]
-            if not faltan:
-                return memoria
-            if time.time() > hasta:
-                self.falla("no está en la pantalla: " + faltan[0])
-
-    def visita(self, direccion, *frases, permiso="deja 2", segundos=60):
-        self.ordena("teclado 2", 0.4)
-        for _ in range(48):
-            self.pide("sendkey backspace", 0.03)
-        pedidos, acabados = self.cuenta("web pide permiso para ir por Tor"), self.cuenta("web acabó por Tor: ")
-        self.teclea(direccion, 0)
-        if permiso:
-            self.espera("web pide permiso para ir por Tor", pedidos + 1)
-            self.teclea(permiso, 0.3)
-        if permiso != "niega 2":
-            self.espera("web acabó por Tor: ", acabados + 1, segundos)
-        self.en_pantalla(*frases)
-        print("%s: %s" % (direccion, frases[0]))
-
-    def no_pide(self, direccion):
-        van = self.cuenta("web pide permiso ")
-        self.ordena("teclado 2", 0.4)
-        for _ in range(48):
-            self.pide("sendkey backspace", 0.03)
-        self.teclea(direccion)
-        self.en_pantalla("Los .onion aún no sé abrirlos.")
-        if self.cuenta("web pide permiso ") != van:
-            self.falla("ha querido salir a buscar %s" % direccion)
-        print("%s: ni lo intenta" % direccion)
-
-
 def tramas(archivo):
     with open(archivo, "rb") as f:
         letras = f.read()
@@ -138,7 +67,7 @@ def sale_a_otro_sitio(archivo, puerta):
     return fuera
 
 
-threading.Thread(target=nombres, daemon=True).start()
+threading.Thread(target=nombres, args=(DNS, preguntados), daemon=True).start()
 raiz = autoridad52.Autoridad("Raiz de prueba")
 raiz.da("portor56.pem", para="segura.prueba")
 contexto = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
