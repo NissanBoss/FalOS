@@ -58,7 +58,7 @@ funcion ip_escrita con linea y desde
 fin
 
 funcion apunta_repetidor con linea y tabla y k
-    si k es mayor que 15000
+    si k es mayor que 13500
         devuelve 0 menos 102
     fin
     cifras es cifras_de con tabla y k

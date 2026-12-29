@@ -1,9 +1,9 @@
-import http.server, os, ssl, struct, sys, threading, time
+import http.server, os, ssl, sys, threading, time
 
 import autoridad52
 from circuito54 import lista_de
 from repetidor53 import disco_con, lista_de_verdad
-from torres56 import DeTor, nombres, tres_que_votan
+from torres56 import DeTor, nombres, sale_a_otro_sitio, tres_que_votan
 
 A_LAS_CLARAS, CIFRADA, SIN_SALIDA, CALLADO, DNS = 8056, 8057, 8059, 8058, 8353
 SECRETO = "lo que nadie de por medio debe leer"
@@ -43,30 +43,6 @@ def sirve(puerto, contexto=None):
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
 
 
-def tramas(archivo):
-    with open(archivo, "rb") as f:
-        letras = f.read()
-    i = 24
-    while i + 16 <= len(letras):
-        mide = struct.unpack("<I", letras[i + 8:i + 12])[0]
-        yield letras[i + 16:i + 16 + mide]
-        i += 16 + mide
-
-
-def sale_a_otro_sitio(archivo, puerta):
-    """Lo que FalOS ha mandado y no iba a su primer repetidor. El DHCP y el ARP no cuentan: no pasan del router."""
-    fuera = []
-    for trama in tramas(archivo):
-        if trama[6:8] in (b"\x52\x55", b"\x52\x56") or trama[12:14] == b"\x08\x06":
-            continue
-        ip = trama[14:]
-        puerto = struct.unpack(">H", ip[22:24])[0] if len(ip) > 24 else 0
-        if ip[9] == 17 and puerto == 67 or ip[9] == 6 and ip[16:20] == b"\x0a\0\2\2" and puerto == puerta:
-            continue
-        fuera.append((ip[9], ".".join(map(str, ip[16:20])), puerto))
-    return fuera
-
-
 threading.Thread(target=nombres, args=(DNS, preguntados), daemon=True).start()
 raiz = autoridad52.Autoridad("Raiz de prueba")
 raiz.da("portor56.pem", para="segura.prueba")
@@ -101,8 +77,8 @@ with tres_que_votan(DE_LA_RED) as red:
         o.visita("pagina.prueba:%d" % SIN_SALIDA, "Ese repetidor no deja salir ahí.")
         o.visita("pagina.prueba:%d" % CALLADO, "Ahí no escucha nadie|Por ahí no se llega.")
         o.visita("nada.falso", "El tercer repetidor no encuentra esa web.")
-        o.no_pide("nadie.onion")
-        o.no_pide("https://otra.nadie.onion.:443/algo")
+        o.visita("nadie.onion", "Esa dirección .onion está mal escrita.")
+        o.visita("https://otra.nadie.onion.:443/algo", "Esa dirección .onion está mal escrita.")
         van = len(visitas)
         o.visita("pagina.prueba:%d/no" % A_LAS_CLARAS, "No me dejas conectarme.", permiso="niega 2")
         if len(visitas) != van:

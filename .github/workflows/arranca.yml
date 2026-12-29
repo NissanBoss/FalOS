@@ -1695,6 +1695,17 @@ jobs:
           timeout 900 /tmp/argon/bin/python pruebas/portada57.py
           fal haz_disco.fal > /dev/null
 
+      - name: Las cuentas de los .onion dan lo mismo que en Python, y una dirección o un papel tocado no pasa
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/piezas58.py
+
+      - name: web abre un .onion de un Tor de verdad, y no cuela uno mal escrito, cerrado o que no existe
+        if: matrix.grupo == 'tor'
+        run: |
+          timeout 1200 /tmp/argon/bin/python pruebas/onion58.py
+          fal haz_disco.fal > /dev/null
+
       - name: Cerrar un programa mientras FalOS le atiende no lo resucita ni deja salir nada suyo
         if: matrix.grupo == 'red'
         run: |

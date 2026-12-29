@@ -3,33 +3,68 @@ funcion cuentas_circuito con circuito
 fin
 
 funcion sitio_del_salto con circuito y n
-    devuelve circuito mas 6656 mas n por 2048
+    devuelve circuito mas 6144 mas n por 2304
 fin
 
 funcion sello_del_ultimo con circuito y n
-    devuelve region con (sitio_del_salto con circuito y n) mas 480 y 20
+    devuelve region con (sitio_del_salto con circuito y n) mas 640 y 20
 fin
 
 funcion recibidas_de con circuito y n
-    devuelve region con (sitio_del_salto con circuito y n) mas 504 y 1 y 8
+    devuelve region con (sitio_del_salto con circuito y n) mas 664 y 1 y 8
+fin
+
+funcion va_con_sha3 con circuito y n
+    devuelve region con (sitio_del_salto con circuito y n) mas 672 y 1 y 8
 fin
 
 funcion pon_salto con circuito y n y claves y desde
     suyo es sitio_del_salto con circuito y n
-    empieza_sha1 con suyo mas 512
-    mete_sha1 con suyo mas 512 y claves y desde y 20
-    empieza_sha1 con suyo mas 1280
-    mete_sha1 con suyo mas 1280 y claves y desde mas 20 y 20
+    empieza_sha1 con suyo mas 768
+    mete_sha1 con suyo mas 768 y claves y desde y 20
+    empieza_sha1 con suyo mas 1536
+    mete_sha1 con suyo mas 1536 y claves y desde mas 20 y 20
     clave_aes con circuito mas 4096 y suyo y claves y desde mas 40
-    clave_aes con circuito mas 4096 y suyo mas 256 y claves y desde mas 56
+    clave_aes con circuito mas 4096 y suyo mas 320 y claves y desde mas 56
+    elemento 1 de (va_con_sha3 con circuito y n) es 0
     elemento 1 de (recibidas_de con circuito y n) es 0
     elemento 7 de (cuentas_circuito con circuito) es n
+fin
+
+funcion pon_el_onion con circuito y n y claves
+    suyo es sitio_del_salto con circuito y n
+    empieza_sha3 con suyo mas 768
+    mete_sha3 con suyo mas 768 y claves y 1 y 32
+    empieza_sha3 con suyo mas 1536
+    mete_sha3 con suyo mas 1536 y claves y 33 y 32
+    clave_aes_larga con circuito mas 4096 y suyo y claves y 65
+    clave_aes_larga con circuito mas 4096 y suyo mas 320 y claves y 97
+    elemento 1 de (va_con_sha3 con circuito y n) es 1
+    elemento 1 de (recibidas_de con circuito y n) es 0
+    elemento 7 de (cuentas_circuito con circuito) es n
+fin
+
+funcion mete_en_la_suma con larga y suma y bytes y desde
+    si larga
+        mete_sha3 con suma y bytes y desde y 509
+    si no
+        mete_sha1 con suma y bytes y desde y 509
+    fin
+fin
+
+funcion suma_hasta_aqui con larga y suma y otra y salida
+    si larga
+        sha3_hasta_aqui con suma y otra y salida
+    si no
+        sha1_hasta_aqui con suma y otra y salida
+    fin
 fin
 
 funcion pide_circuito con circuito y celdas y caja
     cuentas es cuentas_circuito con circuito
     de_las_celdas es cuentas_celdas con celdas
-    cual es (elemento 7 de de_las_celdas) mas 1
+    vivos es vivos_celdas con celdas
+    cual es (elemento 1 de vivos) mas 1
     si cual es 1
         cual es (numero_en_bytes con caja y 21 y 4) resto 2147480000 mas 2147483648
         elemento 8 de de_las_celdas es cual
@@ -39,6 +74,7 @@ funcion pide_circuito con circuito y celdas y caja
     fin
     elemento 1 de cuentas es cual
     elemento 7 de de_las_celdas es cual
+    elemento 1 de vivos es cual
     copia_region con (region con circuito mas 2880 y 20) y 1 y caja y 1 y 20
     empieza_en_blanco con circuito y caja y 5
     copia_region con caja y 11 y (region con circuito mas 2880 y 20) y 1 y 20
@@ -78,10 +114,9 @@ funcion abre_circuito con circuito y celdas
     devuelve 0
 fin
 
-funcion pide_alargar con circuito y caja y donde y huella y eterna y llave y taller
-    empieza_ntor con taller y huella y llave
+funcion pon_a_quien con circuito y caja y donde y huella y enlaces
     empieza_en_blanco con circuito y caja y 9
-    elemento 22 de caja es 3
+    elemento 22 de caja es enlaces
     elemento 24 de caja es 6
     para cada i desde 30 hasta 25
         elemento i de caja es donde resto 256
@@ -90,15 +125,29 @@ funcion pide_alargar con circuito y caja y donde y huella y eterna y llave y tal
     elemento 31 de caja es 2
     elemento 32 de caja es 20
     copia_region con caja y 33 y huella y 1 y 20
+fin
+
+funcion pide_alargar_sin_eterna con circuito y caja y donde y huella y llave y taller
+    pon_a_quien con circuito y caja y donde y huella y 2
+    devuelve pide_alargar_a con circuito y caja y 53 y huella y llave y taller
+fin
+
+funcion pide_alargar con circuito y caja y donde y huella y eterna y llave y taller
+    pon_a_quien con circuito y caja y donde y huella y 3
     elemento 53 de caja es 3
     elemento 54 de caja es 32
     copia_region con caja y 55 y eterna y 1 y 32
-    elemento 88 de caja es 2
-    elemento 90 de caja es 84
-    copia_region con caja y 91 y huella y 1 y 20
-    copia_region con caja y 111 y llave y 1 y 32
-    copia_region con caja y 143 y (publica_ntor con taller) y 1 y 32
-    devuelve sella_de_rele con circuito y caja y 14 y 0 y 153 y (elemento 7 de (cuentas_circuito con circuito))
+    devuelve pide_alargar_a con circuito y caja y 87 y huella y llave y taller
+fin
+
+funcion pide_alargar_a con circuito y caja y desde y huella y llave y taller
+    empieza_ntor con taller y huella y llave
+    elemento desde mas 1 de caja es 2
+    elemento desde mas 3 de caja es 84
+    copia_region con caja y desde mas 4 y huella y 1 y 20
+    copia_region con caja y desde mas 24 y llave y 1 y 32
+    copia_region con caja y desde mas 56 y (publica_ntor con taller) y 1 y 32
+    devuelve sella_de_rele con circuito y caja y 14 y 0 y desde mas 66 y (elemento 7 de (cuentas_circuito con circuito))
 fin
 
 funcion alarga_circuito con circuito y celdas y taller
@@ -131,8 +180,9 @@ funcion sella_de_rele con circuito y caja y mando y corriente y mide y quien
     elemento 11 de caja es mando
     corrige_dos con caja y 14 y corriente
     corrige_dos con caja y 20 y mide
-    mete_sha1 con suyo mas 512 y caja y 11 y 509
-    sha1_hasta_aqui con suyo mas 512 y circuito mas 2048 y sello
+    larga es (elemento 1 de (va_con_sha3 con circuito y quien)) es 1
+    mete_en_la_suma con larga y suyo mas 768 y caja y 11
+    suma_hasta_aqui con larga y suyo mas 768 y circuito mas 2048 y sello
     copia_region con caja y 16 y sello y 1 y 4
     para cada n desde quien hasta 1
         cifra_aes con circuito mas 4096 y (sitio_del_salto con circuito y n) y caja y 11 y 509
@@ -144,22 +194,23 @@ funcion la_manda con circuito y n y recibido y desde
     si (numero_en_bytes con recibido y desde mas 1 y 2) no es igual a 0
         devuelve falso
     fin
-    va_por es region con (sitio_del_salto con circuito y n) mas 1280 y 112
-    iria_por es region con circuito mas 1024 y 112
+    larga es (elemento 1 de (va_con_sha3 con circuito y n)) es 1
+    va_por es region con (sitio_del_salto con circuito y n) mas 1536 y 408
+    iria_por es region con circuito mas 1024 y 408
     traia es region con circuito mas 2816 y 4
     sello es sello_del_ultimo con circuito y n
     copia_region con traia y 1 y recibido y desde mas 5 y 4
     para cada i desde 5 hasta 8
         elemento desde mas i de recibido es 0
     fin
-    copia_region con iria_por y 1 y va_por y 1 y 112
-    mete_sha1 con circuito mas 1024 y recibido y desde y 509
-    sha1_hasta_aqui con circuito mas 1024 y circuito mas 2048 y sello
+    copia_region con iria_por y 1 y va_por y 1 y 408
+    mete_en_la_suma con larga y circuito mas 1024 y recibido y desde
+    suma_hasta_aqui con larga y circuito mas 1024 y circuito mas 2048 y sello
     copia_region con recibido y desde mas 5 y traia y 1 y 4
     si no (mismas_letras con traia y 1 y sello y 1 y 4)
         devuelve falso
     fin
-    copia_region con va_por y 1 y iria_por y 1 y 112
+    copia_region con va_por y 1 y iria_por y 1 y 408
     devuelve verdadero
 fin
 
@@ -171,7 +222,7 @@ funcion abre_de_rele con circuito y celdas
     n es 0
     mientras quien es 0 y n es menor que elemento 7 de cuentas
         n es n mas 1
-        cifra_aes con circuito mas 4096 y (sitio_del_salto con circuito y n) mas 256 y recibido y desde y 509
+        cifra_aes con circuito mas 4096 y (sitio_del_salto con circuito y n) mas 320 y recibido y desde y 509
         si la_manda con circuito y n y recibido y desde
             quien es n
         fin
@@ -201,9 +252,16 @@ funcion pide_mas con circuito y caja y corriente y quien
     devuelve sella_de_rele con circuito y caja y 5 y 0 y 23 y quien
 fin
 
+funcion borra_el_onion con circuito
+    todo es region con circuito mas 15360 y 288 y 8
+    para cada i desde 1 hasta 288
+        elemento i de todo es 0
+    fin
+fin
+
 funcion borra_circuito con circuito
-    todo es region con circuito y 1856 y 8
-    para cada i desde 1 hasta 1856
+    todo es region con circuito y 1920 y 8
+    para cada i desde 1 hasta 1920
         elemento i de todo es 0
     fin
 fin

@@ -18,6 +18,8 @@ usa "../comun/circuito.fal"
 usa "../comun/mapa.fal"
 usa "../comun/tabla.fal"
 usa "../comun/camino.fal"
+usa "../comun/sha3.fal"
+usa "../comun/onion.fal"
 
 DUERME es 4
 LEE_TECLA es 11
@@ -58,6 +60,7 @@ NO_ALARGA es 0 menos 117
 FALTAN_FICHAS es 0 menos 118
 LO_CIERRA es 0 menos 119
 TODAVIA_NO es 0 menos 120
+LO_DEJA es 0 menos 121
 
 TECLA_INTRO es 256
 COLUMNAS es 60
@@ -78,18 +81,30 @@ PUEDES_MAS es 5
 CIRCUITO_CORTADO es 9
 ABRE_DIRECTORIO es 13
 ALARGADO es 15
+PIDE_ENCUENTRO es 33
+SE_PRESENTA es 34
+HAN_VENIDO es 37
+ENCUENTRO_LISTO es 39
+PRESENTADO es 40
+DEL_OTRO es 256
 
 PARA_EL_MAPA es 1
 PARA_LAS_LLAVES es 2
 PARA_LAS_FICHAS es 3
 PARA_EL_TERCERO es 4
+PARA_LOS_BUZONES es 5
+PARA_EL_DESCRIPTOR es 6
 SALIDAS_QUE_MIRO es 48
 MEDIOS_QUE_MIRO es 15
-PRIMERA_CORRIENTE es 5
+PRIMERA_CORRIENTE es 7
 DIEZ_MINUTOS es 60000
 QUINCE_SEGUNDOS es 1500
 CAMINOS_QUE_PRUEBO es 3
 PLAZO_DE_UN_SALTO es 700
+PLAZO_DE_UN_BUZON es 1500
+PLAZO_DE_LLEGAR es 3000
+BUZONES_POR_VEZ es 480
+MIDE_DESCRIPTOR es 50000
 
 RECADO_ABRE es 1
 RECADO_DATOS es 2
@@ -103,6 +118,10 @@ TOPE_FALLO es 20
 NO_LA_ENCUENTRA es 2
 NADIE_ESCUCHA es 3
 TARDA es 7
+MAL_ESCRITA es 16
+SIN_PUBLICAR es 17
+PIDE_LLAVE es 18
+NO_VIENE es 19
 
 GRIS es 7
 GRIS_OSCURO es 8
@@ -120,14 +139,21 @@ taller es grande mas 262144
 celdas es grande mas 278528
 suya es region con grande mas 327680 y 32
 del_tls es region con grande mas 327712 y 32
-circuito es grande mas 335872
+segundo es grande mas 335872
 mapa es grande mas 352256
 inflado es grande mas 393216
 tabla es grande mas 524288
-fichas es grande mas 1966080
-peticion es region con grande mas 2000896 y 4096
-saliente es region con grande mas 2004992 y 4096
-sitio es region con grande mas 2009088 y 128
+anillo es region con grande mas 1820416 y 13500 y 8
+fichas es grande mas 1928448
+peticion es region con grande mas 1963264 y 4096
+saliente es region con grande mas 1967360 y 4096
+sitio es region con grande mas 1971456 y 128
+principal es grande mas 1971712
+circuito es principal
+zona es grande mas 1990656
+monton es region con grande mas 2004992 y BUZONES_POR_VEZ y 8
+larga es region con grande mas 2008832 y 24576
+descriptor es region con inflado y 131072
 autoridades es incluye_archivo de "../comun/autoridades.txt"
 repetidores es incluye_archivo de "../comun/repetidores.txt"
 cuantos_hay es 0
@@ -153,6 +179,14 @@ quieto es 0
 edad es 0
 esperando es 0
 probados es 0
+buzones_listos es falso
+buzones_que_hay es 0
+va_por_el es 0
+veces_mal es 0
+espera_buzones es 0
+descriptor_mide es 0
+va_a_un_onion es falso
+se_de_onion es falso
 
 funcion pon con fila y columna y color y letra
     llama_al_sistema con PON_CASILLA y fila por 256 mas columna y color por 256 mas letra
@@ -461,10 +495,18 @@ funcion saluda_yo
 fin
 
 funcion celda_del_circuito
+    comparte camino_roto
     mientras verdadero
         orden es siguiente_celda
         si orden es menor que 0
             devuelve orden
+        si no si orden es CIRCUITO_CERRADO mas DEL_OTRO
+            camino_roto es verdadero
+        si no si orden es DE_RELE mas DEL_OTRO
+            mando es abre_de_rele con principal y celdas
+            si mando es menor que 0 o mando es TOMA_DATOS o mando es CIRCUITO_CORTADO
+                camino_roto es verdadero
+            fin
         si no si orden es CIRCUITO_CERRADO
             devuelve LO_CIERRA
         si no si orden es DE_RELE o orden es CIRCUITO_ABIERTO
@@ -502,10 +544,14 @@ funcion escribe_peticion con pagina
 fin
 
 funcion manda_peticion con corriente y mide y quien
-    i es pega_letras con peticion y mide y " HTTP/1.0"
+    letras es peticion
+    si corriente es PARA_LOS_BUZONES
+        letras es larga
+    fin
+    i es pega_letras con letras y mide y " HTTP/1.0"
     repite 2 veces
-        elemento i de peticion es 13
-        elemento i mas 1 de peticion es 10
+        elemento i de letras es 13
+        elemento i mas 1 de letras es 10
         i es i mas 2
     fin
     van es 0
@@ -516,7 +562,7 @@ funcion manda_peticion con corriente y mide y quien
             n es 498
         fin
         empieza_en_blanco con circuito y caja y DE_RELE
-        copia_region con caja y 22 y peticion y van mas 1 y n
+        copia_region con caja y 22 y letras y van mas 1 y n
         hecho es manda_celda con (sella_de_rele con circuito y caja y TOMA_DATOS y corriente y n y quien)
         van es van mas n
     fin
@@ -551,6 +597,8 @@ funcion estira_lo_que_llega con corriente y se_acabo
         fin
         si corriente es PARA_EL_MAPA
             n es lee_mapa con mapa y autoridades y (salida_infla con inflado) y 32769 y 32768 mas n
+        si no si corriente es PARA_LOS_BUZONES
+            n es lee_buzones con (salida_infla con inflado) y 32769 y 32768 mas n
         si no
             n es lee_fichas con mapa y tabla y fichas y (salida_infla con inflado) y 32769 y 32768 mas n
         fin
@@ -588,7 +636,7 @@ funcion pide_al_directorio con corriente y mide_lo_mio y hoy
     empieza_respuesta con mapa
     empieza_en_blanco con circuito y caja y DE_RELE
     quien es 1
-    si corriente es PARA_EL_TERCERO
+    si corriente es PARA_EL_TERCERO o corriente es PARA_EL_DESCRIPTOR
         quien es 3
     fin
     de_quien es recibidas_de con circuito y quien
@@ -666,7 +714,9 @@ funcion lee_lo_que_llega con recibido y desde y hasta y corriente y hoy
     si no (ya_hay_cuerpo con mapa) o desde es mayor que hasta
         devuelve 0
     fin
-    si corriente es PARA_EL_MAPA o corriente es PARA_LAS_FICHAS
+    si corriente es PARA_EL_DESCRIPTOR
+        devuelve guarda_descriptor con recibido y desde y hasta
+    si no si corriente no es igual a PARA_LAS_LLAVES y corriente no es igual a PARA_EL_TERCERO
         devuelve mete_lo_comprimido con corriente y recibido y desde y hasta
     si no si corriente es PARA_EL_TERCERO
         devuelve 0
@@ -689,11 +739,18 @@ funcion pide_comprimido con corriente y mide_lo_mio y hoy
 fin
 
 funcion baja_el_mapa
-    comparte renglon y dichos
+    comparte renglon y dichos y buzones_listos y buzones_que_hay y va_por_el y veces_mal
     del_mapa es cuentas_mapa con mapa
     hoy es llama_al_sistema con QUE_DIA_ES
     dichos es 0
     empieza_mapa con mapa y tabla
+    buzones_listos es falso
+    buzones_que_hay es 0
+    va_por_el es 0
+    veces_mal es 0
+    para cada k desde 1 hasta largo de anillo
+        elemento k de anillo es 0
+    fin
     espera_a con "Le pido el mapa de Tor..."
     hecho es pide_comprimido con PARA_EL_MAPA y (escribe_peticion con "/tor/status-vote/current/consensus-microdesc.z") y hoy
     si hecho es menor que 0
@@ -800,7 +857,6 @@ funcion baja_las_fichas
 fin
 
 funcion alarga_hasta con k
-    comparte aguanta
     cual es elemento 1 de (candidata con fichas y k)
     donde es elemento 3 de (cifras_de con tabla y cual)
     dados es llama_al_sistema con PIDE_AZAR y 0 y 32
@@ -812,6 +868,25 @@ funcion alarga_hasta con k
     si hecho es menor que 0
         devuelve hecho
     fin
+    devuelve espera_a_que_llegue
+fin
+
+funcion alarga_por_su_cuenta con cual y llave
+    dados es llama_al_sistema con PIDE_AZAR y 0 y 32
+    si dados es menor que 0
+        devuelve dados
+    fin
+    copia_region con (region con taller mas 4096 y 32) y 1 y caja y 1 y 32
+    donde es elemento 3 de (cifras_de con tabla y cual)
+    hecho es manda_celda con (pide_alargar_sin_eterna con circuito y caja y donde y (huella_de con tabla y cual) y llave y taller)
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    devuelve espera_a_que_llegue
+fin
+
+funcion espera_a_que_llegue
+    comparte aguanta
     aguanta es PLAZO_DE_UN_SALTO
     mientras verdadero
         orden es celda_del_circuito
@@ -994,7 +1069,11 @@ funcion ensena_el_camino con contesta_el_tercero
     pon con 4 y 2 y GRIS_OSCURO y 179
     un_salto con 5 y 1 y primero y "Sabe quién eres, pero no adónde vas."
     un_salto con 8 y 2 y medio y "No sabe quién eres ni adónde vas."
-    un_salto con 11 y 3 y salida y "Sabe adónde vas, pero no quién eres."
+    si va_a_un_onion
+        un_salto con 11 y 3 y salida y "Punto de encuentro: no sabe quién eres ni adónde vas."
+    si no
+        un_salto con 11 y 3 y salida y "Sabe adónde vas, pero no quién eres."
+    fin
     sitio es te_ve_como con mapa
     si contesta_el_tercero y (elemento 1 de sitio) es mayor que 0
         frase es "El tercero te ve llegar desde "
@@ -1021,6 +1100,7 @@ funcion ensena_el_camino con contesta_el_tercero
     c es numero_en con 15 y c y (cuantas_autoridades con autoridades) y GRIS
     texto_en con 15 y c y " autoridades." y GRIS
     texto_en con 16 y 2 y "Abre web: ya va por aquí. Directo no sale ningún programa." y VERDE_CLARO
+    di_como_van_los_buzones
     texto_en con RENGLONES y 2 y "No me cierres. Intro para empezar con otro primero." y GRIS_OSCURO
 fin
 
@@ -1072,6 +1152,550 @@ funcion di_el_fallo con cual
     texto_en con RENGLONES y 2 y "Intro para probar con otro." y GRIS_OSCURO
 fin
 
+funcion el_ultimo
+    devuelve elemento 7 de (cuentas_circuito con circuito)
+fin
+
+funcion mide_del_nombre
+    i es 1
+    mientras i es menor que sitio_mide y (elemento i de sitio) no es igual a 58
+        i es i mas 1
+    fin
+    devuelve i menos 1
+fin
+
+funcion es_un_onion
+    mide es mide_del_nombre
+    si mide es mayor que 1 y (elemento mide de sitio) es 46
+        mide es mide menos 1
+    fin
+    devuelve mide es mayor o igual que 6 y acaba_en_onion con sitio y mide
+fin
+
+funcion se_puede_seguir con hecho
+    devuelve hecho es NO_ALARGA o hecho es LO_CIERRA o hecho es NO_HAY_CAMINO o hecho es TODAVIA_NO o hecho es MAL_DICHO o hecho es ME_CUELGA o hecho es NO_LO_TIENE
+fin
+
+funcion me_han_dejado
+    recado es llama_al_sistema con TOMA_RECADO y 0 y 4096
+    devuelve recado es mayor que 0 y (cociente con recado y 65536) es RECADO_FIN
+fin
+
+funcion usa_el_segundo
+    comparte circuito y aguanta
+    si circuito es principal
+        elemento 2 de (vivos_celdas con celdas) es elemento 1 de (cuentas_circuito con principal)
+        circuito es segundo
+        aguanta es PLAZO_DE_UN_SALTO
+        devuelve abre_el_circuito
+    fin
+    devuelve abre_otro
+fin
+
+funcion vuelve_al_principal
+    comparte circuito
+    si circuito es principal
+        devuelve 0
+    fin
+    empieza_en_blanco con circuito y caja y CIRCUITO_CERRADO
+    hecho es manda_celda con 514
+    borra_circuito con segundo
+    circuito es principal
+    elemento 7 de (cuentas_celdas con celdas) es elemento 1 de (cuentas_circuito con principal)
+    elemento 2 de (vivos_celdas con celdas) es 0
+    devuelve hecho
+fin
+
+funcion lee_buzones con bytes y desde y hasta
+    mientras desde es menor o igual que hasta
+        desde es corta_linea con mapa y bytes y desde y hasta
+        si desde es menor que 0
+            devuelve desde
+        fin
+        si linea_entera con mapa
+            si dice_justo con mapa y "onion-key"
+                acaba_este_buzon
+                empieza_una_ficha con mapa y fichas
+            fin
+            apunta_de_la_ficha con mapa y fichas
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion acaba_este_buzon
+    comparte buzones_que_hay
+    cual es acaba_un_buzon con mapa y tabla y fichas y monton y BUZONES_POR_VEZ
+    si cual es mayor que 0
+        elemento cual de anillo es sitio_del_buzon con zona y (eterna_de con fichas y 65)
+        buzones_que_hay es buzones_que_hay mas 1
+    fin
+fin
+
+funcion guarda_descriptor con recibido y desde y hasta
+    comparte descriptor_mide
+    n es hasta menos desde mas 1
+    si descriptor_mide mas n es mayor que MIDE_DESCRIPTOR
+        devuelve MAL_DICHO
+    fin
+    copia_region con descriptor y 100 mas descriptor_mide y recibido y desde y n
+    descriptor_mide es descriptor_mide mas n
+    devuelve 0
+fin
+
+funcion di_cuantos_buzones con fila y color
+    c es texto_en con fila y 2 y "Pido los datos de todos los buzones: " y color
+    c es numero_en con fila y c y buzones_que_hay y color
+    c es texto_en con fila y c y " de " y color
+    numero_en con fila y c y (elemento 28 de (cuentas_mapa con mapa)) y color
+fin
+
+funcion baja_un_monton
+    comparte aguanta y va_por_el y buzones_listos
+    del_mapa es cuentas_mapa con mapa
+    hay es elemento 6 de del_mapa
+    empezaba es va_por_el
+    cuantos es 0
+    mientras va_por_el es menor que hay y cuantos es menor que BUZONES_POR_VEZ
+        va_por_el es va_por_el mas 1
+        si (elemento 1 de (cifras_de con tabla y va_por_el)) es mayor o igual que 8 y (elemento va_por_el de anillo) es 0
+            cuantos es cuantos mas 1
+            elemento cuantos de monton es va_por_el
+        fin
+    fin
+    hecho es 0
+    si cuantos es mayor que 0
+        mide es escribe_un_monton con larga y tabla y monton y cuantos
+        mientras cuantos es menor que BUZONES_POR_VEZ
+            cuantos es cuantos mas 1
+            elemento cuantos de monton es 0
+        fin
+        elemento 24 de del_mapa es 0
+        elemento 2 de (candidata con fichas y 0) es 0
+        elemento 4 de (candidata con fichas y 0) es 0
+        aguanta es PLAZO_DE_LLEGAR
+        hecho es pide_comprimido con PARA_LOS_BUZONES y mide y (llama_al_sistema con QUE_DIA_ES)
+        acaba_este_buzon
+        aguanta es 0
+    fin
+    si hecho es menor que 0
+        va_por_el es empezaba
+        devuelve hecho
+    fin
+    si va_por_el es hay
+        va_por_el es 0
+        buzones_listos es buzones_que_hay por 4 es mayor o igual que (elemento 28 de del_mapa) por 3
+        si no buzones_listos
+            devuelve NO_ALARGA
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion ten_los_buzones
+    si buzones_listos
+        devuelve 0
+    fin
+    antes es elegidos
+    hecho es usa_el_segundo
+    mientras no buzones_listos y hecho es mayor o igual que 0
+        limpia_desde con AVISO
+        di_cuantos_buzones con AVISO y AMARILLO
+        texto_en con AVISO mas 1 y 2 y "Pido los de todos para que nadie sepa cuál busco." y GRIS
+        hecho es baja_un_monton
+        si hecho es mayor o igual que 0
+            si me_han_dejado
+                hecho es LO_DEJA
+            fin
+        fin
+    fin
+    elemento 4 de (candidata con fichas y 0) es antes
+    devuelve hecho
+fin
+
+funcion adelanta_los_buzones
+    comparte veces_mal y espera_buzones
+    antes es elegidos
+    hecho es usa_el_segundo
+    si hecho es mayor o igual que 0
+        hecho es baja_un_monton
+    fin
+    elemento 4 de (candidata con fichas y 0) es antes
+    espera_buzones es 10
+    si hecho es menor que 0
+        si no (se_puede_seguir con hecho)
+            devuelve hecho
+        fin
+        veces_mal es veces_mal mas 1
+        espera_buzones es 1000
+    fin
+    hecho es vuelve_al_principal
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    di_como_van_los_buzones
+    devuelve 1
+fin
+
+funcion di_como_van_los_buzones
+    limpia_el_renglon con RENGLONES menos 1
+    si buzones_listos
+        texto_en con RENGLONES menos 1 y 2 y "Sé dónde preguntar por cualquier .onion." y VERDE_CLARO
+    si no si buzones_que_hay es mayor que 0
+        di_cuantos_buzones con RENGLONES menos 1 y GRIS_OSCURO
+    fin
+fin
+
+funcion limpia_el_renglon con fila
+    para cada c desde 1 hasta COLUMNAS
+        pon con fila y c y GRIS y 32
+    fin
+fin
+
+funcion pide_al_buzon con cual
+    comparte descriptor_mide y aguanta
+    m es elige_medio con tabla y fichas y primero y cual
+    si m es 0
+        devuelve NO_HAY_CAMINO
+    fin
+    hecho es usa_el_segundo
+    si hecho es mayor o igual que 0
+        hecho es alarga_hasta con m
+    fin
+    si hecho es mayor o igual que 0
+        hecho es alarga_por_su_cuenta con cual y (ficha_de_tabla con tabla y cual)
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    descriptor_mide es 0
+    aguanta es PLAZO_DE_UN_BUZON
+    i es pega_letras con peticion y 1 y "GET /tor/hs/3/"
+    devuelve pide_al_directorio con PARA_EL_DESCRIPTOR y (escribe_ruta_onion con peticion y i y zona) y 0
+fin
+
+funcion trae_el_descriptor
+    hay es busca_buzones con zona y anillo y (elemento 6 de (cuentas_mapa con mapa))
+    dado es echa_un_dado
+    si dado es menor que 0
+        devuelve dado
+    fin
+    alguno_no_lo_tiene es falso
+    van es 0
+    repite hay veces
+        van es van mas 1
+        cual es elemento (dado resto hay mas van) resto hay mas 1 de (buzones_onion con zona)
+        si cual no es igual a primero
+            espera_a con "Pregunto por él a uno de sus buzones..."
+            hecho es pide_al_buzon con cual
+            si hecho es mayor o igual que 0
+                abierto es abre_descriptor con zona y taller y descriptor y descriptor_mide y (llama_al_sistema con QUE_DIA_ES)
+                si abierto es 1
+                    devuelve 0
+                si no si abierto es 2
+                    devuelve PIDE_LLAVE
+                fin
+            si no si no (se_puede_seguir con hecho)
+                devuelve hecho
+            si no si hecho es NO_LO_TIENE
+                alguno_no_lo_tiene es verdadero
+            fin
+            si me_han_dejado
+                devuelve LO_DEJA
+            fin
+        fin
+    fin
+    si alguno_no_lo_tiene
+        devuelve SIN_PUBLICAR
+    fin
+    devuelve NO_ALARGA
+fin
+
+funcion elige_para_el_encuentro
+    para cada marca desde 2 hasta 4
+        si elige_dos_medios con tabla y fichas y primero
+            devuelve verdadero
+        fin
+        si marca es menor que 4
+            olvida_usados con fichas y marca
+        fin
+    fin
+    devuelve elige_otros_dos
+fin
+
+funcion pon_punto_de_encuentro
+    comparte camino_roto y aguanta
+    si no (elige_para_el_encuentro)
+        devuelve NO_HAY_CAMINO
+    fin
+    espera_a con "Preparo un punto de encuentro..."
+    hecho es vuelve_al_principal
+    si hecho es mayor o igual que 0
+        hecho es abre_otro
+    fin
+    si hecho es mayor o igual que 0
+        hecho es alarga_hasta con cociente con (elegidos) y 256
+    fin
+    si hecho es mayor o igual que 0
+        hecho es alarga_hasta con (elegidos) resto 256
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    camino_roto es falso
+    dados es llama_al_sistema con PIDE_AZAR y 0 y 20
+    si dados es menor que 0
+        devuelve dados
+    fin
+    copia_region con (galleta_onion con zona) y 1 y caja y 1 y 20
+    empieza_en_blanco con circuito y caja y DE_RELE
+    copia_region con caja y 22 y (galleta_onion con zona) y 1 y 20
+    hecho es manda_celda con (sella_de_rele con circuito y caja y PIDE_ENCUENTRO y 0 y 20 y 3)
+    aguanta es PLAZO_DE_UN_SALTO
+    mientras hecho es mayor o igual que 0
+        hecho es celda_del_circuito
+        si hecho es CIRCUITO_ABIERTO
+            devuelve MAL_DICHO
+        si no si hecho es DE_RELE
+            hecho es abre_de_rele con circuito y celdas
+            si hecho es ENCUENTRO_LISTO y (elemento 6 de (cuentas_circuito con circuito)) es 3
+                devuelve 0
+            si no si hecho es CIRCUITO_CORTADO
+                devuelve NO_ALARGA
+            fin
+        fin
+    fin
+    devuelve hecho
+fin
+
+funcion huella_del_punto con k
+    devuelve region con zona mas 7649 mas k por 256 y 20
+fin
+
+funcion avisa_por con k y cual
+    comparte aguanta
+    m es elige_medio con tabla y fichas y primero y cual
+    si m es 0
+        devuelve NO_HAY_CAMINO
+    fin
+    hecho es usa_el_segundo
+    si hecho es mayor o igual que 0
+        hecho es alarga_hasta con m
+    fin
+    si hecho es mayor o igual que 0
+        hecho es alarga_por_su_cuenta con cual y (region con zona mas 7553 mas k por 256 y 32)
+    fin
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    dados es llama_al_sistema con PIDE_AZAR y 0 y 32
+    si dados es menor que 0
+        devuelve dados
+    fin
+    copia_region con (secreta_onion con zona) y 1 y caja y 1 y 32
+    empieza_en_blanco con circuito y caja y DE_RELE
+    r es (elegidos) resto 256
+    fila es elemento 1 de (candidata con fichas y r)
+    mide es escribe_presentacion con zona y taller y caja y k y (elemento 3 de (cifras_de con tabla y fila)) y (huella_de con tabla y fila) y (eterna_de con fichas y r) y (ntor_de con fichas y r)
+    si mide es 0
+        devuelve NO_ALARGA
+    fin
+    hecho es manda_celda con (sella_de_rele con circuito y caja y SE_PRESENTA y 0 y mide y 3)
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    aguanta es PLAZO_DE_UN_BUZON
+    devuelve espera_el_encuentro con k
+fin
+
+funcion ha_venido con k
+    del_principal es cuentas_circuito con principal
+    claves es region con taller mas 8192 y 128
+    si (elemento 6 de del_principal) no es igual a 3 o (elemento 4 de del_principal) es menor que 64
+        devuelve MAL_DICHO
+    fin
+    si no (acaba_encuentro con zona y taller y (lo_recibido con celdas) y (elemento 3 de del_principal) y k y claves)
+        devuelve NO_VIENE
+    fin
+    pon_el_onion con principal y 4 y claves
+    para cada i desde 1 hasta 128
+        elemento i de claves es 0
+    fin
+    devuelve 0
+fin
+
+funcion espera_el_encuentro con k
+    comparte aguanta y camino_roto
+    avisado es falso
+    mientras verdadero
+        orden es siguiente_celda
+        si orden es TODAVIA_NO
+            devuelve NO_VIENE
+        si no si orden es menor que 0
+            devuelve orden
+        si no si orden es CIRCUITO_CERRADO mas DEL_OTRO
+            camino_roto es verdadero
+            devuelve NO_VIENE
+        si no si orden es CIRCUITO_CERRADO y no avisado
+            devuelve NO_VIENE
+        si no si orden es DE_RELE
+            mando es abre_de_rele con segundo y celdas
+            si mando es menor que 0
+                devuelve mando
+            si no si mando es PRESENTADO y (elemento 6 de (cuentas_circuito con segundo)) es 3 y no avisado
+                si (elemento 4 de (cuentas_circuito con segundo)) es menor que 2
+                    devuelve NO_VIENE
+                fin
+                si (numero_en_bytes con (lo_recibido con celdas) y (elemento 3 de (cuentas_circuito con segundo)) y 2) no es igual a 0
+                    devuelve NO_VIENE
+                fin
+                avisado es verdadero
+                aguanta es PLAZO_DE_LLEGAR
+                espera_a con "Ya sabe que le espero. A ver si viene..."
+            fin
+        si no si orden es DE_RELE mas DEL_OTRO
+            mando es abre_de_rele con principal y celdas
+            si mando es menor que 0
+                devuelve mando
+            si no si mando es HAN_VENIDO
+                devuelve ha_venido con k
+            si no si mando es CIRCUITO_CORTADO
+                camino_roto es verdadero
+                devuelve NO_VIENE
+            fin
+        fin
+    fin
+fin
+
+funcion queda_con_el
+    hay es elemento 7 de (cuentas_onion con zona)
+    dado es echa_un_dado
+    si dado es menor que 0
+        devuelve dado
+    fin
+    van es 0
+    avisados es 0
+    mientras van es menor que hay y avisados es menor que 3 y no camino_roto
+        van es van mas 1
+        k es (dado resto hay mas van) resto hay mas 1
+        cual es busca_huella con tabla y (elemento 6 de (cuentas_mapa con mapa)) y (huella_del_punto con k)
+        si cual es mayor que 0 y cual no es igual a primero
+            si usa_punto con zona y taller y descriptor y k y (llama_al_sistema con QUE_DIA_ES)
+                avisados es avisados mas 1
+                espera_a con "Le aviso por uno de sus puntos de entrada..."
+                hecho es avisa_por con k y cual
+                si hecho es menor o igual que 0 y no (se_puede_seguir con hecho)
+                    devuelve hecho
+                fin
+                si me_han_dejado
+                    devuelve LO_DEJA
+                fin
+            fin
+        fin
+    fin
+    devuelve NO_VIENE
+fin
+
+funcion llega_al_onion
+    comparte camino_roto
+    si no (abre_direccion_onion con zona y taller y sitio y (mide_del_onion))
+        devuelve MAL_ESCRITA
+    fin
+    hecho_esto con "La dirección cuadra: es su llave"
+    si no se_de_onion
+        devuelve NO_VIENE
+    fin
+    hecho es ten_los_buzones
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    c es texto_en con renglon y 2 y "Tengo los datos de " y VERDE_CLARO
+    c es numero_en con renglon y c y buzones_que_hay y VERDE_CLARO
+    texto_en con renglon y c y " buzones" y VERDE_CLARO
+    siguiente_renglon
+    si no (ciega_onion con zona y taller)
+        devuelve MAL_ESCRITA
+    fin
+    hecho es trae_el_descriptor
+    si hecho no es igual a 0
+        devuelve hecho
+    fin
+    hecho_esto con "Un buzón me ha dado su descriptor, y lo firma él"
+    hecho es NO_VIENE
+    intento es 0
+    mientras hecho no es igual a 0 y intento es menor que 3
+        intento es intento mas 1
+        camino_roto es verdadero
+        hecho es pon_punto_de_encuentro
+        si hecho es mayor o igual que 0
+            hecho es queda_con_el
+        fin
+        si hecho es menor que 0 y no (se_puede_seguir con hecho)
+            devuelve hecho
+        fin
+    fin
+    devuelve hecho
+fin
+
+funcion siguiente_renglon
+    comparte renglon
+    renglon es renglon mas 1
+fin
+
+funcion mide_del_onion
+    mide es mide_del_nombre
+    si (elemento mide de sitio) es 46
+        devuelve mide menos 1
+    fin
+    devuelve mide
+fin
+
+funcion abre_el_onion
+    comparte renglon y camino_roto y ultima_corriente y puedo_por_el_camino y sin_esperar y aguanta
+    camino_roto es verdadero
+    limpia_desde con 1
+    texto_en con 1 y 2 y "Abro un .onion, y los dos vamos por Tor" y VERDE_CLARO
+    c es 2
+    para cada i desde 1 hasta mide_del_onion
+        si c es menor que COLUMNAS
+            pon con 3 y c y CIAN_CLARO y (elemento i de sitio)
+            c es c mas 1
+        fin
+    fin
+    renglon es 5
+    hecho es llega_al_onion
+    aguanta es 0
+    si hecho es mayor o igual que 0 o hecho es LO_DEJA o se_puede_seguir con hecho
+        vuelta es vuelve_al_principal
+        si vuelta es menor que 0
+            devuelve vuelta
+        fin
+    fin
+    si hecho no es igual a 0
+        camino_roto es verdadero
+        si se_puede_seguir con hecho
+            devuelve NO_ALARGA
+        fin
+        devuelve hecho
+    fin
+    camino_roto es falso
+    ultima_corriente es PRIMERA_CORRIENTE
+    puedo_por_el_camino es 1000
+    devuelve 0
+fin
+
+funcion di_que_pasa_con_el_onion con motivo
+    si motivo es MAL_ESCRITA
+        espera_a con "Esa dirección está mal escrita. No he preguntado nada."
+    si no si motivo es SIN_PUBLICAR
+        espera_a con "Sus buzones no saben nada de él: no está."
+    si no si motivo es PIDE_LLAVE
+        espera_a con "Solo deja entrar con una llave que no tengo."
+    si no
+        espera_a con "Está publicado, pero no ha venido."
+    fin
+fin
+
 funcion di_que_se_acaba con motivo
     comparte corriente_de_web y corriente_lista
     corriente_de_web es 0
@@ -1108,19 +1732,35 @@ funcion es_el_mismo_sitio con mide
 fin
 
 funcion abre_la_corriente con mide
-    comparte sitio_mide y corriente_de_web y corriente_lista y ultima_corriente y puedo_mandar y de_web y camino_usado y camino_roto y edad y esperando
+    comparte sitio_mide y corriente_de_web y corriente_lista y ultima_corriente y puedo_mandar y de_web y camino_usado y camino_roto y edad y esperando y va_a_un_onion
     vale_este es no camino_roto y (no camino_usado o (edad es menor que DIEZ_MINUTOS y es_el_mismo_sitio con mide))
     copia_region con sitio y 1 y caja y 1 y mide
     sitio_mide es mide
+    era_onion es va_a_un_onion
+    va_a_un_onion es es_un_onion
+    si va_a_un_onion y (no era_onion o no camino_usado)
+        vale_este es falso
+    fin
     estrena es no camino_usado o no vale_este
     camino_usado es verdadero
     si no vale_este
         limpia_desde con AVISO
         olvida_el_camino
-        hecho es otro_camino
+        si va_a_un_onion
+            hecho es abre_el_onion
+        si no
+            hecho es otro_camino
+        fin
         si hecho es NO_ALARGA o hecho es NO_HAY_CAMINO o hecho es LO_CIERRA
             di_que_se_acaba con MAS_NO
             espera_a con "No consigo otro camino. Prueba otra vez."
+            devuelve 0
+        si no si hecho es mayor que 0
+            di_que_se_acaba con hecho
+            di_que_pasa_con_el_onion con hecho
+            devuelve 0
+        si no si hecho es LO_DEJA
+            espera_a con "Lo dejo: ya no hace falta."
             devuelve 0
         si no si hecho es menor que 0
             devuelve hecho
@@ -1140,9 +1780,15 @@ funcion abre_la_corriente con mide
     de_web es 0
     esperando es 0
     empieza_en_blanco con circuito y caja y DE_RELE
+    si va_a_un_onion
+        desde es mide_del_nombre
+        n es mide menos desde
+        copia_region con caja y 22 y sitio y desde mas 1 y n
+        devuelve manda_celda con (sella_de_rele con circuito y caja y ABRE_CORRIENTE y corriente_de_web y n mas 5 y (el_ultimo))
+    fin
     copia_region con caja y 22 y sitio y 1 y mide
     elemento 26 mas mide de caja es 1
-    devuelve manda_celda con (sella_de_rele con circuito y caja y ABRE_CORRIENTE y corriente_de_web y mide mas 5 y 3)
+    devuelve manda_celda con (sella_de_rele con circuito y caja y ABRE_CORRIENTE y corriente_de_web y mide mas 5 y (el_ultimo))
 fin
 
 funcion prueba_otro_camino con motivo
@@ -1181,7 +1827,7 @@ funcion manda_lo_de_web con mide
         fin
         empieza_en_blanco con circuito y caja y DE_RELE
         copia_region con caja y 22 y saliente y van mas 1 y n
-        hecho es manda_celda con (sella_de_rele con circuito y caja y TOMA_DATOS y corriente_de_web y n y 3)
+        hecho es manda_celda con (sella_de_rele con circuito y caja y TOMA_DATOS y corriente_de_web y n y (el_ultimo))
         si hecho es menor que 0
             devuelve hecho
         fin
@@ -1209,7 +1855,7 @@ funcion cierra_la_corriente
     fin
     empieza_en_blanco con circuito y caja y DE_RELE
     elemento 22 de caja es HA_TERMINADO
-    devuelve manda_celda con (sella_de_rele con circuito y caja y CORRIENTE_CERRADA y cual y 1 y 3)
+    devuelve manda_celda con (sella_de_rele con circuito y caja y CORRIENTE_CERRADA y cual y 1 y (el_ultimo))
 fin
 
 funcion atiende_un_recado
@@ -1312,7 +1958,7 @@ funcion mira_lo_que_vuelve
     desde es elemento 3 de del_circuito
     mide es elemento 4 de del_circuito
     quien es elemento 6 de del_circuito
-    es_la_mia es quien es 3 y cual es corriente_de_web y cual no es igual a 0
+    es_la_mia es quien es (el_ultimo) y cual es corriente_de_web y cual no es igual a 0
     hecho es 0
     si mando es TOMA_DATOS
         hecho es llegan_datos con desde y mide y es_la_mia y quien
@@ -1334,7 +1980,7 @@ funcion mira_lo_que_vuelve
             motivo es 0
         fin
         di_que_se_acaba con motivo
-    si no si mando es PUEDES_MAS y quien es 3 y cual es 0
+    si no si mando es PUEDES_MAS y quien es (el_ultimo) y cual es 0
         puedo_por_el_camino es puedo_por_el_camino mas 100
     si no si mando es PUEDES_MAS y es_la_mia
         puedo_mandar es puedo_mandar mas 50
@@ -1353,7 +1999,7 @@ funcion sigo_aqui
 fin
 
 funcion lleva_a_los_demas
-    comparte sin_esperar y quieto y edad y esperando
+    comparte sin_esperar y quieto y edad y esperando y espera_buzones
     sin_esperar es verdadero
     quieto es 0
     mientras verdadero
@@ -1368,6 +2014,12 @@ funcion lleva_a_los_demas
             hecho es cierra_la_corriente
             si hecho es mayor o igual que 0
                 hecho es prueba_otro_camino con TARDA
+            fin
+        fin
+        si hecho es 0 y corriente_de_web es 0 y se_de_onion y no buzones_listos y veces_mal es menor que 3
+            espera_buzones es espera_buzones menos 1
+            si espera_buzones es menor o igual que 0
+                hecho es adelanta_los_buzones
             fin
         fin
         si hecho es 0 y quieto es mayor o igual que 2000
@@ -1392,7 +2044,7 @@ funcion lleva_a_los_demas
 fin
 
 funcion empieza_a_llevar
-    comparte sitio_mide y corriente_de_web y corriente_lista y ultima_corriente y puedo_por_el_camino y camino_usado y camino_roto
+    comparte se_de_onion y espera_buzones y sitio_mide y corriente_de_web y corriente_lista y ultima_corriente y puedo_por_el_camino y camino_usado y camino_roto
     sitio_mide es 0
     corriente_de_web es 0
     corriente_lista es falso
@@ -1400,16 +2052,23 @@ funcion empieza_a_llevar
     puedo_por_el_camino es 1000
     camino_usado es falso
     camino_roto es falso
+    prepara_aes con zona mas 3072
+    se_de_onion es (pon_el_periodo con zona y mapa) y (elemento 28 de (cuentas_mapa con mapa)) es mayor que 0
+    espera_buzones es 100
     devuelve llama_al_sistema con LLEVA_LA_RED y 1
 fin
 
 funcion cuelga
-    comparte sin_esperar
+    comparte sin_esperar y circuito
+    circuito es principal
     sin_esperar es falso
     llama_al_sistema con LLEVA_LA_RED y 0
     llama_al_sistema con CIERRA_TCP
     borra_tls con casa
-    borra_circuito con circuito
+    borra_circuito con principal
+    borra_el_onion con principal
+    borra_circuito con segundo
+    borra_onion con zona
     borra_ntor con taller
     para cada i desde 1 hasta 128
         elemento i de sitio es 0

@@ -1,0 +1,694 @@
+funcion direccion_onion con zona
+    devuelve region con zona y 32
+fin
+
+funcion cegada_onion con zona
+    devuelve region con zona mas 32 y 32
+fin
+
+funcion subcredencial_onion con zona
+    devuelve region con zona mas 64 y 32
+fin
+
+funcion firmante_onion con zona
+    devuelve region con zona mas 128 y 32
+fin
+
+funcion galleta_onion con zona
+    devuelve region con zona mas 160 y 20
+fin
+
+funcion cuentas_onion con zona
+    devuelve region con zona mas 512 y 8 y 8
+fin
+
+funcion sorteo_onion con zona
+    devuelve region con zona mas 640 y 32
+fin
+
+funcion punto_onion con zona y k
+    devuelve region con zona mas 7424 mas k por 256 y 256
+fin
+
+funcion valor_32 con letra
+    si letra es mayor o igual que 97 y letra es menor o igual que 122
+        devuelve letra menos 97
+    si no si letra es mayor o igual que 50 y letra es menor o igual que 55
+        devuelve letra menos 24
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion acaba_en_onion con letras y mide
+    fin_onion es ".onion"
+    si mide es menor que 7
+        devuelve falso
+    fin
+    para cada i desde 1 hasta 6
+        si (elemento mide menos 6 mas i de letras) no es igual a (elemento i de fin_onion)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion abre_direccion_onion con zona y taller y letras y mide
+    suya es region con zona y 35
+    suma es region con zona mas 96 y 32
+    sha es zona mas 1024
+    si mide es menor que 62 o no (acaba_en_onion con letras y mide)
+        devuelve falso
+    fin
+    desde es mide menos 61
+    si desde es mayor que 1
+        si (elemento desde menos 1 de letras) no es igual a 46
+            devuelve falso
+        fin
+    fin
+    van es 0
+    junto es 0
+    bits es 0
+    para cada i desde desde hasta desde mas 55
+        valor es valor_32 con (elemento i de letras)
+        si valor es menor que 0
+            devuelve falso
+        fin
+        junto es junto por 32 mas valor
+        bits es bits mas 5
+        si bits es mayor o igual que 8
+            bits es bits menos 8
+            divisor es 1
+            repite bits veces
+                divisor es divisor por 2
+            fin
+            van es van mas 1
+            elemento van de suya es cociente con junto y divisor
+            junto es junto resto divisor
+        fin
+    fin
+    empieza_sha3 con sha
+    mete_todo con sha y ".onion checksum"
+    mete_sha3 con sha y suya y 1 y 32
+    mete_uno con sha y 3
+    acaba_sha3 con sha y suma
+    si (elemento 35 de suya) no es igual a 3 o (elemento 33 de suya) no es igual a (elemento 1 de suma) o (elemento 34 de suya) no es igual a (elemento 2 de suma)
+        devuelve falso
+    fin
+    devuelve es_punto_entero con taller y suya y 1
+fin
+
+funcion mete_uno con sha y n
+    uno es region con sha mas 448 y 1
+    elemento 1 de uno es n
+    mete_todo con sha y uno
+fin
+
+funcion pon_el_periodo con zona y mapa
+    cuentas es cuentas_onion con zona
+    del_mapa es cuentas_mapa con mapa
+    ahora es elemento 26 de del_mapa
+    cada_cuanto es (elemento 27 de del_mapa) menos ahora
+    si ahora es 0 o cada_cuanto es menor que 1 o cada_cuanto es mayor que 86400
+        devuelve falso
+    fin
+    ronda es cada_cuanto por 24
+    mide es cociente con ronda y 60
+    si mide es menor que 1
+        devuelve falso
+    fin
+    elemento 1 de cuentas es cociente con (cociente con ahora y 60) menos (cociente con ronda y 120) y mide
+    elemento 2 de cuentas es mide
+    cual es 2
+    si (ahora resto ronda) por 2 es menor que ronda
+        cual es 1
+    fin
+    si (elemento 28 mas cual de del_mapa) es 1
+        copia_region con (sorteo_onion con zona) y 1 y (sorteos_mapa con mapa) y cual por 32 menos 31 y 32
+    si no
+        sha es zona mas 1024
+        empieza_sha3 con sha
+        mete_todo con sha y "shared-random-disaster"
+        mete_ocho con sha y (elemento 2 de cuentas)
+        mete_ocho con sha y (elemento 1 de cuentas)
+        acaba_sha3 con sha y (sorteo_onion con zona)
+    fin
+    devuelve verdadero
+fin
+
+funcion ciega_onion con zona y taller
+    cuentas es cuentas_onion con zona
+    sha es zona mas 1024
+    ceguera es region con zona mas 96 y 32
+    credencial es region con zona mas 448 y 32
+    empieza_sha3 con sha
+    mete_todo con sha y "Derive temporary signing key"
+    mete_uno con sha y 0
+    mete_todo con sha y (direccion_onion con zona)
+    mete_todo con sha y "(15112221349535400772501151409588531511454012693041857206046113283949847762202, 46316835694926478169428394003475163141307993866256225615783033603165251855960)"
+    mete_todo con sha y "key-blind"
+    mete_ocho con sha y (elemento 1 de cuentas)
+    mete_ocho con sha y (elemento 2 de cuentas)
+    acaba_sha3 con sha y ceguera
+    elemento 1 de ceguera es (elemento 1 de ceguera) menos (elemento 1 de ceguera) resto 8
+    elemento 32 de ceguera es (elemento 32 de ceguera) resto 64 mas 64
+    si no (multiplica_llave_ed con taller y (direccion_onion con zona) y 1 y ceguera y (cegada_onion con zona))
+        devuelve falso
+    fin
+    empieza_sha3 con sha
+    mete_todo con sha y "credential"
+    mete_todo con sha y (direccion_onion con zona)
+    acaba_sha3 con sha y credencial
+    empieza_sha3 con sha
+    mete_todo con sha y "subcredential"
+    mete_todo con sha y credencial
+    mete_todo con sha y (cegada_onion con zona)
+    acaba_sha3 con sha y (subcredencial_onion con zona)
+    devuelve verdadero
+fin
+
+funcion siete_primeros con bytes
+    devuelve numero_en_bytes con bytes y 1 y 7
+fin
+
+funcion sitio_del_buzon con zona y eterna
+    cuentas es cuentas_onion con zona
+    sha es zona mas 1024
+    huella es region con zona mas 448 y 32
+    empieza_sha3 con sha
+    mete_todo con sha y "node-idx"
+    mete_todo con sha y eterna
+    mete_todo con sha y (sorteo_onion con zona)
+    mete_ocho con sha y (elemento 1 de cuentas)
+    mete_ocho con sha y (elemento 2 de cuentas)
+    acaba_sha3 con sha y huella
+    devuelve siete_primeros con huella
+fin
+
+funcion sitio_del_servicio con zona y copia
+    cuentas es cuentas_onion con zona
+    sha es zona mas 1024
+    huella es region con zona mas 448 y 32
+    empieza_sha3 con sha
+    mete_todo con sha y "store-at-idx"
+    mete_todo con sha y (cegada_onion con zona)
+    mete_ocho con sha y copia
+    mete_ocho con sha y (elemento 2 de cuentas)
+    mete_ocho con sha y (elemento 1 de cuentas)
+    acaba_sha3 con sha y huella
+    devuelve siete_primeros con huella
+fin
+
+funcion buzones_onion con zona
+    devuelve region con zona mas 576 y 6 y 8
+fin
+
+funcion el_que_sigue con zona y anillo y cuantos y aqui
+    buzones es buzones_onion con zona
+    mejor es 0
+    mas_cerca es 0
+    para cada k desde 1 hasta cuantos
+        suyo es elemento k de anillo
+        si suyo es mayor que 0
+            lejos es suyo menos aqui
+            si lejos es menor que 0
+                lejos es lejos mas 72057594037927936
+            fin
+            si mejor es 0 o lejos es menor que mas_cerca
+                ya_esta es falso
+                para cada i desde 1 hasta 6
+                    si (elemento i de buzones) es k
+                        ya_esta es verdadero
+                    fin
+                fin
+                si no ya_esta
+                    mejor es k
+                    mas_cerca es lejos
+                fin
+            fin
+        fin
+    fin
+    devuelve mejor
+fin
+
+funcion busca_buzones con zona y anillo y cuantos
+    buzones es buzones_onion con zona
+    para cada i desde 1 hasta 6
+        elemento i de buzones es 0
+    fin
+    van es 0
+    para cada copia desde 1 hasta 2
+        aqui es sitio_del_servicio con zona y copia
+        repite 3 veces
+            cual es el_que_sigue con zona y anillo y cuantos y aqui
+            si cual es mayor que 0
+                van es van mas 1
+                elemento van de buzones es cual
+            fin
+        fin
+    fin
+    devuelve van
+fin
+
+funcion escribe_ruta_onion con destino y desde y zona
+    devuelve en_64 con destino y desde y (cegada_onion con zona)
+fin
+
+funcion tras_la_linea con bytes y desde y hasta y texto
+    i es desde
+    mientras i mas (largo de texto) menos 1 es menor o igual que hasta
+        k es 1
+        mientras k es menor o igual que largo de texto y (elemento i mas k menos 1 de bytes) es (elemento k de texto)
+            k es k mas 1
+        fin
+        si k es mayor que largo de texto
+            devuelve i mas largo de texto
+        fin
+        mientras i es menor que hasta y (elemento i de bytes) no es igual a 10
+            i es i mas 1
+        fin
+        i es i mas 1
+    fin
+    devuelve 0
+fin
+
+funcion saca_64 con bytes y desde y hasta y destino y donde
+    junto es 0
+    bits es 0
+    van es 0
+    i es desde
+    mientras i es menor o igual que hasta y (elemento i de bytes) no es igual a 45 y (elemento i de bytes) no es igual a 32
+        letra es elemento i de bytes
+        si es_de_64 con letra
+            junto es junto por 64 mas valor_64 con letra
+            bits es bits mas 6
+            si bits es mayor o igual que 8
+                si donde mas van es mayor que largo de destino
+                    devuelve 0
+                fin
+                bits es bits menos 8
+                divisor es 1
+                repite bits veces
+                    divisor es divisor por 2
+                fin
+                elemento donde mas van de destino es cociente con junto y divisor
+                junto es junto resto divisor
+                van es van mas 1
+            fin
+        si no si letra no es igual a 10 y letra no es igual a 61
+            devuelve 0
+        fin
+        i es i mas 1
+    fin
+    devuelve van
+fin
+
+funcion linea_de_64 con bytes y desde y hasta y destino
+    i es desde
+    mientras i es menor o igual que hasta y (elemento i de bytes) es mayor que 32
+        i es i mas 1
+    fin
+    devuelve (saca_64 con bytes y desde y i menos 1 y destino y 1) es largo de destino
+fin
+
+funcion papel_onion con zona y bytes y desde y hasta y clase y hoy
+    papel es region con zona mas 2400 y 256
+    leido es region con zona mas 2688 y 5 y 8
+    i es tras_la_linea con bytes y desde y desde mas 29 y "-----BEGIN ED25519 CERT-----"
+    si desde es 0 o i no es igual a desde mas 28
+        devuelve falso
+    fin
+    mide es saca_64 con bytes y i y hasta y papel y 1
+    si mide es menor que 104 o mide es mayor que 255
+        devuelve falso
+    fin
+    si no (lee_papel_ed con papel y 1 y mide y leido)
+        devuelve falso
+    fin
+    elemento 3 de (cuentas_onion con zona) es mide
+    devuelve (elemento 1 de leido) es clase y (elemento 3 de leido) es 1 y (elemento 5 de leido) es mayor que 0 y (elemento 2 de leido) es mayor o igual que hoy por 24
+fin
+
+funcion papel_firmado con zona y taller y llave
+    papel es region con zona mas 2400 y 256
+    leido es region con zona mas 2688 y 5 y 8
+    mide es elemento 3 de (cuentas_onion con zona)
+    si no (mismas_letras con papel y (elemento 5 de leido) y llave y 1 y 32)
+        devuelve falso
+    fin
+    devuelve cuadra_ed con taller y llave y 1 y papel y 1 y mide menos 64 y papel y mide menos 63
+fin
+
+funcion abre_descriptor con zona y taller y bytes y mide y hoy
+    cuentas es cuentas_onion con zona
+    firma es region con zona mas 2752 y 64
+    leido es region con zona mas 2688 y 5 y 8
+    hasta es 99 mas mide
+    si mide es menor que 100 o hasta es mayor que largo de bytes
+        devuelve 0
+    fin
+    aqui es tras_la_linea con bytes y 100 y hasta y "signature "
+    si (tras_la_linea con bytes y 100 y 115 y "hs-descriptor 3") no es igual a 115 o aqui es 0
+        devuelve 0
+    fin
+    si no (linea_de_64 con bytes y aqui y hasta y firma)
+        devuelve 0
+    fin
+    hasta es aqui menos 11
+    i es tras_la_linea con bytes y 100 y hasta y "descriptor-signing-key-cert"
+    si i es 0
+        devuelve 0
+    fin
+    si no (papel_onion con zona y bytes y i mas 1 y hasta y 8 y hoy)
+        devuelve 0
+    fin
+    si no (papel_firmado con zona y taller y (cegada_onion con zona))
+        devuelve 0
+    fin
+    copia_region con (firmante_onion con zona) y 1 y (region con zona mas 2400 y 256) y (elemento 4 de leido) y 32
+    pega_letras con bytes y 65 y "Tor onion service descriptor sig v3"
+    si no (cuadra_lo_revuelto con taller y (firmante_onion con zona) y 1 y bytes y hasta menos 64 y firma y 1)
+        devuelve 0
+    fin
+    i es tras_la_linea con bytes y 100 y hasta y "revision-counter "
+    si i es 0
+        devuelve 0
+    fin
+    n es 0
+    hasta_aqui es i mas 18
+    mientras i es menor que hasta_aqui y (elemento i de bytes) es mayor o igual que 48 y (elemento i de bytes) es menor o igual que 57
+        n es n por 10 mas (elemento i de bytes) menos 48
+        i es i mas 1
+    fin
+    si (elemento i de bytes) no es igual a 10
+        devuelve 0
+    fin
+    elemento 4 de cuentas es n
+    si no (saca_mensaje con zona y bytes y 100 y hasta y "superencrypted")
+        devuelve 0
+    fin
+    si no (abre_capa con zona y bytes y "hsdir-superencrypted-data")
+        devuelve 0
+    fin
+    si no (saca_mensaje con zona y bytes y (elemento 5 de cuentas) y (elemento 5 de cuentas) mas (elemento 6 de cuentas) menos 1 y "encrypted")
+        devuelve 0
+    fin
+    si no (abre_capa con zona y bytes y "hsdir-encrypted-data")
+        devuelve 2
+    fin
+    si (lee_puntos con zona y bytes y (elemento 5 de cuentas) y (elemento 5 de cuentas) mas (elemento 6 de cuentas) menos 1) es 0
+        devuelve 0
+    fin
+    devuelve 1
+fin
+
+funcion saca_mensaje con zona y bytes y desde y hasta y nombre
+    cuentas es cuentas_onion con zona
+    i es tras_la_linea con bytes y desde y hasta y nombre
+    si i es 0 o i mas 24 es mayor que hasta
+        devuelve falso
+    fin
+    si (tras_la_linea con bytes y i mas 1 y i mas 23 y "-----BEGIN MESSAGE-----") no es igual a i mas 24
+        devuelve falso
+    fin
+    elemento 5 de cuentas es i mas 24
+    elemento 6 de cuentas es saca_64 con bytes y i mas 24 y hasta y bytes y i mas 24
+    devuelve (elemento 6 de cuentas) es mayor que 48
+fin
+
+funcion abre_capa con zona y bytes y constante
+    cuentas es cuentas_onion con zona
+    desde es elemento 5 de cuentas
+    mide es (elemento 6 de cuentas) menos 48
+    claves es region con zona mas 2848 y 80
+    suma es region con zona mas 448 y 32
+    sha es zona mas 1024
+    via es zona mas 2048
+    empieza_sha3 con sha
+    mete_todo con sha y (cegada_onion con zona)
+    mete_todo con sha y (subcredencial_onion con zona)
+    mete_ocho con sha y (elemento 4 de cuentas)
+    mete_sha3 con sha y bytes y desde y 16
+    mete_todo con sha y constante
+    acaba_shake con sha y claves
+    empieza_sha3 con sha
+    mete_ocho con sha y 32
+    mete_sha3 con sha y claves y 49 y 32
+    mete_ocho con sha y 16
+    mete_sha3 con sha y bytes y desde y 16 mas mide
+    acaba_sha3 con sha y suma
+    si no (mismas_letras con suma y 1 y bytes y desde mas 16 mas mide y 32)
+        devuelve falso
+    fin
+    clave_aes_larga con zona mas 3072 y via y claves y 1
+    empieza_aes_en con via y claves y 33
+    cifra_aes con zona mas 3072 y via y bytes y desde mas 16 y mide
+    elemento 5 de cuentas es desde mas 16
+    elemento 6 de cuentas es mide
+    devuelve verdadero
+fin
+
+funcion lee_enlaces con punto y mide
+    si mide es menor que 1
+        devuelve falso
+    fin
+    i es 2
+    con_huella es falso
+    repite elemento 1 de punto veces
+        si i mas 1 es mayor que mide
+            devuelve falso
+        fin
+        clase es elemento i de punto
+        ocupa es elemento i mas 1 de punto
+        si i mas 1 mas ocupa es mayor que mide
+            devuelve falso
+        fin
+        si clase es 2
+            si ocupa no es igual a 20 o con_huella
+                devuelve falso
+            fin
+            copia_region con punto y 226 y punto y i mas 2 y 20
+            con_huella es verdadero
+        fin
+        i es i mas 2 mas ocupa
+    fin
+    devuelve con_huella y i es mide mas 1
+fin
+
+funcion lee_puntos con zona y bytes y desde y hasta
+    cuentas es cuentas_onion con zona
+    k es 0
+    lleva es 0
+    van es 0
+    linea es desde
+    mientras linea es mayor que 0 y linea es menor que hasta
+        acaba es linea
+        mientras acaba es menor que hasta y (elemento acaba de bytes) no es igual a 10
+            acaba es acaba mas 1
+        fin
+        i es tras_la_linea con bytes y linea y acaba y "introduction-point "
+        si i es mayor que 0
+            si lleva es 15
+                van es van mas 1
+            fin
+            si van es 20
+                linea es 0
+            fin
+            lleva es 0
+            k es van mas 1
+            si k es menor o igual que 20
+                punto es punto_onion con zona y k
+                para cada n desde 1 hasta 256
+                    elemento n de punto es 0
+                fin
+                mide es saca_64 con bytes y i y acaba y (region con zona mas 7424 mas k por 256 y 128) y 1
+                elemento 129 de punto es mide
+                si lee_enlaces con punto y mide
+                    lleva es 1
+                fin
+            fin
+        si no si k es mayor que 0
+            i es tras_la_linea con bytes y linea y acaba y "onion-key ntor "
+            si i es mayor que 0 y lleva es 1
+                si linea_de_64 con bytes y i y acaba y (region con zona mas 7424 mas k por 256 mas 129 y 32)
+                    lleva es 3
+                fin
+            fin
+            i es tras_la_linea con bytes y linea y acaba y "enc-key ntor "
+            si i es mayor que 0 y lleva es 7
+                si linea_de_64 con bytes y i y acaba y (region con zona mas 7424 mas k por 256 mas 193 y 32)
+                    lleva es 15
+                fin
+            fin
+            si (acaba menos linea) es 8 y lleva es 3
+                si (tras_la_linea con bytes y linea y acaba y "auth-key") es mayor que 0
+                    punto es punto_onion con zona y k
+                    elemento 247 de punto es cociente con acaba mas 1 y 65536
+                    corrige_dos con punto y 248 y (acaba mas 1) resto 65536
+                    lleva es 7
+                fin
+            fin
+        fin
+        si linea es mayor que 0
+            linea es acaba mas 1
+        fin
+    fin
+    si lleva es 15 y van es menor que 20
+        van es van mas 1
+    fin
+    elemento 7 de cuentas es van
+    devuelve van
+fin
+
+funcion usa_punto con zona y taller y bytes y k y hoy
+    punto es punto_onion con zona y k
+    leido es region con zona mas 2688 y 5 y 8
+    desde es numero_en_bytes con punto y 247 y 3
+    si no (papel_onion con zona y bytes y desde y desde mas 400 y 9 y hoy)
+        devuelve falso
+    fin
+    si no (papel_firmado con zona y taller y (firmante_onion con zona))
+        devuelve falso
+    fin
+    copia_region con punto y 162 y (region con zona mas 2400 y 256) y (elemento 4 de leido) y 32
+    devuelve verdadero
+fin
+
+funcion secreta_onion con zona
+    devuelve region con zona mas 192 y 32
+fin
+
+funcion publica_onion con zona
+    devuelve region con zona mas 224 y 32
+fin
+
+funcion comun_onion con zona
+    devuelve region con zona mas 256 y 32
+fin
+
+funcion otra_comun_onion con zona
+    devuelve region con zona mas 288 y 32
+fin
+
+funcion nombre_del_trato
+    devuelve "tor-hs-ntor-curve25519-sha3-256-1"
+fin
+
+funcion escribe_presentacion con zona y taller y caja y k y ip y huella y eterna y llave
+    punto es punto_onion con zona y k
+    nueve es region con zona mas 448 y 32
+    claves es region con zona mas 2848 y 64
+    suya es region con zona mas 480 y 32
+    sha es zona mas 1024
+    via es zona mas 2048
+    para cada i desde 1 hasta 32
+        elemento i de nueve es 0
+    fin
+    elemento 1 de nueve es 9
+    copia_region con suya y 1 y punto y 194 y 32
+    x25519 con taller y (secreta_onion con zona) y nueve y (publica_onion con zona)
+    si no (x25519 con taller y (secreta_onion con zona) y suya y (comun_onion con zona))
+        devuelve 0
+    fin
+    elemento 42 de caja es 2
+    elemento 44 de caja es 32
+    copia_region con caja y 45 y punto y 162 y 32
+    copia_region con caja y 78 y (publica_onion con zona) y 1 y 32
+    copia_region con caja y 110 y (galleta_onion con zona) y 1 y 20
+    elemento 131 de caja es 1
+    elemento 133 de caja es 32
+    copia_region con caja y 134 y llave y 1 y 32
+    elemento 166 de caja es 3
+    elemento 168 de caja es 6
+    para cada i desde 174 hasta 169
+        elemento i de caja es ip resto 256
+        ip es cociente con ip y 256
+    fin
+    elemento 175 de caja es 2
+    elemento 176 de caja es 20
+    copia_region con caja y 177 y huella y 1 y 20
+    elemento 197 de caja es 3
+    elemento 198 de caja es 32
+    copia_region con caja y 199 y eterna y 1 y 32
+    empieza_sha3 con sha
+    mete_todo con sha y (comun_onion con zona)
+    mete_sha3 con sha y punto y 162 y 32
+    mete_todo con sha y (publica_onion con zona)
+    mete_todo con sha y suya
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y ":hs_key_extract"
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y ":hs_key_expand"
+    mete_todo con sha y (subcredencial_onion con zona)
+    acaba_shake con sha y claves
+    clave_aes_larga con zona mas 3072 y via y claves y 1
+    cifra_aes con zona mas 3072 y via y caja y 110 y 246
+    empieza_sha3 con sha
+    mete_ocho con sha y 32
+    mete_sha3 con sha y claves y 33 y 32
+    mete_sha3 con sha y caja y 22 y 334
+    acaba_sha3 con sha y (region con zona mas 448 y 32)
+    copia_region con caja y 356 y (region con zona mas 448 y 32) y 1 y 32
+    devuelve 366
+fin
+
+funcion mete_el_secreto con zona y punto y suya
+    sha es zona mas 1024
+    mete_ocho con sha y 225
+    mete_todo con sha y (otra_comun_onion con zona)
+    mete_todo con sha y (comun_onion con zona)
+    mete_sha3 con sha y punto y 162 y 32
+    mete_sha3 con sha y punto y 194 y 32
+    mete_todo con sha y (publica_onion con zona)
+    mete_todo con sha y suya
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y (nombre_del_trato)
+fin
+
+funcion acaba_encuentro con zona y taller y bytes y desde y k y claves
+    punto es punto_onion con zona y k
+    suya es region con zona mas 480 y 32
+    semilla es region con zona mas 2848 y 32
+    prueba es region con zona mas 2880 y 32
+    sha es zona mas 1024
+    copia_region con suya y 1 y bytes y desde y 32
+    si no (x25519 con taller y (secreta_onion con zona) y suya y (otra_comun_onion con zona))
+        devuelve falso
+    fin
+    empieza_sha3 con sha
+    mete_el_secreto con zona y punto y suya
+    mete_todo con sha y ":hs_key_extract"
+    acaba_sha3 con sha y semilla
+    empieza_sha3 con sha
+    mete_el_secreto con zona y punto y suya
+    mete_todo con sha y ":hs_verify"
+    acaba_sha3 con sha y prueba
+    empieza_sha3 con sha
+    mete_ocho con sha y 199
+    mete_todo con sha y prueba
+    mete_sha3 con sha y punto y 162 y 32
+    mete_sha3 con sha y punto y 194 y 32
+    mete_todo con sha y suya
+    mete_todo con sha y (publica_onion con zona)
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y "Server"
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y ":hs_mac"
+    acaba_sha3 con sha y prueba
+    si no (mismas_letras con prueba y 1 y bytes y desde mas 32 y 32)
+        devuelve falso
+    fin
+    empieza_sha3 con sha
+    mete_todo con sha y semilla
+    mete_todo con sha y (nombre_del_trato)
+    mete_todo con sha y ":hs_key_expand"
+    acaba_shake con sha y claves
+    devuelve verdadero
+fin
+
+funcion borra_onion con zona
+    limpio es region con zona y 928 y 8
+    para cada i desde 1 hasta 928
+        elemento i de limpio es 0
+    fin
+fin

@@ -1,5 +1,9 @@
 funcion cuentas_mapa con mapa
-    devuelve region con mapa y 25 y 8
+    devuelve region con mapa y 32 y 8
+fin
+
+funcion sorteos_mapa con mapa
+    devuelve region con mapa mas 18048 y 64
 fin
 
 funcion linea_mapa con mapa
@@ -20,6 +24,9 @@ funcion empieza_mapa con mapa y tabla
         elemento i de cuentas es 0
     fin
     elemento 25 de cuentas es tabla
+    para cada i desde 26 hasta 32
+        elemento i de cuentas es 0
+    fin
     para cada i desde 1 hasta 8
         elemento i de (cifras_de con tabla y 0) es 10000
     fin
@@ -126,6 +133,42 @@ funcion dia_escrito con mapa y desde
         devuelve 0 menos 1
     fin
     devuelve dias_hasta con agno y mes y dia
+fin
+
+funcion hora_escrita con mapa y desde
+    linea es linea_mapa con mapa
+    dia es dia_escrito con mapa y desde
+    si dia es menor o igual que 0
+        devuelve 0
+    fin
+    segundos es 0
+    para cada k desde 0 hasta 2
+        aqui es desde mas 11 mas 3 por k
+        para cada i desde aqui hasta aqui mas 1
+            si (elemento i de linea) es menor que 48 o (elemento i de linea) es mayor que 57
+                devuelve 0
+            fin
+        fin
+        segundos es segundos por 60 mas dos_cifras con linea y aqui
+    fin
+    si segundos es mayor o igual que 86400
+        devuelve 0
+    fin
+    devuelve dia por 86400 mas segundos
+fin
+
+funcion apunta_sorteo con mapa y cual y desde
+    linea es linea_mapa con mapa
+    i es hasta_el con 32 y linea y desde
+    si i es 0 o (elemento 28 mas cual de (cuentas_mapa con mapa)) no es igual a 0
+        devuelve 0 menos 102
+    fin
+    si (elemento 1 de (cuentas_mapa con mapa)) no es igual a i mas 44 o no (en_64_bien con linea y i y 43)
+        devuelve 0 menos 102
+    fin
+    de_64 con (region con mapa mas 18016 mas cual por 32 y 32) y linea y i
+    elemento 28 mas cual de (cuentas_mapa con mapa) es 1
+    devuelve 0
 fin
 
 funcion es_de_64 con letra
@@ -321,6 +364,10 @@ funcion linea_firmada con mapa
         marcas es 0
         si (tiene_la_palabra con mapa y "Running") y (tiene_la_palabra con mapa y "Valid") y (tiene_la_palabra con mapa y "Fast")
             marcas es 4
+            si tiene_la_palabra con mapa y "HSDir"
+                marcas es 12
+                elemento 28 de cuentas es (elemento 28 de cuentas) mas 1
+            fin
         fin
         si tiene_la_palabra con mapa y "Guard"
             marcas es marcas mas 2
@@ -345,7 +392,16 @@ funcion linea_firmada con mapa
                 devuelve 0 menos 102
             fin
             elemento cual de cuentas es dia
+            si cual es 9
+                elemento 26 de cuentas es hora_escrita con mapa y 13
+            fin
         fin
+    si no si fase es 2 y empieza_por con mapa y "fresh-until "
+        elemento 27 de cuentas es hora_escrita con mapa y 13
+    si no si fase es 2 y empieza_por con mapa y "shared-rand-previous-value "
+        devuelve apunta_sorteo con mapa y 1 y 28
+    si no si fase es 2 y empieza_por con mapa y "shared-rand-current-value "
+        devuelve apunta_sorteo con mapa y 2 y 27
     fin
     devuelve 0
 fin

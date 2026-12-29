@@ -761,6 +761,25 @@ La portada de `web` enseña el camino, y al abrir una página se queda en el bor
 de la ventana. Lo pinta el núcleo encima de la ventana de `web`, que no puede leerlo ni
 taparlo. Para volver a la portada, borra la dirección y pulsa intro.
 
+También abre los `.onion`, que son webs que solo existen dentro de Tor. Se escriben como
+cualquier otra dirección:
+
+```
+2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion
+```
+
+![web abre la página .onion de Tor Project: contesta 200, por Tor y cifrada hasta él, y es quien dice ser porque su dirección es su llave](capturas/dia-58.png)
+
+Esas 56 letras son su llave pública, así que no hace falta que ninguna autoridad diga que
+es él. `tor` pregunta por él a uno de los seis repetidores que guardan cómo avisarle, le
+propone un punto de encuentro, y cada uno llega hasta allí por sus tres repetidores. Ni él
+sabe quién eres ni el punto de encuentro sabe quién es ninguno. Con `tor` cerrado, o con
+la dirección mal escrita, no se pregunta nada a nadie.
+
+Para saber quiénes son esos seis hay que tener los datos de unos siete mil. `tor` se los
+baja solo cuando nadie lo usa, y cuando los tiene lo dice en su ventana. Si pides un
+`.onion` antes, termina de bajarlos y la primera página tarda un par de minutos.
+
 Cada web va por otros dos repetidores, así que el tercero de una no sabe que también
 miras la otra. El primero es el mismo hasta que vuelves a pulsar intro. Si un camino no contesta, `tor` prueba solo por otro. `web` y `tor` son dos
 programas y no se fían el uno del otro: con https, `tor` lleva bytes cifrados que no
@@ -856,7 +875,9 @@ bueno, que si esperaba más autoridades no, y que le hacen un circuito de tres. 
 mapas que mienten de 23 maneras, 260 más estropeados al azar, y 23 circuitos con
 repetidores inventados que cortan, callan o contestan por otro. Por esos tres Tor abre
 páginas con `web`, bloquea la pantalla, los mata, y mira en la red que FalOS no ha mandado
-nada a nadie que no sea su primer repetidor, tampoco preguntas al DNS. Compara con Python más
+nada a nadie que no sea su primer repetidor, tampoco preguntas al DNS. En otra red igual, un
+Tor publica dos `.onion`: FalOS abre uno, baja 400 KB, y con el que pide llave, el que no
+existe, el mal escrito y el que se apaga dice qué pasa y no se cuelga. Compara con Python más
 de mil casos de SHA-1, AES y descompresión, y las llaves, el sorteo y la elección.
 Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
@@ -1324,12 +1345,25 @@ vive en él.
   todo público, y ahí no hay llave que se pueda escapar.
 - **`web` por Tor no es el Tor Browser.** Esconde tu IP, pero no te mezcla con nadie:
   `web` pide las páginas a su manera, y quien lo sepa reconoce que es FalOS. Quien mire
-  tu red ve que hablas con Tor. Y esto lleva dos días hecho y no lo ha revisado nadie de
+  tu red ve que hablas con Tor. Y esto lleva tres días hecho y no lo ha revisado nadie de
   fuera. Si te juegas algo, el [Tor Browser](https://www.torproject.org).
 - **Sin https, el tercero lo lee todo.** Va cifrado hasta él, y de él a la web no. FalOS
   avisa al pedirte permiso y `web` al enseñarte la página.
-- **Los `.onion` aún no se abren.** `web` lo dice y no saca el nombre de aquí, ni por
-  Tor ni preguntando al DNS.
+- **Los `.onion` que piden llave no se abren.** `web` te lo dice. Tampoco sabe resolver el
+  acertijo que ponen algunos cuando los atacan, así que en esos momentos puede no entrar.
+- **Quien insista podría buscar tu primer repetidor.** Un `.onion` malo que te haga abrir
+  muchos encuentros, y que tenga repetidores suyos, puede ir descartando. El Tor oficial
+  lo frena con repetidores fijos también en el segundo salto, y `tor` no.
+- **El primer repetidor puede sospechar que abres un `.onion`.** No ve cuál, pero hacen
+  falta varios caminos seguidos, y eso no lo hace una web normal.
+- **A los buzones y a los puntos de entrada no les mira la familia.** Son los que tocan, no
+  los elige `tor`. Mira que el de en medio no sea de la misma red, pero podría ser del
+  mismo dueño.
+- **El mapa no se renueva solo.** Vale unas horas. Si dejas `tor` abierto un día entero, los
+  `.onion` dejarán de encontrarse: pulsa intro en `tor` y se baja otro.
+- **Que un `.onion` sea quien dice ser no quiere decir que sea de fiar.** Solo que quien
+  contesta es el dueño de esa dirección. FalOS te enseña las 56 letras al pedirte
+  permiso: míralas todas, que imitar las primeras es fácil.
 - **Muchas webs no quieren a quien viene de Tor.** Contestan 403, o no contestan. No hay
   nada que hacer desde aquí, salvo volver a pulsar intro.
 - **Al apagar, FalOS olvida que ibas por Tor.** Arranca saliendo directo, y hay que volver
@@ -1338,7 +1372,7 @@ vive en él.
   borde ni la barra de arriba. Si no cuadran, cree a esos dos.
 - **Solo un programa a la vez por Tor.** El segundo espera a que acabe el primero.
 - **El mapa de Tor se baja entero y no se guarda.** Cada circuito son casi 900 KB y cerca
-  de un minuto.
+  de un minuto. Y los datos para los `.onion`, otro mega y medio.
 - **El primer repetidor sabe entre quiénes has elegido, no a quién.** Ve los datos que le
   pides, hasta 48 salidas. El Tor oficial los pide todos y no le cuenta nada. Son cinco
   megas, y aquí serían varios minutos por circuito.

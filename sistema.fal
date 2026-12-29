@@ -3026,6 +3026,11 @@ funcion pinta_camino con fila y c y columnas
     fin
     pinta_salto con fila mas 4 y c y 1 y "sabe quién eres"
     pinta_salto con fila mas 6 y c y 2 y "no sabe nada"
+    si camino_de_onion
+        pinta_salto con fila mas 8 y c y 3 y "no sabe nada"
+        pinta_extremo con fila mas 10 y c y "El .onion" y "viene al tercero por otros tres"
+        devuelve nada
+    fin
     pinta_salto con fila mas 8 y c y 3 y "sabe adónde vas"
     pinta_extremo con fila mas 10 y c y "La página" y "ve llegar al tercero, no a ti"
 fin
@@ -7744,6 +7749,7 @@ TOPE_FALLO_TOR es 20
 TOPE_SITIO es 120
 PLAZO_TUBO es 60 por TICS_POR_SEGUNDO
 PLAZO_CAMINO es 100 por TICS_POR_SEGUNDO
+PLAZO_ONION es 300 por TICS_POR_SEGUNDO
 todo_por_tor es falso
 tor_quien es 0
 tor_listo es falso
@@ -7766,6 +7772,7 @@ pie_mide es region con sitios_en mas 2816 y MAX_TAREAS y 8
 hueco_camino es region con sitios_en mas 2848 y MAX_TAREAS y 8
 hay_camino es falso
 camino_usado es falso
+camino_de_onion es falso
 
 funcion pide_a_la_red con peticion
     comparte peticion_red y red_lista y esperando
@@ -9500,6 +9507,33 @@ funcion apunta_el_sitio con t y pedida y mide y puerto
     devuelve verdadero
 fin
 
+funcion va_a_un_onion con t
+    sitio es sitio_pedido con t
+    mide es (largo de sitio) menos (cuantas_cifras con (puerto_del_sitio con t)) menos 1
+    si mide es mayor que 0
+        si (elemento mide de sitio) es 46
+            mide es mide menos 1
+        fin
+    fin
+    fin_de_onion es ".onion"
+    si mide es menor que 6
+        devuelve falso
+    fin
+    para cada i desde 1 hasta 6
+        si (elemento mide menos 6 mas i de sitio) no es igual a (elemento i de fin_de_onion)
+            devuelve falso
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion plazo_por_tor con t
+    si va_a_un_onion con t
+        devuelve PLAZO_ONION
+    fin
+    devuelve PLAZO_CAMINO
+fin
+
 funcion pide_por_tor con desde y cuantos
     comparte hay_encargos
     t es actual
@@ -9531,7 +9565,7 @@ funcion pide_por_tor con desde y cuantos
     ensucia
     elemento t de permiso_red es DISCO_SIN_PEDIR
     elemento t de destino_permiso es 0
-    elemento t de tcp_limite es tics mas PLAZO_CAMINO
+    elemento t de tcp_limite es tics mas plazo_por_tor con t
     elemento t de estados_tarea es CON_LA_RED
     hay_encargos es verdadero
     cambia_de_tarea
@@ -9568,7 +9602,7 @@ funcion atiende_por_tor con t
         tubo_de es t
         tubo_total es 0
         tubo_fin es 0
-        elemento t de tcp_limite es tics mas PLAZO_CAMINO
+        elemento t de tcp_limite es tics mas plazo_por_tor con t
         si (elemento t de cuantos_de) es mayor que 0
             mete_en_el_tubo con t y (elemento t de desde_de) y (elemento t de cuantos_de)
         fin
@@ -9620,7 +9654,9 @@ funcion pide_permiso_tor con t
     pinta con ". Si no: niega "
     pinta_numero con t
     pinta_linea con "."
-    si (puerto_del_sitio con t) es 80
+    si va_a_un_onion con t
+        pinta_linea con "  Es un .onion: va cifrado hasta él, y no sabrá quién eres."
+    si no si (puerto_del_sitio con t) es 80
         pon_color con AMARILLO y NEGRO
         pinta_linea con "  Va sin cifrar: el tercer repetidor podrá leerlo, aunque no sepa de quién es."
         pon_color con GRIS y NEGRO
@@ -9653,15 +9689,27 @@ funcion decide_tor con t y permiso
     si permiso es DISCO_SI
         pon_color con VERDE_CLARO y NEGRO
         pinta con (nombre_de con t)
-        pinta con " puede ir por Tor a "
-        pinta con (sitio_dejado con t)
-        pinta_linea con " hasta que se cierre."
+        si (elemento t de dejado_mide) es mayor que 40
+            pinta_linea con " puede ir por Tor, hasta que se cierre, a"
+            pinta con "  "
+            pinta_linea con (sitio_dejado con t)
+        si no
+            pinta con " puede ir por Tor a "
+            pinta con (sitio_dejado con t)
+            pinta_linea con " hasta que se cierre."
+        fin
     si no
         pon_color con ROJO_CLARO y NEGRO
         pinta con (nombre_de con t)
-        pinta con " no irá a "
-        pinta con (sitio_dejado con t)
-        pinta_linea con ". No ha salido nada."
+        si (elemento t de dejado_mide) es mayor que 40
+            pinta_linea con " no ha sacado nada, y no irá a"
+            pinta con "  "
+            pinta_linea con (sitio_dejado con t)
+        si no
+            pinta con " no irá a "
+            pinta con (sitio_dejado con t)
+            pinta_linea con ". No ha salido nada."
+        fin
     fin
     pon_color con GRIS y NEGRO
     pinta_linea con ""
@@ -9944,7 +9992,7 @@ funcion cabe_en_el_salto con sitio y tope y con_letras
 fin
 
 funcion apunta_el_camino con desde y n
-    comparte hay_camino y camino_usado
+    comparte hay_camino y camino_usado y camino_de_onion
     si n es 0
         hay_camino es falso
         ensucia
@@ -9965,6 +10013,10 @@ funcion apunta_el_camino con desde y n
     copia_region con (region con camino_en y n) y 1 y (region con traido y n) y 1 y n
     hay_camino es verdadero
     camino_usado es falso
+    camino_de_onion es falso
+    si tubo_de es mayor que 0
+        camino_de_onion es va_a_un_onion con tubo_de
+    fin
     ensucia
     devuelve 0
 fin
@@ -15833,7 +15885,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 57"
+    pinta con "día 58"
     pon_color con GRIS y NEGRO
 fin
 

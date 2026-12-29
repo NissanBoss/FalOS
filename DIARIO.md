@@ -2,6 +2,61 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 58: `web` abre los `.onion`
+
+![web abre la página .onion de Tor Project: contesta 200, por Tor y cifrada hasta él, y es quien dice ser porque su dirección es su llave](capturas/dia-58.png)
+
+**Lo que hay.** Escribes una dirección `.onion` en `web` y se abre. La de la foto es la de
+Tor Project, en la red de verdad. Son webs que solo existen dentro de Tor: no tienen una
+dirección a la que llegar, y tampoco saben quién las visita.
+
+**Lo que se aprende.** Con una web normal, alguien tiene que decirte que es ella: un
+certificado y las 107 autoridades de Firefox. Aquí no hace falta nadie. Esas 56 letras tan
+feas son su llave pública, así que si quien contesta puede firmar con ella, es él. Por eso
+son tan feas: nadie las elige, salen de la llave.
+
+Llegar es más raro. `web` y el `.onion` nunca se buscan el uno al otro:
+
+1. Con la dirección, `tor` calcula en qué seis repetidores ha dejado escrito por dónde se le
+   avisa. Cambian cada día, y se lo pide sin que ellos sepan qué web es.
+2. Elige otro repetidor cualquiera y le pide que haga de punto de encuentro.
+3. Avisa al `.onion` por uno de sus puntos de entrada: "te espero ahí", cifrado con su llave.
+4. Él llega al punto por su propio camino de tres repetidores, y se juntan.
+
+Son seis repetidores entre los dos, y el del medio no sabe quién es ninguno. Lo que pasa
+por él va cifrado desde FalOS hasta el `.onion`, aunque la dirección empiece por `http`.
+
+Para calcular esos seis hacen falta los datos de casi todos: unos siete mil repetidores.
+`tor` se los baja solo cuando está quieto, no cuando pides la página. Es más rápido, y
+además el primer repetidor, que sabe quién eres, no ve pasar esa descarga justo cuando
+abres un `.onion`.
+
+**Lo que falló.**
+
+- **`tor` ya no cabía, ni iba a caber nunca más.** El tope por programa es de 1,875 MB y
+  ocupaba 1,72 antes de empezar. Miré qué había dentro y más de la mitad eran avisos de
+  error repetidos: cada vez que un programa toca un elemento, el compilador de
+  [Fal](https://github.com/NissanBoss/Fal) dejaba escrito allí mismo todo lo que podía ir
+  mal. Ahora está una sola vez. El `tor` de ayer pasa de 1,72 MB a 735 KB, y el sistema
+  entero, de 4,1 MB a 1,7, con las mismas comprobaciones que antes.
+- **Una dirección imposible pasaba por buena.** Hay unas pocas llaves que no son de nadie, y
+  con ellas cualquiera puede hacerse pasar por el dueño. `tor` comprobaba la suma de la
+  dirección, que estaba bien, y seguía. Ahora las rechaza sin preguntar nada.
+- **Le avisaba al primero de que ibas a un `.onion`.** En la primera versión, los datos de los
+  siete mil se bajaban al pedir la página. Funcionaba, pero era como levantar la mano.
+
+Para probarlo, un Tor de verdad publica dos `.onion` en una red de prueba, uno abierto y
+otro que pide llave. FalOS entra en el primero, y con el otro, con uno que no existe, con
+uno mal escrito y con uno que se apaga, dice qué pasa y no se queda colgado. Y las
+cuentas se comparan con las mismas hechas en Python, también con datos bien firmados
+pero escritos con mala idea.
+
+**Lo que queda.** La primera vez tarda, y los `.onion` que piden llave no se abren. El Tor
+oficial se protege mejor de quien intente averiguar tu primer repetidor a base de repetir
+encuentros, y FalOS aún no. Está contado en [lo que no cubre](README.md#lo-que-no-cubre).
+Lo siguiente es que `web` se pueda usar sin escribirlo todo: pulsar los enlaces, y las
+imágenes.
+
 ## Día 57: `web` te dice por dónde vas
 
 ![La portada de web con el camino entero: este ordenador, los tres repetidores con su dirección y lo que sabe cada uno, y la página](capturas/dia-57.png)

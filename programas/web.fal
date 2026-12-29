@@ -824,7 +824,11 @@ fin
 
 funcion conecta_mandando con cuantos
     si por_tor
-        di con "Busco un camino por Tor hasta ahí..." y AMARILLO
+        si es_de_onion
+            di con "Busco ese .onion. La primera vez tarda más..." y AMARILLO
+        si no
+            di con "Busco un camino por Tor hasta ahí..." y AMARILLO
+        fin
         devuelve llama_al_sistema con ABRE_POR_TOR y 0 y cuantos
     fin
     di con "Me conecto..." y AMARILLO
@@ -1066,7 +1070,9 @@ funcion ensena_lo_traido con como_acabo
         si no si traidos es CUPO_PAGINA
             texto_en con 2 y c y " bytes, y más no me caben." y AMARILLO
         si no
-            si cifrada y por_tor
+            si es_de_onion y no cifrada
+                texto_en con 2 y c y " bytes, por Tor y cifrada hasta él." y color
+            si no si cifrada y por_tor
                 texto_en con 2 y c y " bytes, cifrada y por Tor." y color
             si no si por_tor
                 texto_en con 2 y c y " bytes, por Tor y sin cifrar." y color
@@ -1079,6 +1085,8 @@ funcion ensena_lo_traido con como_acabo
     fin
     si cifrada
         di_quien_responde
+    si no si es_de_onion
+        texto_en con 3 y 2 y "Es quien dice ser: su dirección es su llave." y VERDE_CLARO
     si no si por_tor
         texto_en con 3 y 2 y "Quien lleve el tercer repetidor ha podido leerla." y AMARILLO
     fin
@@ -1108,6 +1116,15 @@ funcion di_que_pasa_en_tor con motivo
         di con "Ahí no escucha nadie: ha cerrado la conexión." y ROJO_CLARO
     si no si motivo es 4
         di con "Ese repetidor no deja salir ahí. Intro, y va por otro." y ROJO_CLARO
+    si no si motivo es 16
+        di con "Esa dirección .onion está mal escrita." y ROJO_CLARO
+        nada_pedido
+    si no si motivo es 17
+        di con "Ese .onion no está: nadie ha publicado cómo llegar." y ROJO_CLARO
+    si no si motivo es 18
+        di con "Ese .onion solo deja entrar con una llave." y ROJO_CLARO
+    si no si motivo es 19
+        di con "Está publicado, pero no ha venido. Intro, y otra vez." y ROJO_CLARO
     si no si motivo es 7
         di con "No contesta. Intro, y va por otro camino." y ROJO_CLARO
     si no
@@ -1196,17 +1213,17 @@ funcion abre_la_escrita
     fin
     lineas es 0
     pinta_la_pagina
-    si es_de_onion
-        di con "Los .onion aún no sé abrirlos." y ROJO_CLARO
-        texto_en con 3 y 2 y "Fuera de Tor no existen, así que no he pedido nada." y GRIS
-        devuelve nada
-    fin
     salgo es llama_al_sistema con COMO_SALGO
     si salgo es 2
         di_el_fallo con SIN_TOR
         devuelve nada
     fin
     por_tor es salgo es 1
+    si es_de_onion y no por_tor
+        di con "Los .onion solo existen dentro de Tor. Abre tor primero." y ROJO_CLARO
+        nada_pedido
+        devuelve nada
+    fin
     ip es ip_escrita
     con_ip es ip no es igual a 0
     si ip es 0 y no por_tor

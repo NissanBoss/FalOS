@@ -42,29 +42,56 @@ funcion por_la_caja con s y x
 fin
 
 funcion clave_aes con tablas y via y bytes y desde
+    estira_clave_aes con tablas y via y bytes y desde y 4
+fin
+
+funcion clave_aes_larga con tablas y via y bytes y desde
+    estira_clave_aes con tablas y via y bytes y desde y 8
+fin
+
+funcion cuenta_aes con via
+    devuelve region con via mas 240 y 4 y 4
+fin
+
+funcion flujo_aes con via
+    devuelve region con via mas 256 y 16
+fin
+
+funcion lo_gastado_aes con via
+    devuelve region con via mas 272 y 2 y 8
+fin
+
+funcion estira_clave_aes con tablas y via y bytes y desde y palabras
     s es region con tablas mas 4096 y 256
-    k es region con via y 44 y 4
-    para cada i desde 1 hasta 4
+    k es region con via y 60 y 4
+    para cada i desde 1 hasta palabras
         elemento i de k es numero_en_bytes con bytes y desde mas i por 4 menos 4 y 4
     fin
     ronda es 1
-    para cada i desde 5 hasta 44
+    para cada i desde palabras mas 1 hasta palabras por 4 mas 28
         x es elemento i menos 1 de k
-        si i resto 4 es 1
+        si i resto palabras es 1
             x es o_exclusivo con (por_la_caja con s y (gira_doble con x y 8)) y ronda por 16777216
             ronda es ronda por 2
             si ronda es mayor que 255
                 ronda es o_exclusivo con ronda y 283
             fin
+        si no si i resto 8 es 5 y palabras es 8
+            x es por_la_caja con s y x
         fin
-        elemento i de k es o_exclusivo con (elemento i menos 4 de k) y x
+        elemento i de k es o_exclusivo con (elemento i menos palabras de k) y x
     fin
-    cuenta es region con via mas 176 y 4 y 4
     para cada i desde 1 hasta 4
-        elemento i de cuenta es 0
+        elemento i de (cuenta_aes con via) es 0
     fin
-    gastado es region con via mas 208 y 1 y 8
-    elemento 1 de gastado es 16
+    elemento 1 de (lo_gastado_aes con via) es 16
+    elemento 2 de (lo_gastado_aes con via) es palabras mas 5
+fin
+
+funcion empieza_aes_en con via y bytes y desde
+    para cada i desde 1 hasta 4
+        elemento i de (cuenta_aes con via) es numero_en_bytes con bytes y desde mas i por 4 menos 4 y 4
+    fin
 fin
 
 funcion columna_aes con t y a y b y c y d y k
@@ -74,15 +101,15 @@ fin
 funcion siguiente_flujo con tablas y via
     t es region con tablas y 1024 y 4
     s es region con tablas mas 4096 y 256
-    k es region con via y 44 y 4
-    cuenta es region con via mas 176 y 4 y 4
-    flujo es region con via mas 192 y 16
+    k es region con via y 60 y 4
+    cuenta es cuenta_aes con via
+    flujo es flujo_aes con via
     a es o_exclusivo con (elemento 1 de cuenta) y (elemento 1 de k)
     b es o_exclusivo con (elemento 2 de cuenta) y (elemento 2 de k)
     c es o_exclusivo con (elemento 3 de cuenta) y (elemento 3 de k)
     d es o_exclusivo con (elemento 4 de cuenta) y (elemento 4 de k)
     i es 5
-    repite 9 veces
+    repite elemento 2 de (lo_gastado_aes con via) veces
         a2 es columna_aes con t y a y b y c y d y (elemento i de k)
         b2 es columna_aes con t y b y c y d y a y (elemento i mas 1 de k)
         c2 es columna_aes con t y c y d y a y b y (elemento i mas 2 de k)
@@ -94,7 +121,7 @@ funcion siguiente_flujo con tablas y via
     fin
     para cada j desde 0 hasta 3
         x es ((elemento (cociente con a y 16777216) mas 1 de s) por 256 mas elemento (cociente con b y 65536) resto 256 mas 1 de s) por 65536 mas (elemento (cociente con c y 256) resto 256 mas 1 de s) por 256 mas elemento d resto 256 mas 1 de s
-        x es o_exclusivo con x y (elemento 41 mas j de k)
+        x es o_exclusivo con x y (elemento i mas j de k)
         para cada m desde 0 hasta 3
             elemento j por 4 mas 4 menos m de flujo es x resto 256
             x es cociente con x y 256
@@ -117,8 +144,8 @@ funcion siguiente_flujo con tablas y via
 fin
 
 funcion cifra_aes con tablas y via y bytes y desde y cuantos
-    flujo es region con via mas 192 y 16
-    gastado es region con via mas 208 y 1 y 8
+    flujo es flujo_aes con via
+    gastado es lo_gastado_aes con via
     van es elemento 1 de gastado
     para cada i desde desde hasta desde mas cuantos menos 1
         si van es 16

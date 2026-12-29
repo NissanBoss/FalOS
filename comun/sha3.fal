@@ -1,0 +1,118 @@
+funcion constantes_sha3
+    devuelve "00000000000000010000000000008082800000000000808a8000000080008000000000000000808b000000008000000180000000800080818000000000008009000000000000008a00000000000000880000000080008009000000008000000a000000008000808b800000000000008b8000000000008089800000000000800380000000000080028000000000000080000000000000800a800000008000000a8000000080008081800000000000808000000000800000018000000080008008"
+fin
+
+funcion giros_sha3
+    devuelve "$&)-28?GPZ%1>L[+<Na5J`7O"
+fin
+
+funcion sitios_sha3
+    devuelve ";8<BC46A9FI5@HD>=3E?G:72"
+fin
+
+funcion revuelve_sha3 con taller
+    a es region con taller y 25 y 8
+    rondas es region con taller mas 216 y 24 y 8
+    columnas es region con taller mas 408 y 5 y 8
+    giros es (giros_sha3)
+    sitios es (sitios_sha3)
+    para cada ronda desde 1 hasta 24
+        para cada x desde 1 hasta 5
+            elemento x de columnas es xor_de_tres con (elemento x de a) y (elemento x mas 5 de a) y (xor_de_tres con (elemento x mas 10 de a) y (elemento x mas 15 de a) y (elemento x mas 20 de a))
+        fin
+        para cada x desde 1 hasta 5
+            d es o_exclusivo_cuadruple con (elemento (x mas 3) resto 5 mas 1 de columnas) y (gira_cuadruple con (elemento x resto 5 mas 1 de columnas) y 1)
+            para cada j desde x hasta x mas 20 de 5
+                elemento j de a es o_exclusivo_cuadruple con (elemento j de a) y d
+            fin
+        fin
+        va es elemento 2 de a
+        para cada i desde 1 hasta 24
+            j es (elemento i de sitios) menos 48
+            estaba es elemento j de a
+            elemento j de a es gira_cuadruple con va y (elemento i de giros) menos 35
+            va es estaba
+        fin
+        para cada j desde 1 hasta 21 de 5
+            b1 es elemento j de a
+            b2 es elemento j mas 1 de a
+            b3 es elemento j mas 2 de a
+            b4 es elemento j mas 3 de a
+            b5 es elemento j mas 4 de a
+            elemento j de a es xor_de_tres con b1 y b3 y (ambas_largas con b2 y b3)
+            elemento j mas 1 de a es xor_de_tres con b2 y b4 y (ambas_largas con b3 y b4)
+            elemento j mas 2 de a es xor_de_tres con b3 y b5 y (ambas_largas con b4 y b5)
+            elemento j mas 3 de a es xor_de_tres con b4 y b1 y (ambas_largas con b5 y b1)
+            elemento j mas 4 de a es xor_de_tres con b5 y b2 y (ambas_largas con b1 y b2)
+        fin
+        elemento 1 de a es o_exclusivo_cuadruple con (elemento 1 de a) y (elemento ronda de rondas)
+    fin
+fin
+
+funcion empieza_sha3 con taller
+    a es region con taller y 26 y 8
+    para cada i desde 1 hasta 26
+        elemento i de a es 0
+    fin
+    palabras_de con (region con taller mas 216 y 24 y 8) y (constantes_sha3)
+fin
+
+funcion mete_sha3 con taller y datos y desde y cuantos
+    a es region con taller y 136
+    van es region con taller mas 200 y 1 y 8
+    lleno es elemento 1 de van
+    hasta es desde mas cuantos
+    mientras desde es menor que hasta
+        lleno es lleno mas 1
+        elemento lleno de a es o_exclusivo con (elemento lleno de a) y (elemento desde de datos)
+        desde es desde mas 1
+        si lleno es 136
+            revuelve_sha3 con taller
+            lleno es 0
+        fin
+    fin
+    elemento 1 de van es lleno
+fin
+
+funcion mete_todo con taller y datos
+    mete_sha3 con taller y datos y 1 y (largo de datos)
+fin
+
+funcion mete_ocho con taller y n
+    ocho es region con taller mas 448 y 8
+    para cada i desde 8 hasta 1
+        elemento i de ocho es n resto 256
+        n es cociente con n y 256
+    fin
+    mete_todo con taller y ocho
+fin
+
+funcion acaba_con con taller y marca y salida
+    a es region con taller y 136
+    lleno es (elemento 1 de (region con taller mas 200 y 1 y 8)) mas 1
+    elemento lleno de a es o_exclusivo con (elemento lleno de a) y marca
+    elemento 136 de a es o_exclusivo con (elemento 136 de a) y 128
+    van es 0
+    mientras van es menor que largo de salida
+        revuelve_sha3 con taller
+        n es (largo de salida) menos van
+        si n es mayor que 136
+            n es 136
+        fin
+        copia_region con salida y van mas 1 y a y 1 y n
+        van es van mas n
+    fin
+fin
+
+funcion acaba_sha3 con taller y salida
+    acaba_con con taller y 6 y salida
+fin
+
+funcion acaba_shake con taller y salida
+    acaba_con con taller y 31 y salida
+fin
+
+funcion sha3_hasta_aqui con taller y otro y salida
+    copia_region con (region con otro y 408) y 1 y (region con taller y 408) y 1 y 408
+    acaba_sha3 con otro y salida
+fin

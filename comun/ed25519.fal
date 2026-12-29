@@ -146,18 +146,100 @@ funcion resto_del_orden con x y huella y orden
     fin
 fin
 
+funcion pon_constantes_ed con taller
+    numeros es region con taller mas 6400 y 192
+    de_hexa con numeros y (constantes_ed) y 0
+    para cada i desde 0 hasta 2
+        carga_curva con (trozo_curva con taller y 42 mas i) y numeros y i por 32 mas 1
+    fin
+fin
+
+funcion por_un_numero_ed con taller y numero y salida
+    para cada i desde 0 hasta 3
+        pon_numero con (trozo_curva con taller y 16 mas i) y 0
+    fin
+    pon_numero con (trozo_curva con taller y 17) y 1
+    pon_numero con (trozo_curva con taller y 18) y 1
+    para cada k desde 254 hasta 0
+        suma_ed con taller y 16 y 16
+        si (bit_de con numero y k) es 1
+            suma_ed con taller y 16 y 24
+        fin
+    fin
+    x es trozo_curva con taller y 16
+    otra_y es trozo_curva con taller y 17
+    z es trozo_curva con taller y 18
+    invierte_curva con taller y z
+    producto_curva con taller y x y x y z
+    producto_curva con taller y otra_y y otra_y y z
+    reduce_curva con x
+    reduce_curva con otra_y
+    todos es 0
+    para cada i desde 1 hasta 16
+        todos es todos mas elemento i de x
+    fin
+    si todos es mayor que 0 y (elemento 1 de x) resto 2 es 0
+        elemento 16 de otra_y es (elemento 16 de otra_y) mas 32768
+    fin
+    para cada i desde 1 hasta 16
+        elemento i por 2 menos 1 de salida es (elemento i de otra_y) resto 256
+        elemento i por 2 de salida es cociente con (elemento i de otra_y) y 256
+    fin
+fin
+
+funcion es_el_neutro con bytes y desde
+    malos es o_exclusivo con (elemento desde de bytes) y 1
+    para cada i desde desde mas 1 hasta desde mas 31
+        malos es malos mas elemento i de bytes
+    fin
+    devuelve malos es 0
+fin
+
+funcion es_punto_entero con taller y llave y sitio_llave
+    prueba es region con taller mas 6336 y 32
+    numeros es region con taller mas 6400 y 32
+    orden es region con taller mas 5888 y 11 y 8
+    pon_constantes_ed con taller
+    si (es_el_neutro con llave y sitio_llave) o no (abre_punto_ed con taller y llave y sitio_llave y 24)
+        devuelve falso
+    fin
+    de_hexa con numeros y (orden_ed) y 0
+    lee_grande con orden y numeros y 1 y 32
+    por_un_numero_ed con taller y orden y prueba
+    devuelve es_el_neutro con prueba y 1
+fin
+
+funcion multiplica_llave_ed con taller y llave y sitio_llave y numero y salida
+    numeros es region con taller mas 6400 y 32
+    grande_ed es region con taller mas 5976 y 11 y 8
+    pon_constantes_ed con taller
+    si no (abre_punto_ed con taller y llave y sitio_llave y 24)
+        devuelve falso
+    fin
+    para cada i desde 1 hasta 32
+        elemento i de numeros es elemento 33 menos i de numero
+    fin
+    lee_grande con grande_ed y numeros y 1 y 32
+    por_un_numero_ed con taller y grande_ed y salida
+    devuelve verdadero
+fin
+
 funcion cuadra_ed con taller y llave y sitio_llave y bytes y desde y cuantos y firma y sitio_firma
     si cuantos es menor que 0 o cuantos es mayor que 1024
         devuelve falso
     fin
     revuelto es region con taller mas 6656 y 1088
+    si cuantos es mayor que 0
+        copia_region con revuelto y 65 y bytes y desde y cuantos
+    fin
+    devuelve cuadra_lo_revuelto con taller y llave y sitio_llave y revuelto y cuantos y firma y sitio_firma
+fin
+
+funcion cuadra_lo_revuelto con taller y llave y sitio_llave y revuelto y cuantos y firma y sitio_firma
     huella es region con taller mas 6336 y 64
     numeros es region con taller mas 6400 y 192
     copia_region con revuelto y 1 y firma y sitio_firma y 32
     copia_region con revuelto y 33 y llave y sitio_llave y 32
-    si cuantos es mayor que 0
-        copia_region con revuelto y 65 y bytes y desde y cuantos
-    fin
     sha_larga con taller y revuelto y 1 y 64 mas cuantos y huella
     orden es region con taller mas 5888 y 11 y 8
     h es region con taller mas 5976 y 11 y 8
@@ -172,9 +254,8 @@ funcion cuadra_ed con taller y llave y sitio_llave y bytes y desde y cuantos y f
         devuelve falso
     fin
     resto_del_orden con h y huella y orden
-    de_hexa con numeros y (constantes_ed) y 0
+    pon_constantes_ed con taller
     para cada i desde 0 hasta 2
-        carga_curva con (trozo_curva con taller y 42 mas i) y numeros y i por 32 mas 1
         carga_curva con (trozo_curva con taller y 20 mas i) y numeros y i por 32 mas 97
     fin
     copia_region con (trozo_curva con taller y 23) y 1 y (trozo_curva con taller y 22) y 1 y 16
