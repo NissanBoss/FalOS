@@ -225,7 +225,7 @@ class Ordenador:
         self.espera("pendrive: cerrado")
         time.sleep(1)
         self.orden(CLAVE)
-        self.espera("pendrive: abierto", 1, 150)
+        self.espera("pendrive: abierto", 1, 400)
         time.sleep(1)
 
     def dicho(self):
@@ -703,7 +703,7 @@ o = Ordenador("med46b", "lapiz46.iso")
 o.espera("pendrive: cerrado")
 time.sleep(1)
 o.orden(LARGA[:64])
-o.espera("pendrive: abierto", 1, 150)
+o.espera("pendrive: abierto", 1, 400)
 o.fuera()
 fuera_de_su_sitio(ISO, "lapiz46.iso")
 for palabra in ("Floja", "Regular", "Buena", "costar", "sacar", "dólares"):

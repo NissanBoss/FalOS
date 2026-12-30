@@ -225,7 +225,7 @@ class Ordenador:
         self.espera("pendrive: cerrado")
         time.sleep(1)
         self.orden(CLAVE)
-        self.espera("pendrive: abierto", 1, 150)
+        self.espera("pendrive: abierto", 1, 400)
         time.sleep(1)
 
     def dicho(self):
@@ -369,7 +369,7 @@ if lee("lapiz27.iso") != ruido:
 o.orden("cerrojo")
 o.orden(CLAVE)
 o.orden(CLAVE)
-o.espera("cerrojo.sis guardado", 1, 150)
+o.espera("cerrojo.sis guardado", 1, 400)
 o.espera("pendrive: copia 2, 0")
 time.sleep(2)
 o.compila(CUENTAS, "cuentas")

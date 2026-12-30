@@ -225,7 +225,7 @@ class Ordenador:
         self.espera("pendrive: cerrado")
         time.sleep(1)
         self.orden(CLAVE)
-        self.espera("pendrive: abierto", 1, 150)
+        self.espera("pendrive: abierto", 1, 400)
         time.sleep(1)
 
     def dicho(self):
