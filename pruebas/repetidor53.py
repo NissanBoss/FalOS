@@ -190,7 +190,7 @@ def escucha(puerto, *maneras):
     def atiende():
         for manera in maneras:
             cliente = puerta.accept()[0]
-            cliente.settimeout(30)
+            cliente.settimeout(300)
             threading.Thread(target=con_cuidado, args=(manera, cliente), daemon=True).start()
 
     threading.Thread(target=atiende, daemon=True).start()
