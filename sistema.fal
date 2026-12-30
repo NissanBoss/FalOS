@@ -1706,6 +1706,8 @@ TECLA_OLVIDA es 269
 TECLA_TAPA es 270
 TECLA_MAYUS_SI es 271
 TECLA_MAYUS_NO es 272
+TECLA_TAB es 273
+TECLA_TAB_ATRAS es 274
 
 llegadas es region con pide_pagina y CAPACIDAD por 8 y 8
 entra es 0
@@ -1776,6 +1778,9 @@ DA_RECADO es 36
 HAY_EN_TCP es 37
 COMO_SALGO es 38
 ENSENA_CAMINO es 39
+PIDE_LIENZO es 40
+PON_TESELA es 41
+DONDE_PULSO es 42
 TOPE_AZAR es 32
 
 MAX_TAREAS es 4
@@ -1910,6 +1915,8 @@ destino_de es region con pide_pagina y 512 y 8
 destino_permiso es region con pide_pagina y 512 y 8
 directorios es region con pide_pagina y 512 y 8
 memoria_grande_de es region con pide_pagina y 512 y 8
+memoria_extra_de es region con pide_pagina y 512 y 8
+pulsado_en es region con pide_pagina y 512 y 8
 CUPO_HECHOS es 8
 TOPE_HECHO es 65536
 HOJAS_HECHO es 16
@@ -2019,6 +2026,20 @@ hechos_letras_en es pide_pagina
 hechos_nombres es region con hechos_letras_en y PAGINA
 SITIO_GRANDE es (cociente con DONDE_VAN y DOS_MEGAS) mas 2
 MEMORIA_GRANDE es DONDE_VAN mas DOS_MEGAS
+MEMORIAS_DE_MAS es 4
+RESERVA_DEL_NUCLEO es 8192
+SITIO_LIENZO es SITIO_GRANDE mas MEMORIAS_DE_MAS mas 1
+DONDE_EL_LIENZO es MEMORIA_GRANDE mas (MEMORIAS_DE_MAS mas 1) por DOS_MEGAS
+TESELAS_LIENZO es 1820
+lienzo es 0
+lienzo_de es 0
+teselas_en es pide_pagina
+teselas_vistas es region con teselas_en y ANCHO por ALTO y 2
+teselas_puestas es region con pide_pagina y 2048 y 2
+hay_teselas_en_vista es falso
+si hay_graficos
+    lienzo es pide_dos_megas
+fin
 
 CUPO_REGISTRO es 16
 apuntes es region con pide_pagina y 512 y 8
@@ -2425,6 +2446,10 @@ funcion limpia_ventana con t
     fin
     elemento t de columna_de es 1
     elemento t de fila_de_ventana es 1
+    elemento t de pulsado_en es 0
+    si t es lienzo_de
+        olvida_teselas
+    fin
     olvida_seleccion_de con t
 fin
 
@@ -2470,7 +2495,7 @@ funcion pon_en_casilla con sitio y valor
     si (elemento t de ventana_de) no es igual a VENTANA_VIVA
         devuelve rechaza_a_actual
     fin
-    si sitio es menor que 0 o sitio es mayor que 65535 o valor es menor que 0 o valor es mayor que 4095
+    si sitio es menor que 0 o sitio es mayor que 65535 o valor es menor que 0 o valor es mayor que 8191
         devuelve rechaza_a_actual
     fin
     renglon es cociente con sitio y 256
@@ -2480,13 +2505,88 @@ funcion pon_en_casilla con sitio y valor
     si renglon es menor que 1 o renglon es mayor que (elemento t de altos) o c es menor que 1 o c es mayor que (elemento t de anchos)
         devuelve rechaza_a_actual
     fin
-    si tinta es 0 o letra es menor que 32
+    si tinta resto 16 es 0 o letra es menor que 32
         devuelve rechaza_a_actual
     fin
+    si tinta es mayor que 15
+        valor es (tinta menos 16) por 4096 mas letra
+    fin
     texto es texto_de con t
-    elemento (casilla_de_texto con t y renglon y c) de texto es valor
+    casilla es casilla_de_texto con t y renglon y c
+    elemento casilla de texto es valor
+    si t es lienzo_de
+        elemento casilla de teselas_puestas es 0
+    fin
     ensucia
     devuelve 0
+fin
+
+funcion da_lienzo
+    comparte lienzo_de
+    t es actual
+    si es_controlador con t
+        devuelve rechaza_a_actual
+    fin
+    si lienzo es 0 o (lienzo_de no es igual a 0 y lienzo_de no es igual a t)
+        devuelve SIN_MEMORIA
+    fin
+    si lienzo_de es 0
+        lienzo_de es t
+        olvida_teselas
+        directorio es region con (elemento t de directorios) y 512 y 8
+        elemento SITIO_LIENZO de directorio es lienzo mas PRESENTE mas ESCRIBIBLE mas USUARIO mas GRANDE mas prohibe_ejecutar
+    fin
+    devuelve DONDE_EL_LIENZO
+fin
+
+funcion olvida_teselas
+    para cada i desde 1 hasta largo de teselas_puestas
+        elemento i de teselas_puestas es 0
+    fin
+fin
+
+funcion suelta_lienzo con t
+    comparte lienzo_de
+    si t no es igual a lienzo_de
+        devuelve nada
+    fin
+    lienzo_de es 0
+    olvida_teselas
+    todo es region con lienzo y (cociente con DOS_MEGAS y 8) y 8
+    i es 1
+    mientras i es menor o igual que largo de todo
+        elemento i de todo es 0
+        i es i mas 1
+    fin
+    ensucia
+fin
+
+funcion coloca_tesela con sitio y valor
+    t es actual
+    si t no es igual a lienzo_de o (elemento t de ventana_de) no es igual a VENTANA_VIVA
+        devuelve rechaza_a_actual
+    fin
+    si sitio es menor que 0 o sitio es mayor que 65535 o valor es menor que 0 o valor es mayor que 65535 o valor resto 2048 es mayor que TESELAS_LIENZO
+        devuelve rechaza_a_actual
+    fin
+    renglon es cociente con sitio y 256
+    c es sitio resto 256
+    si renglon es menor que 1 o renglon es mayor que (elemento t de altos) o c es menor que 1 o c es mayor que (elemento t de anchos)
+        devuelve rechaza_a_actual
+    fin
+    elemento (casilla_de_texto con t y renglon y c) de teselas_puestas es valor
+    ensucia
+    devuelve 0
+fin
+
+funcion da_donde_pulso
+    t es actual
+    si es_controlador con t
+        devuelve rechaza_a_actual
+    fin
+    sitio es elemento t de pulsado_en
+    elemento t de pulsado_en es 0
+    devuelve sitio
 fin
 
 funcion pide_hueco_camino con renglon
@@ -2636,6 +2736,9 @@ fin
 funcion pon_en_vista con renglon y c y valor
     si renglon es mayor o igual que 1 y renglon es menor o igual que ALTO y c es mayor o igual que 1 y c es menor o igual que ANCHO
         elemento (renglon menos 1) por ANCHO mas c de lo_que_se_ve es valor
+        si hay_teselas_en_vista
+            elemento (renglon menos 1) por ANCHO mas c de teselas_vistas es 0
+        fin
     fin
 fin
 
@@ -2696,6 +2799,9 @@ funcion pinta_ventana con t
         fin
         pon_en_vista con vy mas renglon y vx mas va menos 1 y linea mas 179
     fin
+    si t es lienzo_de y estado es VENTANA_VIVA
+        pinta_teselas con vy y vx y (elemento t de altos) y columnas
+    fin
     hueco es elemento t de hueco_camino
     si hueco no es igual a 0 y estado es VENTANA_VIVA
         pinta_camino con vy mas hueco y vx mas 1 y columnas
@@ -2709,6 +2815,22 @@ funcion pinta_ventana con t
     si (elemento t de pie_mide) es mayor que 0
         pon_texto_en_vista con pie y vx mas 1 y (pie_de con t) y VERDE_CLARO por 256
     fin
+fin
+
+funcion pinta_teselas con vy y vx y renglones y columnas
+    comparte hay_teselas_en_vista
+    hay_teselas_en_vista es verdadero
+    para cada renglon desde 1 hasta renglones
+        copia_region con teselas_vistas y (vy mas renglon menos 1) por ANCHO mas vx mas 1 y teselas_puestas y (renglon menos 1) por columnas mas 1 y columnas
+    fin
+fin
+
+funcion quita_teselas_en_vista
+    comparte hay_teselas_en_vista
+    para cada i desde 1 hasta ANCHO por ALTO
+        elemento i de teselas_vistas es 0
+    fin
+    hay_teselas_en_vista es falso
 fin
 
 funcion dentro_de_ventana con t y renglon y c
@@ -2751,6 +2873,9 @@ funcion ventana_en con renglon y c
 fin
 
 funcion compone
+    si hay_teselas_en_vista
+        quita_teselas_en_vista
+    fin
     si largo de despedida es mayor que 0
         pinta_despedida
     si no si bloqueado
@@ -3427,6 +3552,13 @@ funcion empieza_seleccion con t y renglon y c
     seleccionando es verdadero
 fin
 
+funcion apunta_el_pulso
+    si sel_de no es igual a CONSOLA y sel_de es foco
+        columnas es elemento sel_de de anchos
+        elemento sel_de de pulsado_en es ((cociente con sel_ancla y columnas) mas 1) por 256 mas (sel_ancla resto columnas) mas 1
+    fin
+fin
+
 funcion olvida_seleccion
     comparte sel_de y seleccionando
     si sel_de no es igual a 0
@@ -3487,6 +3619,7 @@ funcion recibe_raton con a y b
         si seleccionando
             seleccionando es falso
             si sel_punta es sel_ancla
+                apunta_el_pulso
                 sel_de es 0
             fin
         fin
@@ -4142,7 +4275,7 @@ fin
 
 funcion entra_tecla con tecla
     comparte entra y foco y ultima_actividad y tapada y ultimo_teclado
-    si tecla es menor que 1 o (tecla es mayor que TECLA_PEGA y tecla no es igual a TECLA_TAPA y tecla no es igual a TECLA_MAYUS_SI y tecla no es igual a TECLA_MAYUS_NO)
+    si tecla es menor que 1 o (tecla es mayor que TECLA_PEGA y tecla no es igual a TECLA_TAPA y tecla no es igual a TECLA_MAYUS_SI y tecla no es igual a TECLA_MAYUS_NO y tecla no es igual a TECLA_TAB y tecla no es igual a TECLA_TAB_ATRAS)
         devuelve RECHAZADA
     fin
     ultima_actividad es tics
@@ -4189,6 +4322,9 @@ funcion entra_tecla con tecla
     fin
     si foco no es igual a CONSOLA y no bloqueado
         devuelve guarda_tecla_de con foco y tecla
+    fin
+    si tecla es mayor que TECLA_PEGA
+        devuelve 0
     fin
     si consola_libre y entra es sale
         devuelve da_a_la_consola con tecla
@@ -4253,10 +4389,13 @@ funcion da_tecla
     devuelve tecla
 fin
 
-funcion da_memoria
+funcion da_memoria con cual
     t es actual
     si es_controlador con t
         devuelve rechaza_a_actual
+    fin
+    si cual es mayor o igual que 1 y cual es menor o igual que MEMORIAS_DE_MAS
+        devuelve da_memoria_de_mas con t y cual
     fin
     si (elemento t de memoria_grande_de) no es igual a 0
         devuelve MEMORIA_GRANDE
@@ -4266,9 +4405,41 @@ funcion da_memoria
         devuelve SIN_MEMORIA
     fin
     elemento t de memoria_grande_de es fisica
-    directorio es region con (elemento t de directorios) y 512 y 8
-    elemento SITIO_GRANDE de directorio es fisica mas PRESENTE mas ESCRIBIBLE mas USUARIO mas GRANDE mas prohibe_ejecutar
+    pon_dos_megas con t y SITIO_GRANDE y fisica
     devuelve MEMORIA_GRANDE
+fin
+
+funcion pon_dos_megas con t y sitio y fisica
+    directorio es region con (elemento t de directorios) y 512 y 8
+    elemento sitio de directorio es fisica mas PRESENTE mas ESCRIBIBLE mas USUARIO mas GRANDE mas prohibe_ejecutar
+fin
+
+funcion sobra_memoria
+    libres es 0
+    p es total_paginas
+    mientras p es mayor que 0 y libres es menor que RESERVA_DEL_NUCLEO
+        si (elemento p de estados) es LIBRE
+            libres es libres mas 1
+        fin
+        p es p menos 1
+    fin
+    devuelve libres es RESERVA_DEL_NUCLEO
+fin
+
+funcion da_memoria_de_mas con t y cual
+    guardada es (t menos 1) por MEMORIAS_DE_MAS mas cual
+    si (elemento guardada de memoria_extra_de) es 0
+        si no sobra_memoria
+            devuelve SIN_MEMORIA
+        fin
+        fisica es pide_dos_megas
+        si fisica es 0
+            devuelve SIN_MEMORIA
+        fin
+        elemento guardada de memoria_extra_de es fisica
+        pon_dos_megas con t y SITIO_GRANDE mas cual y fisica
+    fin
+    devuelve MEMORIA_GRANDE mas cual por DOS_MEGAS
 fin
 
 funcion encarga con pedido y desde y cuantos
@@ -4401,7 +4572,7 @@ funcion al_llamar
     si no si numero es PON_CASILLA
         elemento EN_RAX de marco es pon_en_casilla con a y (elemento EN_RSI de marco)
     si no si numero es PIDE_MEMORIA
-        elemento EN_RAX de marco es da_memoria
+        elemento EN_RAX de marco es da_memoria con a
     si no si (numero es GUARDA o numero es LEE_GUARDADO) y (elemento actual de hecho_de) es mayor que 0
         elemento EN_RAX de marco es rechaza_a_actual
     si no si numero es GUARDA o numero es LEE_GUARDADO
@@ -4442,6 +4613,12 @@ funcion al_llamar
         elemento EN_RAX de marco es como_sale
     si no si numero es ENSENA_CAMINO
         elemento EN_RAX de marco es pide_hueco_camino con a
+    si no si numero es PIDE_LIENZO
+        elemento EN_RAX de marco es da_lienzo
+    si no si numero es PON_TESELA
+        elemento EN_RAX de marco es coloca_tesela con a y (elemento EN_RSI de marco)
+    si no si numero es DONDE_PULSO
+        elemento EN_RAX de marco es da_donde_pulso
     si no
         elemento EN_RAX de marco es rechaza_a_actual
     fin
@@ -5559,6 +5736,10 @@ funcion monta_programa con t y archivo y total
     elemento SITIO_MESA de entradas es mesa mas PRESENTE mas ESCRIBIBLE mas USUARIO mas prohibe_ejecutar
     si t es TAREA_PANTALLA
         elemento SITIO_BUZON de entradas es rejilla mas PRESENTE mas USUARIO mas prohibe_ejecutar
+        elemento SITIO_TALLER de entradas es teselas_en mas PRESENTE mas USUARIO mas prohibe_ejecutar
+        si lienzo no es igual a 0
+            elemento SITIO_GRANDE de directorio es lienzo mas PRESENTE mas USUARIO mas GRANDE mas prohibe_ejecutar
+        fin
         para cada p desde 1 hasta PAGINAS_TALLER
             taller es pagina_de_tarea con t
             elemento SITIO_TALLER mas p de entradas es taller mas PRESENTE mas ESCRIBIBLE mas USUARIO mas prohibe_ejecutar
@@ -7495,6 +7676,14 @@ funcion suelta_tarea con t
     suelta_preparado con t
     suelta_dos_megas con (elemento t de memoria_grande_de)
     elemento t de memoria_grande_de es 0
+    si t es menor o igual que MAX_TAREAS
+        para cada cual desde 1 hasta MEMORIAS_DE_MAS
+            guardada es (t menos 1) por MEMORIAS_DE_MAS mas cual
+            suelta_dos_megas con (elemento guardada de memoria_extra_de)
+            elemento guardada de memoria_extra_de es 0
+        fin
+        suelta_lienzo con t
+    fin
     lista es region con (elemento t de listas_de_paginas) y 512 y 8
     para cada i desde 1 hasta elemento t de paginas_usadas
         suelta_pagina con (elemento i de lista)
@@ -15885,7 +16074,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 58"
+    pinta con "día 59"
     pon_color con GRIS y NEGRO
 fin
 

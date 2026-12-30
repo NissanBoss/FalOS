@@ -1,0 +1,878 @@
+funcion prepara_jpeg con guardados y cuantos
+    comparte jpeg_guardados y jpeg_guardados_mide
+    jpeg_guardados es region con guardados y cuantos y 2
+    jpeg_guardados_mide es cuantos
+fin
+
+funcion de_componente con n y que
+    devuelve elemento n por 16 mas que mas 1 de jpeg_de
+fin
+
+funcion en_componente con n y que y valor
+    elemento n por 16 mas que mas 1 de jpeg_de es valor
+fin
+
+funcion orden_zigzag
+    x es 0
+    y es 0
+    sube es verdadero
+    para cada i desde 1 hasta 64
+        elemento i de jpeg_zigzag es y por 8 mas x mas 1
+        si sube
+            si x es 7
+                y es y mas 1
+                sube es falso
+            si no si y es 0
+                x es x mas 1
+                sube es falso
+            si no
+                x es x mas 1
+                y es y menos 1
+            fin
+        si no
+            si y es 7
+                x es x mas 1
+                sube es verdadero
+            si no si x es 0
+                y es y mas 1
+                sube es verdadero
+            si no
+                x es x menos 1
+                y es y mas 1
+            fin
+        fin
+    fin
+fin
+
+funcion coseno con angulo
+    angulo es angulo resto 32
+    si angulo es mayor que 16
+        angulo es 32 menos angulo
+    fin
+    si angulo es mayor que 8
+        devuelve 0 menos (coseno con 16 menos angulo)
+    fin
+    si angulo es 0
+        devuelve 8192
+    si no si angulo es 1
+        devuelve 8035
+    si no si angulo es 2
+        devuelve 7568
+    si no si angulo es 3
+        devuelve 6811
+    si no si angulo es 4
+        devuelve 5793
+    si no si angulo es 5
+        devuelve 4551
+    si no si angulo es 6
+        devuelve 3135
+    si no si angulo es 7
+        devuelve 1598
+    fin
+    devuelve 0
+fin
+
+funcion prepara_curva
+    por_paso es cociente con 8 y jpeg_lado
+    para cada u desde 0 hasta jpeg_lado menos 1
+        para cada x desde 0 hasta jpeg_lado menos 1
+            valor es coseno con (2 por x mas 1) por u por por_paso
+            si u es 0
+                valor es 5793
+            fin
+            elemento u por 8 mas x mas 1 de jpeg_curva es valor
+        fin
+    fin
+fin
+
+funcion llena_jpeg
+    comparte jpeg_en y jpeg_bolsa y jpeg_hay y jpeg_inventados
+    mientras jpeg_hay es menor o igual que 40
+        byte es 0
+        si jpeg_en es menor o igual que foto_mide
+            byte es elemento jpeg_en de foto
+            si byte es 255
+                si jpeg_en es menor que foto_mide y (elemento jpeg_en mas 1 de foto) es 0
+                    jpeg_en es jpeg_en mas 2
+                si no
+                    byte es 0
+                    jpeg_inventados es jpeg_inventados mas 1
+                fin
+            si no
+                jpeg_en es jpeg_en mas 1
+            fin
+        si no
+            jpeg_inventados es jpeg_inventados mas 1
+        fin
+        jpeg_bolsa es jpeg_bolsa por 256 mas byte
+        jpeg_hay es jpeg_hay mas 8
+    fin
+fin
+
+funcion bits_jpeg con cuantos
+    comparte jpeg_bolsa y jpeg_hay
+    si cuantos es 0
+        devuelve 0
+    fin
+    si jpeg_hay es menor que cuantos
+        llena_jpeg
+    fin
+    jpeg_hay es jpeg_hay menos cuantos
+    parte es elemento jpeg_hay mas 1 de potencias_foto
+    valor es cociente con jpeg_bolsa y parte
+    jpeg_bolsa es jpeg_bolsa menos valor por parte
+    devuelve valor
+fin
+
+funcion con_signo con cuantos
+    si cuantos es 0
+        devuelve 0
+    fin
+    valor es bits_jpeg con cuantos
+    si valor es menor que elemento cuantos de potencias_foto
+        devuelve valor menos (elemento cuantos mas 1 de potencias_foto) mas 1
+    fin
+    devuelve valor
+fin
+
+funcion letra_jpeg con arbol
+    comparte jpeg_bolsa y jpeg_hay
+    si jpeg_hay es menor que 16
+        llena_jpeg
+    fin
+    rapida es elemento (cociente con jpeg_bolsa y (elemento jpeg_hay menos 8 de potencias_foto)) mas 1 de (region con arbol y 512 y 2)
+    si rapida es mayor que 0
+        jpeg_hay es jpeg_hay menos rapida resto 16
+        jpeg_bolsa es jpeg_bolsa resto (elemento jpeg_hay mas 1 de potencias_foto)
+        devuelve cociente con rapida y 16
+    fin
+    topes es region con arbol mas 1280 y 36 y 8
+    para cada mide desde 10 hasta 16
+        codigo es cociente con jpeg_bolsa y (elemento jpeg_hay menos mide mas 1 de potencias_foto)
+        si codigo es menor que elemento mide de topes
+            jpeg_hay es jpeg_hay menos mide
+            jpeg_bolsa es jpeg_bolsa resto (elemento jpeg_hay mas 1 de potencias_foto)
+            devuelve elemento codigo mas (elemento mide mas 18 de topes) mas 1 de (region con arbol mas 1024 y 256)
+        fin
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion arbol_jpeg con clase y cual
+    devuelve jpeg_arboles mas (clase por 4 mas cual) por 2048
+fin
+
+funcion lee_arboles con i y hasta
+    mientras i mas 16 es menor o igual que hasta
+        clase es cociente con (elemento i de foto) y 16
+        cual es (elemento i de foto) resto 16
+        si clase es mayor que 1 o cual es mayor que 3
+            devuelve falso
+        fin
+        arbol es arbol_jpeg con clase y cual
+        rapidas es region con arbol y 512 y 2
+        letras es region con arbol mas 1024 y 256
+        topes es region con arbol mas 1280 y 36 y 8
+        para cada k desde 1 hasta 512
+            elemento k de rapidas es 0
+        fin
+        total es 0
+        para cada k desde 1 hasta 16
+            total es total mas elemento i mas k de foto
+        fin
+        si total es mayor que 256 o i mas 16 mas total es mayor que hasta
+            devuelve falso
+        fin
+        para cada k desde 1 hasta 256
+            elemento k de letras es 0
+        fin
+        si total es mayor que 0
+            copia_region con letras y 1 y foto y i mas 17 y total
+        fin
+        codigo es 0
+        van es 0
+        para cada mide desde 1 hasta 16
+            cuantas es elemento i mas mide de foto
+            elemento mide mas 18 de topes es van menos codigo
+            repite cuantas veces
+                si codigo es mayor o igual que elemento mide mas 1 de potencias_foto
+                    devuelve falso
+                fin
+                si mide es menor que 10
+                    repetido es elemento 10 menos mide de potencias_foto
+                    primero es codigo por repetido
+                    para cada k desde primero mas 1 hasta primero mas repetido
+                        elemento k de rapidas es (elemento van mas 1 de letras) por 16 mas mide
+                    fin
+                fin
+                codigo es codigo mas 1
+                van es van mas 1
+            fin
+            elemento mide de topes es codigo
+            si cuantas es 0
+                elemento mide de topes es 0
+            fin
+            codigo es codigo por 2
+        fin
+        i es i mas 17 mas total
+    fin
+    devuelve verdadero
+fin
+
+funcion lee_medidas con i y hasta
+    mientras i es menor o igual que hasta
+        dobles es (elemento i de foto) es mayor que 15
+        cual es (elemento i de foto) resto 16
+        si cual es mayor que 3
+            devuelve falso
+        fin
+        i es i mas 1
+        para cada k desde 1 hasta 64
+            si dobles
+                valor es dos_de_foto con i
+                i es i mas 2
+            si no
+                valor es 0
+                si i es menor o igual que foto_mide
+                    valor es elemento i de foto
+                fin
+                i es i mas 1
+            fin
+            elemento cual por 64 mas k de jpeg_medidas es valor
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion lee_marco con i y hasta y progresivo y columnas y renglones
+    comparte jpeg_componentes y jpeg_h y jpeg_v y jpeg_mcus_x y jpeg_mcus_y y jpeg_progresivo y jpeg_lado
+    si jpeg_componentes no es igual a 0 o i mas 5 es mayor que hasta
+        devuelve FOTO_ROTA
+    fin
+    cuantos es elemento i mas 5 de foto
+    si (elemento i de foto) no es igual a 8 o (cuantos no es igual a 1 y cuantos no es igual a 3)
+        devuelve FOTO_RARA
+    fin
+    si i mas 5 mas cuantos por 3 es mayor que hasta
+        devuelve FOTO_ROTA
+    fin
+    hecho es mide_la_foto con (dos_de_foto con i mas 3) y (dos_de_foto con i mas 1) y columnas y renglones
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    jpeg_progresivo es progresivo
+    jpeg_h es 1
+    jpeg_v es 1
+    para cada n desde 0 hasta cuantos menos 1
+        d es i mas 6 mas n por 3
+        h es cociente con (elemento d mas 1 de foto) y 16
+        v es (elemento d mas 1 de foto) resto 16
+        medida es elemento d mas 2 de foto
+        si h es 0 o v es 0 o h es mayor que 4 o v es mayor que 4 o medida es mayor que 3
+            devuelve FOTO_ROTA
+        fin
+        si cuantos es 1
+            h es 1
+            v es 1
+        fin
+        si h es mayor que jpeg_h
+            jpeg_h es h
+        fin
+        si v es mayor que jpeg_v
+            jpeg_v es v
+        fin
+        en_componente con n y C_CLASE y (elemento d de foto)
+        en_componente con n y C_H y h
+        en_componente con n y C_V y v
+        en_componente con n y C_MEDIDA y medida
+    fin
+    jpeg_componentes es cuantos
+    jpeg_mcus_x es cociente con ancho_real mas 8 por jpeg_h menos 1 y 8 por jpeg_h
+    jpeg_mcus_y es cociente con alto_real mas 8 por jpeg_v menos 1 y 8 por jpeg_v
+    jpeg_lado es 1
+    mientras jpeg_lado es menor que 8 y (ancho_real por jpeg_lado por 10 es menor que sale_ancho por 64 o alto_real por jpeg_lado por 10 es menor que sale_alto por 64)
+        jpeg_lado es jpeg_lado por 2
+    fin
+    para cada n desde 0 hasta cuantos menos 1
+        en_componente con n y C_ANCHO y (cociente con ancho_real por (de_componente con n y C_H) mas jpeg_h menos 1 y jpeg_h)
+        en_componente con n y C_ALTO y (cociente con alto_real por (de_componente con n y C_V) mas jpeg_v menos 1 y jpeg_v)
+        en_componente con n y C_BLOQUES_X y jpeg_mcus_x por de_componente con n y C_H
+        en_componente con n y C_BLOQUES_Y y jpeg_mcus_y por de_componente con n y C_V
+    fin
+    devuelve 0
+fin
+
+funcion reparte_guardados
+    comparte jpeg_se_guarda y jpeg_por_bloque y jpeg_solo_medias y jpeg_lado
+    jpeg_se_guarda es verdadero
+    bloques es 0
+    para cada n desde 0 hasta jpeg_componentes menos 1
+        en_componente con n y C_GUARDADO y bloques
+        bloques es bloques mas (de_componente con n y C_BLOQUES_X) por de_componente con n y C_BLOQUES_Y
+    fin
+    jpeg_por_bloque es 64
+    jpeg_solo_medias es bloques por 64 es mayor que jpeg_guardados_mide
+    si jpeg_solo_medias
+        jpeg_por_bloque es 1
+        jpeg_lado es 1
+        si bloques es mayor que jpeg_guardados_mide
+            devuelve FOTO_GRANDE
+        fin
+    fin
+    para cada i desde 1 hasta bloques por jpeg_por_bloque
+        elemento i de jpeg_guardados es 0
+    fin
+    devuelve 0
+fin
+
+funcion en_dos_bytes con valor
+    si valor es mayor que 32767
+        devuelve 32767
+    si no si valor es menor que 0 menos 32767
+        devuelve 32769
+    si no si valor es menor que 0
+        devuelve valor mas 65536
+    fin
+    devuelve valor
+fin
+
+funcion de_dos_bytes con valor
+    si valor es mayor que 32767
+        devuelve valor menos 65536
+    fin
+    devuelve valor
+fin
+
+funcion otro_medio con n
+    letra es letra_jpeg con (de_componente con n y C_LUZ)
+    si letra es menor que 0 o letra es mayor que 15
+        devuelve falso
+    fin
+    en_componente con n y C_ANTES y (de_componente con n y C_ANTES) mas con_signo con letra
+    devuelve verdadero
+fin
+
+funcion bloque_seguido con n
+    comparte jpeg_ultimo
+    copia_region con jpeg_bloque y 1 y jpeg_ceros y 1 y 64
+    si no (otro_medio con n)
+        devuelve falso
+    fin
+    elemento 1 de jpeg_bloque es de_componente con n y C_ANTES
+    arbol es de_componente con n y C_DETALLE
+    jpeg_ultimo es 0
+    k es 1
+    mientras k es menor que 64
+        letra es letra_jpeg con arbol
+        si letra es menor que 0
+            devuelve falso
+        fin
+        mide es letra resto 16
+        si mide es 0
+            si letra no es igual a 240
+                devuelve verdadero
+            fin
+            k es k mas 16
+        si no
+            k es k mas cociente con letra y 16
+            si k es mayor que 63
+                devuelve falso
+            fin
+            elemento k mas 1 de jpeg_bloque es con_signo con mide
+            jpeg_ultimo es k
+            k es k mas 1
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion bloque_de_medias con n y sitio
+    si jpeg_alto_bit es 0
+        si no (otro_medio con n)
+            devuelve falso
+        fin
+        elemento sitio mas 1 de jpeg_guardados es en_dos_bytes con (de_componente con n y C_ANTES) por jpeg_bajo_bit
+    si no si (bits_jpeg con 1) es 1
+        valor es de_dos_bytes con (elemento sitio mas 1 de jpeg_guardados)
+        si valor es mayor o igual que 0
+            si ((cociente con valor y jpeg_bajo_bit) resto 2) es 0
+                elemento sitio mas 1 de jpeg_guardados es en_dos_bytes con valor mas jpeg_bajo_bit
+            fin
+        si no si ((cociente con (0 menos valor) y jpeg_bajo_bit) resto 2) es 0
+            elemento sitio mas 1 de jpeg_guardados es en_dos_bytes con valor mas jpeg_bajo_bit
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion bloque_de_detalle con n y sitio
+    comparte jpeg_fin_bloques
+    si jpeg_fin_bloques es mayor que 0
+        jpeg_fin_bloques es jpeg_fin_bloques menos 1
+        devuelve verdadero
+    fin
+    arbol es de_componente con n y C_DETALLE
+    k es jpeg_desde_k
+    mientras k es menor o igual que jpeg_hasta_k
+        letra es letra_jpeg con arbol
+        si letra es menor que 0
+            devuelve falso
+        fin
+        mide es letra resto 16
+        salta es cociente con letra y 16
+        si mide es 0
+            si salta es menor que 15
+                jpeg_fin_bloques es (elemento salta mas 1 de potencias_foto) menos 1 mas bits_jpeg con salta
+                devuelve verdadero
+            fin
+            k es k mas 16
+        si no
+            k es k mas salta
+            si k es mayor que 63
+                devuelve falso
+            fin
+            elemento sitio mas k mas 1 de jpeg_guardados es en_dos_bytes con (con_signo con mide) por jpeg_bajo_bit
+            k es k mas 1
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion afina con donde
+    valor es de_dos_bytes con (elemento donde de jpeg_guardados)
+    si (bits_jpeg con 1) es 0
+        devuelve nada
+    fin
+    si valor es menor que 0
+        si ((cociente con (0 menos valor) y jpeg_bajo_bit) resto 2) es 0
+            elemento donde de jpeg_guardados es en_dos_bytes con valor menos jpeg_bajo_bit
+        fin
+    si no si ((cociente con valor y jpeg_bajo_bit) resto 2) es 0
+        elemento donde de jpeg_guardados es en_dos_bytes con valor mas jpeg_bajo_bit
+    fin
+fin
+
+funcion bloque_afinado con n y sitio
+    comparte jpeg_fin_bloques
+    k es jpeg_desde_k
+    si jpeg_fin_bloques es 0
+        arbol es de_componente con n y C_DETALLE
+        mientras k es menor o igual que jpeg_hasta_k
+            letra es letra_jpeg con arbol
+            si letra es menor que 0
+                devuelve falso
+            fin
+            mide es letra resto 16
+            salta es cociente con letra y 16
+            estrena es 0
+            si mide es 0
+                si salta es menor que 15
+                    jpeg_fin_bloques es (elemento salta mas 1 de potencias_foto) mas bits_jpeg con salta
+                    detente
+                fin
+            si no si mide es 1
+                estrena es 0 menos jpeg_bajo_bit
+                si (bits_jpeg con 1) es 1
+                    estrena es jpeg_bajo_bit
+                fin
+            si no
+                devuelve falso
+            fin
+            puesto es falso
+            mientras k es menor o igual que jpeg_hasta_k y no puesto
+                donde es sitio mas k mas 1
+                si (elemento donde de jpeg_guardados) no es igual a 0
+                    afina con donde
+                si no si salta es 0
+                    si estrena no es igual a 0
+                        elemento donde de jpeg_guardados es en_dos_bytes con estrena
+                    fin
+                    puesto es verdadero
+                si no
+                    salta es salta menos 1
+                fin
+                k es k mas 1
+            fin
+        fin
+    fin
+    si jpeg_fin_bloques es mayor que 0
+        mientras k es menor o igual que jpeg_hasta_k
+            si (elemento sitio mas k mas 1 de jpeg_guardados) no es igual a 0
+                afina con sitio mas k mas 1
+            fin
+            k es k mas 1
+        fin
+        jpeg_fin_bloques es jpeg_fin_bloques menos 1
+    fin
+    devuelve verdadero
+fin
+
+funcion un_bloque con n y bx y by
+    comparte jpeg_ultimo
+    si no jpeg_se_guarda
+        si no (bloque_seguido con n)
+            devuelve falso
+        fin
+        bloque_a_puntos con n y bx y by resto (de_componente con n y C_V)
+        devuelve verdadero
+    fin
+    sitio es ((de_componente con n y C_GUARDADO) mas by por (de_componente con n y C_BLOQUES_X) mas bx) por jpeg_por_bloque
+    si no jpeg_progresivo
+        va_bien es bloque_seguido con n
+        cuantos es jpeg_por_bloque
+        para cada k desde 1 hasta cuantos
+            elemento sitio mas k de jpeg_guardados es en_dos_bytes con (elemento k de jpeg_bloque)
+        fin
+        devuelve va_bien
+    si no si jpeg_desde_k es 0
+        devuelve bloque_de_medias con n y sitio
+    si no si jpeg_alto_bit es 0
+        devuelve bloque_de_detalle con n y sitio
+    fin
+    devuelve bloque_afinado con n y sitio
+fin
+
+funcion bloque_a_puntos con n y bx y by
+    plano es region con jpeg_planos mas n por TOPE_PLANO y TOPE_PLANO
+    ancho es (de_componente con n y C_BLOQUES_X) por jpeg_lado
+    esquina es by por jpeg_lado por ancho mas bx por jpeg_lado
+    medidas es (de_componente con n y C_MEDIDA) por 64
+    altura es 0
+    si jpeg_ultimo es 0 o jpeg_lado es 1
+        luz es cociente con (entre_topes con (elemento 1 de jpeg_bloque) y (elemento medidas mas 1 de jpeg_medidas)) mas 524292 mas 1024 y 8
+        luz es luz menos 65536
+        si luz es menor que 0
+            luz es 0
+        si no si luz es mayor que 255
+            luz es 255
+        fin
+        repite jpeg_lado veces
+            para cada x desde esquina mas 1 hasta esquina mas jpeg_lado
+                elemento x de plano es luz
+            fin
+            esquina es esquina mas ancho
+        fin
+        devuelve nada
+    fin
+    copia_region con jpeg_medio y 1 y jpeg_ceros y 1 y 64
+    para cada k desde 1 hasta jpeg_ultimo mas 1
+        valor es elemento k de jpeg_bloque
+        si valor no es igual a 0
+            natural es (elemento k de jpeg_zigzag) menos 1
+            u es natural resto 8
+            v es cociente con natural y 8
+            si u es menor que jpeg_lado y v es menor que jpeg_lado
+                valor es entre_topes con valor y (elemento medidas mas k de jpeg_medidas)
+                si v es mayor que altura
+                    altura es v
+                fin
+                fila es v por 8
+                de_curva es u por 8
+                para cada x desde 1 hasta jpeg_lado
+                    elemento fila mas x de jpeg_medio es (elemento fila mas x de jpeg_medio) mas valor por elemento de_curva mas x de jpeg_curva
+                fin
+            fin
+        fin
+    fin
+    para cada y desde 1 hasta jpeg_lado
+        para cada x desde 1 hasta jpeg_lado
+            suma es (elemento x de jpeg_medio) por 5793
+            v es 8
+            mientras v es menor o igual que altura por 8
+                suma es suma mas (elemento v mas x de jpeg_medio) por elemento v mas y de jpeg_curva
+                v es v mas 8
+            fin
+            luz es (cociente con suma mas 134217728 mas SESGO por 268435456 y 268435456) menos SESGO mas 128
+            si luz es menor que 0
+                luz es 0
+            si no si luz es mayor que 255
+                luz es 255
+            fin
+            elemento esquina mas x de plano es luz
+        fin
+        esquina es esquina mas ancho
+    fin
+fin
+
+funcion entre_topes con valor y medida
+    si valor es mayor que 32767
+        valor es 32767
+    si no si valor es menor que 0 menos 32767
+        valor es 0 menos 32767
+    fin
+    valor es valor por medida
+    si valor es mayor que 32767
+        devuelve 32767
+    si no si valor es menor que 0 menos 32767
+        devuelve 0 menos 32767
+    fin
+    devuelve valor
+fin
+
+funcion saca_filas con mcu_y
+    comparte jpeg_filas_vistas
+    por_mcu es jpeg_v por jpeg_lado
+    para cada r desde 0 hasta por_mcu menos 1
+        y es mcu_y por por_mcu mas r
+        si y es menor que trae_alto
+            para cada n desde 0 hasta jpeg_componentes menos 1
+                plano es region con jpeg_planos mas n por TOPE_PLANO y TOPE_PLANO
+                h es de_componente con n y C_H
+                s es (cociente con r por (de_componente con n y C_V) y jpeg_v) por (de_componente con n y C_BLOQUES_X) por jpeg_lado mas 1
+                d es n mas 1
+                cuenta es 0
+                repite trae_ancho veces
+                    elemento d de fila_foto es elemento s de plano
+                    d es d mas 3
+                    cuenta es cuenta mas h
+                    si cuenta es mayor o igual que jpeg_h
+                        cuenta es cuenta menos jpeg_h
+                        s es s mas 1
+                    fin
+                fin
+            fin
+            si jpeg_componentes es 1
+                d es 1
+                repite trae_ancho veces
+                    elemento d mas 1 de fila_foto es elemento d de fila_foto
+                    elemento d mas 2 de fila_foto es elemento d de fila_foto
+                    d es d mas 3
+                fin
+            fin
+            mete_fila con y
+            jpeg_filas_vistas es verdadero
+        fin
+    fin
+fin
+
+funcion reinicia_jpeg
+    comparte jpeg_en y jpeg_bolsa y jpeg_hay y jpeg_inventados y jpeg_fin_bloques
+    jpeg_bolsa es 0
+    jpeg_hay es 0
+    jpeg_inventados es 0
+    jpeg_fin_bloques es 0
+    para cada n desde 0 hasta 2
+        en_componente con n y C_ANTES y 0
+    fin
+fin
+
+funcion salta_reinicio
+    comparte jpeg_en
+    si jpeg_en es mayor o igual que foto_mide
+        devuelve falso
+    fin
+    marca es elemento jpeg_en mas 1 de foto
+    si (elemento jpeg_en de foto) no es igual a 255 o marca es menor que 208 o marca es mayor que 215
+        devuelve falso
+    fin
+    jpeg_en es jpeg_en mas 2
+    reinicia_jpeg
+    devuelve verdadero
+fin
+
+funcion lee_escaneo con i y hasta
+    comparte jpeg_en y jpeg_desde_k y jpeg_hasta_k y jpeg_alto_bit y jpeg_bajo_bit
+    cuantos es elemento i de foto
+    si cuantos es 0 o cuantos es mayor que jpeg_componentes o i mas cuantos por 2 mas 3 es mayor que hasta
+        devuelve falso
+    fin
+    lista es region con taller_foto mas 98400 y 4
+    para cada k desde 1 hasta cuantos
+        elemento k de lista es 9
+        para cada n desde 0 hasta jpeg_componentes menos 1
+            si (de_componente con n y C_CLASE) es elemento i mas k por 2 menos 1 de foto
+                elemento k de lista es n
+            fin
+        fin
+        n es elemento k de lista
+        arboles es elemento i mas k por 2 de foto
+        si n es 9 o (arboles resto 16) es mayor que 3 o arboles es mayor que 63
+            devuelve falso
+        fin
+        en_componente con n y C_LUZ y (arbol_jpeg con 0 y (cociente con arboles y 16))
+        en_componente con n y C_DETALLE y (arbol_jpeg con 1 y arboles resto 16)
+    fin
+    jpeg_desde_k es 0
+    jpeg_hasta_k es 63
+    jpeg_alto_bit es 0
+    jpeg_bajo_bit es 1
+    detras es i mas cuantos por 2 mas 1
+    si jpeg_progresivo
+        jpeg_desde_k es elemento detras de foto
+        jpeg_hasta_k es elemento detras mas 1 de foto
+        jpeg_alto_bit es cociente con (elemento detras mas 2 de foto) y 16
+        bajo es (elemento detras mas 2 de foto) resto 16
+        si jpeg_hasta_k es mayor que 63 o jpeg_desde_k es mayor que jpeg_hasta_k o bajo es mayor que 13 o (jpeg_desde_k es 0 y jpeg_hasta_k no es igual a 0) o (jpeg_desde_k es mayor que 0 y cuantos no es igual a 1)
+            devuelve falso
+        fin
+        jpeg_bajo_bit es elemento bajo mas 1 de potencias_foto
+    fin
+    jpeg_en es detras mas 3
+    si jpeg_solo_medias y jpeg_desde_k es mayor que 0
+        devuelve verdadero
+    fin
+    reinicia_jpeg
+    si cuantos es 1
+        n es elemento 1 de lista
+        muchos_x es cociente con (de_componente con n y C_ANCHO) mas 7 y 8
+        muchos_y es cociente con (de_componente con n y C_ALTO) mas 7 y 8
+    si no
+        muchos_x es jpeg_mcus_x
+        muchos_y es jpeg_mcus_y
+    fin
+    faltan es jpeg_reinicio
+    para cada my desde 0 hasta muchos_y menos 1
+        para cada mx desde 0 hasta muchos_x menos 1
+            si jpeg_reinicio es mayor que 0
+                si faltan es 0
+                    si no salta_reinicio
+                        devuelve falso
+                    fin
+                    faltan es jpeg_reinicio
+                fin
+                faltan es faltan menos 1
+            fin
+            si cuantos es 1
+                si no (un_bloque con n y mx y my)
+                    devuelve falso
+                fin
+            si no
+                para cada k desde 1 hasta cuantos
+                    cual es elemento k de lista
+                    h es de_componente con cual y C_H
+                    v es de_componente con cual y C_V
+                    para cada b desde 0 hasta h por v menos 1
+                        si no (un_bloque con cual y mx por h mas b resto h y my por v mas cociente con b y h)
+                            devuelve falso
+                        fin
+                    fin
+                fin
+            fin
+            si jpeg_inventados es mayor que 7
+                devuelve falso
+            fin
+        fin
+        si no jpeg_se_guarda
+            saca_filas con my
+        fin
+    fin
+    devuelve verdadero
+fin
+
+funcion pinta_lo_guardado
+    comparte jpeg_ultimo
+    jpeg_ultimo es jpeg_por_bloque menos 1
+    para cada my desde 0 hasta jpeg_mcus_y menos 1
+        para cada n desde 0 hasta jpeg_componentes menos 1
+            bloques es de_componente con n y C_BLOQUES_X
+            v es de_componente con n y C_V
+            para cada by desde 0 hasta v menos 1
+                sitio es ((de_componente con n y C_GUARDADO) mas (my por v mas by) por bloques) por jpeg_por_bloque
+                para cada bx desde 0 hasta bloques menos 1
+                    para cada k desde 1 hasta jpeg_por_bloque
+                        elemento k de jpeg_bloque es de_dos_bytes con (elemento sitio mas k de jpeg_guardados)
+                    fin
+                    bloque_a_puntos con n y bx y by
+                    sitio es sitio mas jpeg_por_bloque
+                fin
+            fin
+        fin
+        saca_filas con my
+    fin
+fin
+
+funcion lee_jpeg con columnas y renglones
+    comparte jpeg_en y jpeg_medidas y jpeg_arboles y jpeg_de y jpeg_bloque y jpeg_medio y jpeg_curva y jpeg_planos y jpeg_ceros y jpeg_zigzag y jpeg_componentes y jpeg_reinicio y jpeg_se_guarda y jpeg_solo_medias y jpeg_por_bloque y jpeg_en_ycc y jpeg_filas_vistas
+    jpeg_zigzag es region con taller_foto mas 98304 y 64
+    jpeg_medidas es region con taller_foto mas 99328 y 256 y 8
+    jpeg_arboles es taller_foto mas 102400
+    jpeg_de es region con taller_foto mas 118784 y 64 y 8
+    jpeg_bloque es region con taller_foto mas 119296 y 64 y 8
+    jpeg_medio es region con taller_foto mas 119808 y 64 y 8
+    jpeg_curva es region con taller_foto mas 120320 y 64 y 8
+    jpeg_ceros es region con taller_foto mas 120832 y 64 y 8
+    jpeg_planos es taller_foto mas 131072
+    todo es region con taller_foto mas 98304 y 2880 y 8
+    para cada i desde 1 hasta 2880
+        elemento i de todo es 0
+    fin
+    orden_zigzag
+    jpeg_componentes es 0
+    jpeg_reinicio es 0
+    jpeg_se_guarda es falso
+    jpeg_solo_medias es falso
+    jpeg_por_bloque es 64
+    jpeg_en_ycc es verdadero
+    jpeg_filas_vistas es falso
+    escaneos es 0
+    va_bien es verdadero
+    i es 3
+    mientras va_bien y i mas 3 es menor o igual que foto_mide
+        marca es elemento i mas 1 de foto
+        si (elemento i de foto) no es igual a 255 o marca es 255 o marca es 0
+            i es i mas 1
+        si no si marca es mayor o igual que 208 y marca es menor o igual que 215
+            i es i mas 2
+        si no si marca es 217
+            detente
+        si no
+            hasta es i mas 1 mas dos_de_foto con i mas 2
+            dentro es i mas 4
+            i es hasta mas 1
+            si hasta es menor que dentro menos 1 o hasta es mayor que foto_mide
+                va_bien es falso
+            si no si marca es 219
+                va_bien es lee_medidas con dentro y hasta
+            si no si marca es 196
+                va_bien es lee_arboles con dentro y hasta
+            si no si marca es 221 y hasta es mayor que dentro
+                jpeg_reinicio es dos_de_foto con dentro
+            si no si marca es 238 y hasta es mayor o igual que dentro mas 11
+                si foto_empieza con dentro y "Adobe"
+                    jpeg_en_ycc es (elemento dentro mas 11 de foto) no es igual a 0
+                fin
+            si no si marca es 192 o marca es 193 o marca es 194
+                hecho es lee_marco con dentro y hasta y (marca es 194) y columnas y renglones
+                si hecho es menor que 0
+                    devuelve hecho
+                fin
+            si no si marca es mayor que 192 y marca es menor que 208 y marca no es igual a 200 y marca no es igual a 204
+                devuelve FOTO_RARA
+            si no si marca es 218
+                si jpeg_componentes es 0 o hasta es menor que dentro
+                    devuelve FOTO_ROTA
+                fin
+                escaneos es escaneos mas 1
+                si escaneos es 1
+                    si jpeg_progresivo o (elemento dentro de foto) no es igual a jpeg_componentes
+                        hecho es reparte_guardados
+                        si hecho es menor que 0
+                            devuelve hecho
+                        fin
+                    fin
+                    prepara_curva
+                    lado es jpeg_lado
+                    empieza_a_pintar con (cociente con ancho_real por lado mas 7 y 8) y (cociente con alto_real por lado mas 7 y 8) y (jpeg_en_ycc y jpeg_componentes es 3)
+                si no si no jpeg_se_guarda o escaneos es mayor que 100
+                    detente
+                fin
+                va_bien es lee_escaneo con dentro y hasta
+                i es jpeg_en
+            fin
+        fin
+    fin
+    si escaneos es 0
+        devuelve FOTO_ROTA
+    fin
+    si jpeg_se_guarda
+        pinta_lo_guardado
+    fin
+    si no jpeg_filas_vistas
+        devuelve FOTO_ROTA
+    fin
+    acaba_de_pintar
+    si va_bien
+        devuelve 0
+    fin
+    devuelve FOTO_A_MEDIAS
+fin

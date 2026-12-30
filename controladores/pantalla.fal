@@ -53,9 +53,14 @@ VIDEO_FILAS es 10
 VIDEO_GORRO es 11
 VIDEO_QEMU es 1
 paso es elemento VIDEO_PASO de control
+teselas es region con 807309312 y 2000 y 2
+teselas_pintadas es region con 807387232 y 2000 y 2
+TESELAS_LIENZO es 1820
+lienzo es region con 807403520 y TESELAS_LIENZO por PIXELES y 4
 video es region con VIDEO_EN mas (elemento VIDEO_ORIGEN de control) y EN_ALTO por paso y 4
 letra_dibujada es incluye_archivo de "controladores/letra.txt"
 
+COLORES_COMO_AQUI es 16 por 65536 mas 8 por 256
 DIBUJO es 17
 DIBUJO_ANCHO es 25
 DIBUJO_ALTO es 10
@@ -273,7 +278,30 @@ funcion pinta_trozo con i y cual
     fin
 fin
 
+funcion pinta_tesela con i y cual
+    sitio es (cociente con i menos 1 y ANCHO) por LETRA_ALTO por paso mas ((i menos 1) resto ANCHO) por LETRA_ANCHO mas 1
+    punto es (cual menos 1) por PIXELES mas 1
+    del_reves es (elemento VIDEO_COLORES de control) no es igual a COLORES_COMO_AQUI
+    repite LETRA_ALTO veces
+        si del_reves
+            para cada x desde 0 hasta LETRA_ANCHO menos 1
+                color es elemento punto mas x de lienzo
+                elemento sitio mas x de video es mezcla con (cociente con color y 65536) resto 256 y (cociente con color y 256) resto 256 y color resto 256
+            fin
+        si no
+            copia_region con video y sitio y lienzo y punto y LETRA_ANCHO
+        fin
+        punto es punto mas LETRA_ANCHO
+        sitio es sitio mas paso
+    fin
+fin
+
 funcion pinta_casilla con i y valor
+    cual es (elemento i de teselas_pintadas) resto 2048
+    si cual es mayor que 0 y cual es menor o igual que TESELAS_LIENZO
+        pinta_tesela con i y cual
+        devuelve nada
+    fin
     colores es cociente con valor y 256
     si colores es DIBUJO
         pinta_trozo con i y valor resto 256
@@ -328,6 +356,7 @@ funcion sube_lo_pintado
         por_fila es LETRA_ALTO por paso
         copia_region con video y por_fila mas 1 y video y (1 mas cuantas) por por_fila mas 1 y (filas menos cuantas) por por_fila
         copia_region con pintado y ANCHO mas 1 y pintado y (1 mas cuantas) por ANCHO mas 1 y (filas menos cuantas) por ANCHO
+        copia_region con teselas_pintadas y ANCHO mas 1 y teselas_pintadas y (1 mas cuantas) por ANCHO mas 1 y (filas menos cuantas) por ANCHO
     fin
 fin
 
@@ -335,8 +364,10 @@ funcion pinta_lo_nuevo
     i es 1
     mientras i es menor o igual que ALTO por ANCHO
         valor es elemento i de rejilla
-        si valor no es igual a (elemento i de pintado)
+        tesela es elemento i de teselas
+        si valor no es igual a (elemento i de pintado) o tesela no es igual a (elemento i de teselas_pintadas)
             elemento i de pintado es valor
+            elemento i de teselas_pintadas es tesela
             pinta_casilla con i y valor
         fin
         si (i resto ANCHO) es 0
@@ -411,6 +442,7 @@ fin
 
 para cada i desde 1 hasta ALTO por ANCHO
     elemento i de pintado es SIN_PINTAR
+    elemento i de teselas_pintadas es 0
 fin
 funcion borra_todo
     filas es elemento VIDEO_FILAS de control

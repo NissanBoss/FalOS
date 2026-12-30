@@ -25,6 +25,8 @@ TECLA_PEGA es 267
 TECLA_TAPA es 270
 TECLA_MAYUS_SI es 271
 TECLA_MAYUS_NO es 272
+TECLA_TAB es 273
+TECLA_TAB_ATRAS es 274
 PIDE_LUCES es 237
 VALE es 250
 LUZ_MAYUS es 4
@@ -114,6 +116,12 @@ funcion atiende con codigo
         manda con TECLA_BORRA
     si no si codigo es 1
         manda con TECLA_ESCAPE
+    si no si codigo es 15
+        si mayus
+            manda con TECLA_TAB_ATRAS
+        si no
+            manda con TECLA_TAB
+        fin
     si no si control
         si codigo es 46
             manda con TECLA_COPIA

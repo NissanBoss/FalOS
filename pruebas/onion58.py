@@ -101,7 +101,12 @@ with tres_que_votan(DE_LA_RED, sin_voto=3) as red:
         o.visita("pagina.prueba:%d/fuera" % PUERTO, "por Tor y sin cifrar.", "Hola desde dentro")
         o.visita("http://www." + abierto + "/otra", "por Tor y cifrada hasta él.", segundos=120)
         escondido.proceso.kill()
+        acabadas = o.cuenta("web acabó por Tor: ")
         o.visita(abierto + "/no", "Está publicado, pero no ha venido.|Por ahí no se llega.", segundos=280)
+        intentos = o.cuenta("web acabó por Tor: ") - acabadas
+        if intentos not in (2, 3):
+            o.falla("web se ha rendido a la %d" % intentos)
+        print("lo ha intentado %d veces por su cuenta antes de decirlo" % intentos)
         fuera = sale_a_otro_sitio("onion58.pcap", red[0].puerto)
         if fuera:
             o.falla("ha salido algo que no iba al primer repetidor: %r" % fuera)

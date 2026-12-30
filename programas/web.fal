@@ -8,6 +8,9 @@ usa "../comun/grandes.fal"
 usa "../comun/firmas.fal"
 usa "../comun/dias.fal"
 usa "../comun/papeles.fal"
+usa "../comun/infla.fal"
+usa "../comun/fotos.fal"
+usa "../comun/jpeg.fal"
 
 DUERME es 4
 LEE_TECLA es 11
@@ -24,6 +27,9 @@ QUE_DIA_ES es 32
 ABRE_POR_TOR es 33
 COMO_SALGO es 38
 ENSENA_CAMINO es 39
+PIDE_LIENZO es 40
+PON_TESELA es 41
+DONDE_PULSO es 42
 NEGADO es 0 menos 10
 NADIE_CONTESTA es 0 menos 20
 CERRADO_ALLI es 0 menos 23
@@ -47,10 +53,13 @@ SIN_SU_LLAVE es 0 menos 111
 
 TECLA_INTRO es 256
 TECLA_BORRA es 257
+TECLA_IZQUIERDA es 258
 TECLA_FIN es 261
 TECLA_INICIO es 260
 TECLA_ARRIBA es 263
 TECLA_ABAJO es 264
+TECLA_TAB es 273
+TECLA_TAB_ATRAS es 274
 
 COLUMNAS es 60
 RENGLONES es 18
@@ -58,12 +67,23 @@ PRIMERO es 4
 A_LA_VISTA es 14
 HUECO_CAMINO es 5
 CABEN es 58
-CUPO_DIRECCION es 200
+CUPO_DIRECCION es 500
 CUPO_PAGINA es 1048576
 CUPO_LINEAS es 8000
+CUPO_FOTO es 1900000
+CUPO_ENLACES es 4000
+NOMBRE_LARGO es 90
+CUPO_HISTORIA es 20
+CUPO_ANCLA es 100
+TOPE_SALTOS es 5
+MAS_ALTA es 13
+DOS_MEGAS es 2097152
+UN_MEGA es 1048576
 
 GRIS es 7
 GRIS_OSCURO es 8
+ROSA es 13
+AL_REVES es 16
 VERDE_CLARO es 10
 CIAN_CLARO es 11
 ROJO_CLARO es 12
@@ -78,11 +98,70 @@ traido es region con grande y CUPO_PAGINA
 folio es region con grande mas CUPO_PAGINA y CUPO_LINEAS por CABEN
 tintas es region con grande mas CUPO_PAGINA mas 464000 y CUPO_LINEAS por CABEN
 palabra es region con grande mas CUPO_PAGINA mas 928000 y CABEN
-direccion es region con grande mas CUPO_PAGINA mas 928100 y CUPO_DIRECCION
+palabra_tinta es region con grande mas CUPO_PAGINA mas 928060 y CABEN
+palabra_enlace es region con grande mas CUPO_PAGINA mas 928120 y CABEN y 2
+palabra_foto es region con grande mas CUPO_PAGINA mas 928240 y CABEN y 2
 etiqueta es region con grande mas CUPO_PAGINA mas 928400 y 12
 preguntado es region con grande mas CUPO_PAGINA mas 928500 y 256
 casa es grande mas CUPO_PAGINA mas 932000
 raices es incluye_archivo de "../comun/raices.txt"
+entidades es incluye_archivo de "../comun/entidades.txt"
+mas_sitio es llama_al_sistema con PIDE_MEMORIA y 1
+bajada es region con mas_sitio y CUPO_FOTO
+mesas es mas_sitio mas CUPO_FOTO
+enlaces es region con mesas y CUPO_ENLACES por 8 y 4
+tesela_de_linea es region con mesas mas 128000 y CUPO_LINEAS y 2
+ancho_de_linea es region con mesas mas 144000 y CUPO_LINEAS
+historia es region con mesas mas 152000 y CUPO_HISTORIA por CUPO_DIRECCION
+historia_mide es region con mesas mas 162000 y CUPO_HISTORIA y 4
+historia_arriba es region con mesas mas 162100 y CUPO_HISTORIA y 4
+puestas es region con mesas mas 162200 y A_LA_VISTA por CABEN y 2
+DONDE_DIRECCION es mesas mas 164000
+direccion es region con DONDE_DIRECCION y CUPO_DIRECCION
+pagina es region con mesas mas 164500 y CUPO_DIRECCION
+raiz es region con mesas mas 165000 y CUPO_DIRECCION
+cruda es region con mesas mas 165500 y CUPO_DIRECCION
+destino es region con mesas mas 166000 y CUPO_DIRECCION
+aparte es region con mesas mas 166500 y CUPO_DIRECCION
+ancla es region con mesas mas 167000 y CUPO_ANCLA
+guardada es region con mesas mas 167200 y CUPO_DIRECCION
+largo_pagina es 0
+largo_raiz es 0
+largo_cruda es 0
+largo_destino es 0
+largo_ancla es 0
+desborda es falso
+cuantos_enlaces es 0
+elegido es 0
+enlace_abierto es 0
+foto_abierta es 0
+linea_del_ancla es 0
+tinta_base es GRIS
+valor_mide es 0
+fin_entidad es 0
+cupo_traido es CUPO_PAGINA
+hay_pagina es falso
+cuerpo_desde es 0
+cuerpo_hasta es 0
+cuerpo_html es falso
+cuantas_atras es 0
+bajando_foto es falso
+como_acaba es 0
+donde_lienzo es 0
+sitio_guardados es 0
+tesela_libre es 1
+vuelta_lienzo es 0
+
+E_DESDE es 1
+E_HASTA es 2
+E_URL es 3
+E_MIDE es 4
+E_FOTO es 5
+E_ENVUELVE es 6
+E_TESELA es 7
+E_FORMA es 8
+NO_ES_WEB es 0 menos 1
+NO_ME_CABE es 0 menos 2
 cifrada es falso
 con_ip es falso
 por_tor es falso
@@ -100,6 +179,118 @@ falta_hueco es falso
 tinta es GRIS
 arriba es 0
 en_portada es falso
+
+FOTO_ROTA es 0 menos 1
+FOTO_WEBP es 0 menos 2
+FOTO_SVG es 0 menos 3
+FOTO_OTRA es 0 menos 4
+FOTO_GRANDE es 0 menos 5
+FOTO_RARA es 0 menos 6
+FOTO_AVIF es 0 menos 7
+FOTO_A_MEDIAS es 1
+TESELA_ANCHO es 12
+TESELA_ALTO es 24
+PUNTOS_TESELA es 288
+TOPE_LADO es 16384
+FONDO_FOTO es 856343
+foto es 0
+foto_mide es 0
+lienzo_foto es 0
+taller_foto es 0
+sumas_foto es 0
+veces_foto es 0
+donde_x es 0
+fila_foto es 0
+potencias_foto es 0
+ancho_real es 0
+alto_real es 0
+trae_ancho es 0
+trae_alto es 0
+sale_ancho es 0
+sale_alto es 0
+teselas_ancho es 0
+teselas_alto es 0
+primera_tesela es 0
+fila_en_curso es 0
+filas_puestas es 0
+va_en_ycc es falso
+paleta_foto es 0
+cruda_foto es 0
+de_arriba es 0
+png_bits es 0
+png_clase es 0
+png_por_punto es 0
+png_salto es 0
+png_mide es 0
+png_va es 0
+png_fila es 0
+png_pasada es 0
+png_ancho es 0
+png_alto es 0
+png_cruzado es falso
+png_clara es 0 menos 1
+png_faltan es 0
+gif_paleta es 0
+gif_fondo es 0
+gif_x es 0
+gif_y es 0
+gif_ancho es 0
+gif_alto es 0
+gif_salta_x es 0
+gif_salta_y es 0
+gif_pasada es 0
+gif_cruzado es falso
+gif_entera es falso
+gif_clara es 0 menos 1
+gif_colores es 0
+jpeg_en es 0
+jpeg_medidas es 0
+jpeg_arboles es 0
+jpeg_de es 0
+jpeg_bloque es 0
+jpeg_medio es 0
+jpeg_curva es 0
+jpeg_planos es 0
+jpeg_guardados es 0
+jpeg_guardados_mide es 0
+jpeg_bolsa es 0
+jpeg_hay es 0
+jpeg_componentes es 0
+jpeg_h es 1
+jpeg_v es 1
+jpeg_mcus_x es 0
+jpeg_mcus_y es 0
+jpeg_reinicio es 0
+jpeg_progresivo es falso
+jpeg_se_guarda es falso
+jpeg_solo_medias es falso
+jpeg_por_bloque es 64
+jpeg_lado es 8
+jpeg_en_ycc es verdadero
+jpeg_fin_bloques es 0
+jpeg_desde_k es 0
+jpeg_hasta_k es 63
+jpeg_alto_bit es 0
+jpeg_bajo_bit es 1
+jpeg_inventados es 0
+jpeg_ultimo es 0
+jpeg_ceros es 0
+jpeg_zigzag es 0
+jpeg_filas_vistas es falso
+TOPE_PLANO es 131072
+SESGO es 1048704
+C_CLASE es 0
+C_H es 1
+C_V es 2
+C_MEDIDA es 3
+C_LUZ es 4
+C_DETALLE es 5
+C_ANTES es 6
+C_ANCHO es 7
+C_BLOQUES_X es 8
+C_BLOQUES_Y es 9
+C_GUARDADO es 10
+C_ALTO es 11
 
 funcion pon con renglon y columna y color y letra
     llama_al_sistema con PON_CASILLA y renglon por 256 mas columna y color por 256 mas letra
@@ -133,50 +324,91 @@ funcion en_437 con punto
         devuelve 173
     si no si punto es 201
         devuelve 144
-    si no si punto es 193
-        devuelve 65
-    si no si punto es 205
-        devuelve 73
-    si no si punto es 211
-        devuelve 79
-    si no si punto es 218
-        devuelve 85
     si no si punto es 231
         devuelve 135
-    si no si punto es 224
-        devuelve 97
-    si no si punto es 232
-        devuelve 101
-    si no si punto es 242
-        devuelve 111
-    si no si punto es 226
-        devuelve 97
-    si no si punto es 234
-        devuelve 101
-    si no si punto es 228
-        devuelve 97
-    si no si punto es 246
-        devuelve 111
+    si no si punto es 170
+        devuelve 166
+    si no si punto es 176 o punto es 186
+        devuelve 167
     si no si punto es 171
         devuelve 174
     si no si punto es 187
         devuelve 175
-    si no si punto es 176
-        devuelve 111
-    si no si punto es 183
+    si no si punto es mayor o igual que 192 y punto es menor que 256
+        devuelve elemento punto menos 191 de "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty"
+    si no si punto es mayor o igual que 256 y punto es menor que 384
+        devuelve elemento punto menos 255 de "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIiIiJjKkkLlLlLlLlLlNnNnNnnNnOoOoOoOoRrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs"
+    si no si punto es 183 o punto es 8226 o punto es 8722 o punto es 9679 o punto es 9642 o (punto es mayor o igual que 8208 y punto es menor o igual que 8213)
         devuelve 45
-    si no si punto es 160
+    si no si punto es 160 o (punto es mayor o igual que 8192 y punto es menor o igual que 8202) o punto es 8239 o punto es 12288
         devuelve 32
-    si no si punto es 8216 o punto es 8217
+    si no si punto es 180 o punto es 8216 o punto es 8217 o punto es 8242
         devuelve 39
-    si no si punto es 8220 o punto es 8221
+    si no si punto es 8218
+        devuelve 44
+    si no si punto es 8220 o punto es 8221 o punto es 8222 o punto es 8243
         devuelve 34
-    si no si punto es 8211 o punto es 8212
-        devuelve 45
-    si no si punto es 8226
-        devuelve 45
+    si no si punto es 8249
+        devuelve 60
+    si no si punto es 8250 o punto es 9656 o punto es 9654 o punto es 9658
+        devuelve 62
+    si no si punto es 178 o punto es 179
+        devuelve punto menos 128
+    si no si punto es 185
+        devuelve 49
+    si no si punto es 181
+        devuelve 117
+    si no si punto es 215
+        devuelve 120
     fin
     devuelve 63
+fin
+
+funcion en_letras con punto
+    si punto es 8230
+        devuelve "..."
+    si no si punto es 169
+        devuelve "(c)"
+    si no si punto es 174
+        devuelve "(r)"
+    si no si punto es 8482
+        devuelve "(tm)"
+    si no si punto es 8364
+        devuelve "EUR"
+    si no si punto es 163
+        devuelve "GBP"
+    si no si punto es 8592
+        devuelve "<-"
+    si no si punto es 8594 o punto es 10132
+        devuelve "->"
+    si no si punto es 177
+        devuelve "+-"
+    si no si punto es 188
+        devuelve "1/4"
+    si no si punto es 189
+        devuelve "1/2"
+    si no si punto es 190
+        devuelve "3/4"
+    si no si punto es 223
+        devuelve "ss"
+    si no si punto es 230
+        devuelve "ae"
+    si no si punto es 198
+        devuelve "AE"
+    si no si punto es 339
+        devuelve "oe"
+    si no si punto es 338
+        devuelve "OE"
+    si no si punto es 8804
+        devuelve "<="
+    si no si punto es 8805
+        devuelve ">="
+    fin
+    devuelve ""
+fin
+
+funcion no_se_ve con punto
+    devuelve punto es 173 o (punto es mayor o igual que 8203 y punto es menor o igual que 8207) o punto es 8288 o punto es 65279 o punto es 65039 o punto es mayor o igual que 126976
 fin
 
 funcion texto_en con renglon y columna y texto y color
@@ -223,50 +455,219 @@ funcion numero_en con renglon y columna y n y color
     devuelve columna
 fin
 
-funcion pinta_la_direccion
-    limpia_renglon con 1
-    c es 2
-    si no (empieza_por con direccion y 1 y largo_direccion y "https://")
-        c es texto_en con 1 y 2 y "http://" y GRIS_OSCURO
-    fin
-    desde es 1
-    si largo_direccion es mayor que 48
-        desde es largo_direccion menos 47
-    fin
+funcion pon_letras_de_arriba con c y desde y hasta
     i es desde
-    mientras i es menor o igual que largo_direccion
+    mientras i es menor o igual que hasta
         pon con 1 y c y BLANCO y (elemento i de direccion)
         c es c mas 1
         i es i mas 1
+    fin
+    devuelve c
+fin
+
+funcion pinta_la_direccion
+    limpia_renglon con 1
+    c es 2
+    empieza es 1
+    si empieza_por con direccion y 1 y largo_direccion y "https://"
+        c es pon_letras_de_arriba con c y 1 y 8
+        empieza es 9
+    si no
+        c es texto_en con 1 y 2 y "http://" y GRIS_OSCURO
+    fin
+    cabida es COLUMNAS menos c
+    acaba es fin_de_casa con direccion y largo_direccion
+    si largo_direccion menos empieza es mayor o igual que cabida
+        si acaba menos empieza es mayor que cabida menos 16
+            c es texto_en con 1 y c y ".." y GRIS_OSCURO
+            empieza es acaba menos cabida mas 18
+            si acaba es largo_direccion
+                empieza es acaba menos cabida mas 3
+            fin
+        fin
+        c es pon_letras_de_arriba con c y empieza y acaba
+        si acaba es menor que largo_direccion
+            c es texto_en con 1 y c y ".." y GRIS_OSCURO
+            empieza es largo_direccion menos COLUMNAS mas c mas 1
+            si empieza es menor o igual que acaba
+                empieza es acaba mas 1
+            fin
+            c es pon_letras_de_arriba con c y empieza y largo_direccion
+        fin
+    si no
+        c es pon_letras_de_arriba con c y empieza y largo_direccion
     fin
     pon con 1 y c y CIAN_CLARO y 95
 fin
 
 funcion pinta_la_pagina
+    marca_desde es 0
+    marca_hasta es 0 menos 1
+    si elegido no es igual a 0
+        marca_desde es de_enlace con elegido y E_DESDE
+        marca_hasta es de_enlace con elegido y E_HASTA
+    fin
     i es 0
     mientras i es menor que A_LA_VISTA
         linea es arriba mas i
         base es linea por CABEN
+        hay_linea es linea es menor que lineas
+        teselas es 0
+        si hay_linea
+            teselas es elemento linea mas 1 de ancho_de_linea
+        fin
         para cada c desde 1 hasta CABEN
-            si linea es menor que lineas y (elemento base mas c de folio) no es igual a 0
-                pon con PRIMERO mas i y c mas 1 y (elemento base mas c de tintas) y (elemento base mas c de folio)
-            si no
-                pon con PRIMERO mas i y c mas 1 y GRIS y 32
+            letra es 32
+            color es GRIS
+            tesela es 0
+            si c es menor o igual que teselas
+                tesela es (elemento linea mas 1 de tesela_de_linea) mas c menos 1
+            si no si hay_linea y (elemento base mas c de folio) no es igual a 0
+                letra es elemento base mas c de folio
+                color es elemento base mas c de tintas
+                si base mas c es mayor o igual que marca_desde y base mas c es menor o igual que marca_hasta
+                    color es AL_REVES mas color
+                fin
+            fin
+            si tesela es 0 o (elemento i por CABEN mas c de puestas) no es igual a tesela
+                pon con PRIMERO mas i y c mas 1 y color y letra
+                elemento i por CABEN mas c de puestas es tesela
+                si tesela no es igual a 0
+                    llama_al_sistema con PON_TESELA y (PRIMERO mas i) por 256 mas c mas 1 y tesela
+                fin
             fin
         fin
         i es i mas 1
     fin
+    pinta_el_pie
+fin
+
+funcion pinta_el_pie
     limpia_renglon con RENGLONES
+    si elegido no es igual a 0
+        di_a_donde_va con elegido
+        devuelve nada
+    fin
     si lineas es mayor que A_LA_VISTA
         ultima es arriba mas A_LA_VISTA
         si ultima es mayor que lineas
             ultima es lineas
         fin
-        c es texto_en con RENGLONES y 2 y "Flechas para bajar y subir. Línea " y GRIS_OSCURO
+        c es texto_en con RENGLONES y 2 y "Línea " y GRIS_OSCURO
         c es numero_en con RENGLONES y c y ultima y GRIS_OSCURO
         c es texto_en con RENGLONES y c y " de " y GRIS_OSCURO
-        numero_en con RENGLONES y c y lineas y GRIS_OSCURO
+        c es numero_en con RENGLONES y c y lineas y GRIS_OSCURO
+        si cuantos_enlaces es mayor que 0
+            texto_en con RENGLONES y c y ". Tabulador: enlaces" y GRIS_OSCURO
+        si no
+            texto_en con RENGLONES y c y ". Flechas: bajar y subir" y GRIS_OSCURO
+        fin
+    si no si cuantos_enlaces es mayor que 0
+        texto_en con RENGLONES y 2 y "Tabulador: ir a los enlaces" y GRIS_OSCURO
     fin
+fin
+
+funcion di_a_donde_va con cual
+    hecho es a_donde_va con cual
+    si (de_enlace con cual y E_FOTO) es 1
+        si (de_enlace con cual y E_TESELA) no es igual a 0
+            envuelve es de_enlace con cual y E_ENVUELVE
+            si envuelve es 0
+                texto_en con RENGLONES y 2 y "Una imagen, y no lleva a ningún sitio." y GRIS_OSCURO
+            si no
+                di_a_donde_va con envuelve
+            fin
+        si no si hecho es menor que 0
+            texto_en con RENGLONES y 2 y "Esa imagen no viene de una web." y AMARILLO
+        si no
+            pinta_el_destino con (texto_en con RENGLONES y 2 y "Intro la trae de " y ROSA) y verdadero
+        fin
+    si no si hecho es NO_ES_WEB
+        c es texto_en con RENGLONES y 2 y "No es una web: " y AMARILLO
+        i es 1
+        mientras i es menor o igual que largo_cruda y c es menor que COLUMNAS
+            pon con RENGLONES y c y GRIS y (elemento i de cruda)
+            c es c mas 1
+            i es i mas 1
+        fin
+    si no si hecho es NO_ME_CABE
+        texto_en con RENGLONES y 2 y "Esa dirección es tan larga que no me cabe." y AMARILLO
+    si no si largo_ancla no es igual a 0 y (es_la_misma con destino y largo_destino y pagina y largo_pagina)
+        texto_en con RENGLONES y 2 y "Intro: a otro sitio de esta página" y CIAN_CLARO
+    si no
+        pinta_el_destino con 2 y falso
+    fin
+fin
+
+funcion pinta_el_destino con c y solo_quien
+    empieza es 1
+    si empieza_por con destino y 1 y largo_destino y "https://"
+        empieza es 9
+    fin
+    acaba es fin_de_casa con destino y largo_destino
+    si no solo_quien
+        si empieza es 1
+            c es texto_en con RENGLONES y c y "http://" y CIAN_CLARO
+        si no
+            c es texto_en con RENGLONES y c y "https://" y CIAN_CLARO
+        fin
+    fin
+    cabida es COLUMNAS menos c
+    hasta es largo_destino
+    si solo_quien
+        hasta es acaba
+    fin
+    si acaba menos empieza mas 1 es mayor que cabida
+        c es texto_en con RENGLONES y c y ".." y CIAN_CLARO
+        empieza es acaba menos cabida mas 3
+        hasta es acaba
+    fin
+    sobra es hasta menos empieza mas 1 es mayor que cabida
+    si sobra
+        hasta es empieza mas cabida menos 3
+    fin
+    i es empieza
+    mientras i es menor o igual que hasta
+        color es CIAN_CLARO
+        si i es menor o igual que acaba
+            color es BLANCO
+        fin
+        pon con RENGLONES y c y color y (elemento i de destino)
+        c es c mas 1
+        i es i mas 1
+    fin
+    si sobra
+        texto_en con RENGLONES y c y ".." y CIAN_CLARO
+    fin
+fin
+
+funcion de_enlace con n y que
+    devuelve elemento (n menos 1) por 8 mas que de enlaces
+fin
+
+funcion en_enlace con n y que y valor
+    elemento (n menos 1) por 8 mas que de enlaces es valor
+fin
+
+funcion es_la_misma con una y mide y otra y otra_mide
+    si mide no es igual a otra_mide
+        devuelve falso
+    fin
+    i es 1
+    mientras i es menor o igual que mide
+        si (elemento i de una) no es igual a (elemento i de otra)
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion copia_letras con hacia y desde y mide
+    si mide es mayor que 0
+        copia_region con hacia y 1 y desde y 1 y mide
+    fin
+    devuelve mide
 fin
 
 funcion mete con valor
@@ -315,6 +716,271 @@ funcion quita_del_principio con cuantas
         i es i mas 1
     fin
     largo_direccion es largo_direccion menos cuantas
+fin
+
+funcion quita_el_ancla
+    comparte largo_direccion y largo_ancla
+    i es 1
+    mientras i es menor o igual que largo_direccion y (elemento i de direccion) no es igual a 35
+        i es i mas 1
+    fin
+    si i es menor o igual que largo_direccion
+        largo_ancla es 0
+        j es i mas 1
+        mientras j es menor o igual que largo_direccion y largo_ancla es menor que CUPO_ANCLA
+            largo_ancla es largo_ancla mas 1
+            elemento largo_ancla de ancla es elemento j de direccion
+            j es j mas 1
+        fin
+        largo_direccion es i menos 1
+    fin
+fin
+
+funcion en_cruda con letra
+    comparte largo_cruda y desborda
+    si largo_cruda es CUPO_DIRECCION
+        desborda es verdadero
+        devuelve nada
+    fin
+    largo_cruda es largo_cruda mas 1
+    elemento largo_cruda de cruda es letra
+fin
+
+funcion en_cien con byte
+    en_cruda con 37
+    en_cruda con (elemento (cociente con byte y 16) mas 1 de "0123456789ABCDEF")
+    en_cruda con (elemento byte resto 16 mas 1 de "0123456789ABCDEF")
+fin
+
+funcion mete_en_cruda con punto
+    si punto es 92
+        en_cruda con 47
+    si no si punto es 32 o punto es 34 o punto es 60 o punto es 62 o punto es 94 o punto es 96 o (punto es mayor o igual que 123 y punto es menor o igual que 125)
+        en_cien con punto
+    si no si punto es mayor que 32 y punto es menor que 127
+        en_cruda con punto
+    si no si punto es mayor o igual que 128 y punto es menor que 2048
+        en_cien con 192 mas cociente con punto y 64
+        en_cien con 128 mas punto resto 64
+    si no si punto es mayor o igual que 2048 y punto es menor que 65536
+        en_cien con 224 mas cociente con punto y 4096
+        en_cien con 128 mas (cociente con punto y 64) resto 64
+        en_cien con 128 mas punto resto 64
+    fin
+fin
+
+funcion lee_cruda con i y mide y de_html
+    comparte largo_cruda y largo_ancla y desborda
+    largo_cruda es 0
+    largo_ancla es 0
+    desborda es falso
+    hasta es i mas mide menos 1
+    mientras i es menor o igual que hasta y (elemento i de traido) es menor o igual que 32
+        i es i mas 1
+    fin
+    mientras i es menor o igual que hasta y (elemento hasta de traido) es menor o igual que 32
+        hasta es hasta menos 1
+    fin
+    en_ancla es falso
+    mientras i es menor o igual que hasta
+        letra es elemento i de traido
+        punto es letra
+        sigue es i mas 1
+        si letra es 38 y de_html
+            otro es lee_entidad con i y hasta
+            si otro es mayor o igual que 0
+                punto es otro
+                sigue es fin_entidad mas 1
+            fin
+        fin
+        si en_ancla
+            si largo_ancla es menor que CUPO_ANCLA
+                largo_ancla es largo_ancla mas 1
+                elemento largo_ancla de ancla es punto resto 256
+            fin
+        si no si letra es 35
+            en_ancla es verdadero
+        si no si letra es mayor o igual que 128
+            en_cien con letra
+        si no
+            mete_en_cruda con punto
+        fin
+        i es sigue
+    fin
+    si en_ancla y largo_ancla es 0
+        largo_ancla es 1
+        elemento 1 de ancla es 35
+    fin
+fin
+
+funcion esquema_de_cruda
+    si empieza_por con cruda y 1 y largo_cruda y "http://"
+        devuelve 1
+    si no si empieza_por con cruda y 1 y largo_cruda y "https://"
+        devuelve 2
+    fin
+    i es 1
+    mientras i es menor o igual que largo_cruda
+        letra es elemento i de cruda
+        si letra es 58
+            devuelve 3
+        fin
+        si letra es 47 o letra es 63
+            devuelve 0
+        fin
+        i es i mas 1
+    fin
+    devuelve 0
+fin
+
+funcion fin_de_casa con letras y mide
+    i es 1
+    si empieza_por con letras y 1 y mide y "https://"
+        i es 9
+    fin
+    mientras i es menor o igual que mide y (elemento i de letras) no es igual a 47 y (elemento i de letras) no es igual a 63
+        i es i mas 1
+    fin
+    devuelve i menos 1
+fin
+
+funcion apunta_en_destino con letra
+    comparte largo_destino y desborda
+    si largo_destino es CUPO_DIRECCION
+        desborda es verdadero
+        devuelve nada
+    fin
+    largo_destino es largo_destino mas 1
+    elemento largo_destino de destino es letra
+fin
+
+funcion apunta_trozo con letras y desde y hasta
+    i es desde
+    mientras i es menor o igual que hasta
+        apunta_en_destino con (elemento i de letras)
+        i es i mas 1
+    fin
+fin
+
+funcion apunta_con_barra con letras y desde y hasta
+    si desde es mayor que hasta
+        apunta_en_destino con 47
+    si no si (elemento desde de letras) es 63
+        apunta_en_destino con 47
+    fin
+    apunta_trozo con letras y desde y hasta
+fin
+
+funcion arregla_el_camino con desde
+    comparte largo_destino
+    fin_camino es desde
+    mientras fin_camino es menor o igual que largo_destino y (elemento fin_camino de destino) no es igual a 63
+        fin_camino es fin_camino mas 1
+    fin
+    puesto es desde menos 1
+    i es desde
+    mientras i es menor que fin_camino
+        j es i mas 1
+        mientras j es menor que fin_camino y (elemento j de destino) no es igual a 47
+            j es j mas 1
+        fin
+        n es j menos i menos 1
+        es_punto es n es 1 y (elemento i mas 1 de destino) es 46
+        si n es 2
+            si (elemento i mas 1 de destino) es 46 y (elemento i mas 2 de destino) es 46
+                es_punto es verdadero
+                mientras puesto es mayor o igual que desde y (elemento puesto de destino) no es igual a 47
+                    puesto es puesto menos 1
+                fin
+                si puesto es mayor o igual que desde
+                    puesto es puesto menos 1
+                fin
+            fin
+        fin
+        si es_punto
+            si j es fin_camino
+                puesto es puesto mas 1
+                elemento puesto de destino es 47
+            fin
+        si no
+            mientras i es menor que j
+                puesto es puesto mas 1
+                elemento puesto de destino es elemento i de destino
+                i es i mas 1
+            fin
+        fin
+        i es j
+    fin
+    mientras i es menor o igual que largo_destino
+        puesto es puesto mas 1
+        elemento puesto de destino es elemento i de destino
+        i es i mas 1
+    fin
+    largo_destino es puesto
+fin
+
+funcion resuelve con donde y mide y de_html
+    comparte largo_destino
+    lee_cruda con donde y mide y de_html
+    largo_destino es 0
+    clase es esquema_de_cruda
+    si clase es 3
+        devuelve NO_ES_WEB
+    fin
+    casa_raiz es fin_de_casa con raiz y largo_raiz
+    fin_raiz es casa_raiz mas 1
+    mientras fin_raiz es menor o igual que largo_raiz y (elemento fin_raiz de raiz) no es igual a 63
+        fin_raiz es fin_raiz mas 1
+    fin
+    si clase es 1
+        apunta_trozo con cruda y 8 y largo_cruda
+    si no si clase es 2
+        apunta_trozo con "https://" y 1 y 8
+        apunta_trozo con cruda y 9 y largo_cruda
+    si no si empieza_por con cruda y 1 y largo_cruda y "//"
+        si empieza_por con raiz y 1 y largo_raiz y "https://"
+            apunta_trozo con raiz y 1 y 8
+        fin
+        apunta_trozo con cruda y 3 y largo_cruda
+    si no
+        apunta_trozo con raiz y 1 y casa_raiz
+        si largo_cruda es 0
+            apunta_trozo con raiz y casa_raiz mas 1 y largo_raiz
+        si no si (elemento 1 de cruda) es 47
+            apunta_trozo con cruda y 1 y largo_cruda
+        si no si (elemento 1 de cruda) es 63
+            apunta_con_barra con raiz y casa_raiz mas 1 y fin_raiz menos 1
+            apunta_trozo con cruda y 1 y largo_cruda
+        si no
+            barra es fin_raiz menos 1
+            mientras barra es mayor que casa_raiz y (elemento barra de raiz) no es igual a 47
+                barra es barra menos 1
+            fin
+            apunta_con_barra con raiz y casa_raiz mas 1 y barra
+            apunta_trozo con cruda y 1 y largo_cruda
+        fin
+    fin
+    si desborda
+        devuelve NO_ME_CABE
+    fin
+    casa_suya es fin_de_casa con destino y largo_destino
+    si casa_suya es menor que largo_destino
+        si (elemento casa_suya mas 1 de destino) es 63
+            copia_region con aparte y 1 y destino y 1 y largo_destino
+            mide es largo_destino
+            largo_destino es casa_suya
+            apunta_con_barra con aparte y casa_suya mas 1 y mide
+        fin
+        arregla_el_camino con casa_suya mas 1
+    fin
+    si desborda
+        devuelve NO_ME_CABE
+    fin
+    devuelve 0
+fin
+
+funcion a_donde_va con cual
+    devuelve resuelve con (de_enlace con cual y E_URL) y (de_enlace con cual y E_MIDE) y verdadero
 fin
 
 funcion parte_la_direccion
@@ -496,9 +1162,17 @@ funcion linea_nueva
     comparte lineas y van_en_linea y falta_hueco
     si lineas es menor que CUPO_LINEAS menos 1
         lineas es lineas mas 1
+        elemento lineas mas 1 de ancho_de_linea es 0
     fin
     van_en_linea es 0
     falta_hueco es falso
+fin
+
+funcion apunta_casillas con cual y desde y hasta
+    si (de_enlace con cual y E_DESDE) es 0
+        en_enlace con cual y E_DESDE y desde
+    fin
+    en_enlace con cual y E_HASTA y hasta
 fin
 
 funcion suelta_la_palabra
@@ -518,12 +1192,19 @@ funcion suelta_la_palabra
     si va_hueco es 1
         van_en_linea es van_en_linea mas 1
         elemento base mas van_en_linea de folio es 32
-        elemento base mas van_en_linea de tintas es tinta
+        elemento base mas van_en_linea de tintas es elemento 1 de palabra_tinta
     fin
     para cada i desde 1 hasta van_en_palabra
         van_en_linea es van_en_linea mas 1
-        elemento base mas van_en_linea de folio es elemento i de palabra
-        elemento base mas van_en_linea de tintas es tinta
+        casilla es base mas van_en_linea
+        elemento casilla de folio es elemento i de palabra
+        elemento casilla de tintas es elemento i de palabra_tinta
+        si (elemento i de palabra_enlace) no es igual a 0
+            apunta_casillas con (elemento i de palabra_enlace) y casilla y casilla
+        fin
+        si (elemento i de palabra_foto) no es igual a 0
+            apunta_casillas con (elemento i de palabra_foto) y casilla y casilla
+        fin
     fin
     van_en_palabra es 0
     falta_hueco es falso
@@ -541,6 +1222,31 @@ funcion escribe_letra con letra
     fin
     van_en_palabra es van_en_palabra mas 1
     elemento van_en_palabra de palabra es letra
+    elemento van_en_palabra de palabra_tinta es tinta
+    elemento van_en_palabra de palabra_enlace es enlace_abierto
+    elemento van_en_palabra de palabra_foto es foto_abierta
+fin
+
+funcion escribe_texto con texto
+    para cada letra en texto
+        escribe_letra con letra
+    fin
+fin
+
+funcion escribe_punto con punto
+    si punto es menor que 128
+        escribe_letra con punto
+        devuelve nada
+    fin
+    si no_se_ve con punto
+        devuelve nada
+    fin
+    varias es en_letras con punto
+    si largo de varias es mayor que 0
+        escribe_texto con varias
+    si no
+        escribe_letra con (en_437 con punto)
+    fin
 fin
 
 funcion otro_parrafo con con_hueco
@@ -554,6 +1260,274 @@ funcion otro_parrafo con con_hueco
             linea_nueva
         fin
     fin
+fin
+
+funcion fin_de_marca con i y hasta
+    comilla es 0
+    antes es 0
+    j es i
+    mientras j es menor o igual que hasta y j es menor que i mas 8000
+        letra es elemento j de traido
+        si comilla no es igual a 0
+            si letra es comilla
+                comilla es 0
+            fin
+        si no si letra es 62
+            devuelve j
+        si no si (letra es 34 o letra es 39) y antes es 61
+            comilla es letra
+        fin
+        si letra es mayor que 32
+            antes es letra
+        fin
+        j es j mas 1
+    fin
+    j es i
+    mientras j es menor o igual que hasta y (elemento j de traido) no es igual a 62
+        j es j mas 1
+    fin
+    devuelve j
+fin
+
+funcion salta_blancos con i y hasta
+    mientras i es menor o igual que hasta y (elemento i de traido) es menor o igual que 32
+        i es i mas 1
+    fin
+    devuelve i
+fin
+
+funcion atributo con i y hasta y nombre
+    comparte valor_mide
+    valor_mide es 0
+    mientras i es menor o igual que hasta y (elemento i de traido) es mayor que 32 y (elemento i de traido) no es igual a 47
+        i es i mas 1
+    fin
+    mientras i es menor o igual que hasta
+        mientras i es menor o igual que hasta y ((elemento i de traido) es menor o igual que 32 o (elemento i de traido) es 47)
+            i es i mas 1
+        fin
+        empieza es i
+        mientras i es menor o igual que hasta y (elemento i de traido) es mayor que 32 y (elemento i de traido) no es igual a 61 y (elemento i de traido) no es igual a 47
+            i es i mas 1
+        fin
+        acierta es i menos empieza es largo de nombre y (empieza_por con traido y empieza y hasta y nombre)
+        i es salta_blancos con i y hasta
+        valor es 0
+        acaba es 0
+        si i es menor o igual que hasta y (elemento i de traido) es 61
+            i es salta_blancos con i mas 1 y hasta
+            valor es i
+            comilla es 0
+            si i es menor o igual que hasta
+                comilla es elemento i de traido
+            fin
+            si comilla es 34 o comilla es 39
+                valor es i mas 1
+                i es valor
+                mientras i es menor o igual que hasta y (elemento i de traido) no es igual a comilla
+                    i es i mas 1
+                fin
+                acaba es i
+                i es i mas 1
+            si no
+                mientras i es menor o igual que hasta y (elemento i de traido) es mayor que 32
+                    i es i mas 1
+                fin
+                acaba es i
+            fin
+        fin
+        si acierta y valor no es igual a 0
+            valor_mide es acaba menos valor
+            devuelve valor
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion otro_enlace con donde y mide y foto_o_no
+    comparte cuantos_enlaces
+    si cuantos_enlaces es CUPO_ENLACES
+        devuelve 0
+    fin
+    cuantos_enlaces es cuantos_enlaces mas 1
+    en_enlace con cuantos_enlaces y E_DESDE y 0
+    en_enlace con cuantos_enlaces y E_HASTA y 0
+    en_enlace con cuantos_enlaces y E_URL y donde
+    en_enlace con cuantos_enlaces y E_MIDE y mide
+    en_enlace con cuantos_enlaces y E_FOTO y foto_o_no
+    en_enlace con cuantos_enlaces y E_ENVUELVE y 0
+    devuelve cuantos_enlaces
+fin
+
+funcion cierra_el_enlace
+    comparte enlace_abierto y tinta
+    enlace_abierto es 0
+    tinta es tinta_base
+fin
+
+funcion abre_el_enlace con i y hasta
+    comparte enlace_abierto y tinta
+    cierra_el_enlace
+    donde es atributo con i y hasta y "href"
+    si donde es 0
+        devuelve nada
+    fin
+    enlace_abierto es otro_enlace con donde y valor_mide y 0
+    tinta es CIAN_CLARO
+fin
+
+funcion no_llega_a_dos con i y hasta y nombre
+    donde es atributo con i y hasta y nombre
+    si donde es 0 o valor_mide es 0
+        devuelve falso
+    fin
+    n es numero_leido con donde
+    devuelve n es menor que 2 y (elemento donde de traido) es mayor o igual que 48 y (elemento donde de traido) es menor o igual que 57 y (valor_mide es 1 o (elemento donde mas valor_mide menos 1 de traido) no es igual a 37)
+fin
+
+funcion de_donde_sale con i y hasta
+    comparte valor_mide
+    donde es atributo con i y hasta y "src"
+    si donde es 0 o valor_mide es 0 o (empieza_por con traido y donde y hasta y "data:")
+        donde es atributo con i y hasta y "data-src"
+    fin
+    si donde no es igual a 0 y valor_mide no es igual a 0
+        devuelve donde
+    fin
+    donde es atributo con i y hasta y "srcset"
+    si donde no es igual a 0
+        fin_srcset es donde mas valor_mide
+        donde es salta_blancos con donde y fin_srcset
+        j es donde
+        mientras j es menor que fin_srcset y (elemento j de traido) es mayor que 32
+            j es j mas 1
+        fin
+        valor_mide es j menos donde
+    fin
+    si valor_mide es 0
+        devuelve 0
+    fin
+    devuelve donde
+fin
+
+funcion escribe_el_nombre con i y acaba
+    sigue es verdadero
+    mientras sigue y acaba es mayor o igual que i
+        si (elemento acaba de traido) es menor o igual que 32
+            acaba es acaba menos 1
+        si no si acaba es mayor que i mas 4 y (empieza_por con traido y acaba menos 5 y acaba y "&#x20;")
+            acaba es acaba menos 6
+        si no
+            sigue es falso
+        fin
+    fin
+    si acaba es menor que i
+        devuelve nada
+    fin
+    escribe_texto con ": "
+    van es 0
+    mientras i es menor o igual que acaba
+        si van es mayor o igual que NOMBRE_LARGO y (van es mayor o igual que NOMBRE_LARGO mas 20 o (elemento i de traido) es 32 o (empieza_por con traido y i y acaba y "&#x20;"))
+            escribe_texto con ".."
+            devuelve nada
+        fin
+        i es lee_un_signo con i y acaba
+        van es van mas 1
+    fin
+fin
+
+funcion atiende_foto con i y hasta
+    comparte foto_abierta y tinta
+    si (no_llega_a_dos con i y hasta y "width") o (no_llega_a_dos con i y hasta y "height")
+        devuelve nada
+    fin
+    donde es de_donde_sale con i y hasta
+    si donde es 0
+        devuelve nada
+    fin
+    suelta_la_palabra
+    cual es otro_enlace con donde y valor_mide y 1
+    si cual es 0
+        devuelve nada
+    fin
+    en_enlace con cual y E_ENVUELVE y enlace_abierto
+    foto_abierta es cual
+    si (de_enlace con cual y E_TESELA) no es igual a 0
+        coloca_la_foto con cual y (de_enlace con cual y E_TESELA) y (de_enlace con cual y E_FORMA)
+    si no
+        escribe_letra con 32
+        tinta es ROSA
+        escribe_texto con "[Imagen"
+        donde es atributo con i y hasta y "alt"
+        si donde no es igual a 0 y valor_mide es mayor que 0
+            escribe_el_nombre con donde y donde mas valor_mide menos 1
+        fin
+        escribe_letra con 93
+        foto_abierta es 0
+        escribe_letra con 32
+        tinta es tinta_base
+        si enlace_abierto no es igual a 0
+            tinta es CIAN_CLARO
+        fin
+    fin
+    foto_abierta es 0
+fin
+
+funcion coloca_la_foto con cual y tesela y forma
+    ancho es cociente con forma y 256
+    si van_en_linea es mayor que 0
+        linea_nueva
+    fin
+    primera es lineas por CABEN mas 1
+    ultima es (lineas mas forma resto 256) por CABEN
+    apunta_casillas con cual y primera y ultima
+    si enlace_abierto no es igual a 0
+        apunta_casillas con enlace_abierto y primera y ultima
+    fin
+    repite forma resto 256 veces
+        elemento lineas por CABEN mas 1 de folio es 32
+        elemento lineas mas 1 de tesela_de_linea es tesela
+        elemento lineas mas 1 de ancho_de_linea es ancho
+        tesela es tesela mas ancho
+        linea_nueva
+    fin
+fin
+
+funcion mira_si_es_el_ancla con i y hasta
+    comparte linea_del_ancla
+    donde es atributo con i y hasta y "id"
+    si donde es 0
+        donde es atributo con i y hasta y "name"
+    fin
+    si donde es 0 o valor_mide no es igual a largo_ancla
+        devuelve nada
+    fin
+    para cada j desde 1 hasta largo_ancla
+        si (elemento donde mas j menos 1 de traido) no es igual a (elemento j de ancla)
+            devuelve nada
+        fin
+    fin
+    suelta_la_palabra
+    linea_del_ancla es lineas mas 1
+fin
+
+funcion apunta_la_raiz con i y hasta
+    comparte largo_raiz
+    donde es atributo con i y hasta y "href"
+    si donde es 0
+        devuelve nada
+    fin
+    quedaba es largo_ancla
+    copia_letras con guardada y ancla y largo_ancla
+    si (resuelve con donde y valor_mide y verdadero) es 0
+        largo_raiz es copia_letras con raiz y destino y largo_destino
+    fin
+    deja_el_ancla con quedaba
+fin
+
+funcion deja_el_ancla con mide
+    comparte largo_ancla
+    largo_ancla es copia_letras con ancla y guardada y mide
 fin
 
 funcion lee_etiqueta con i y hasta
@@ -604,23 +1578,28 @@ funcion busca con desde y hasta y texto
 fin
 
 funcion atiende_marca con i y hasta
-    comparte tinta
+    comparte tinta y tinta_base
     cierra es (elemento i de traido) es 47
     si cierra
         i es i mas 1
     fin
     lee_etiqueta con i y hasta
     si es_una_de con "a "
-        suelta_la_palabra
-        tinta es CIAN_CLARO
         si cierra
-            tinta es GRIS
+            cierra_el_enlace
+        si no
+            abre_el_enlace con i y hasta
         fin
+    si no si es_una_de con "img "
+        atiende_foto con i y hasta
     si no si es_una_de con "h1 h2 h3 h4 h5 h6 "
         otro_parrafo con verdadero
-        tinta es BLANCO
+        tinta_base es BLANCO
         si cierra
-            tinta es GRIS
+            tinta_base es GRIS
+        fin
+        si enlace_abierto es 0
+            tinta es tinta_base
         fin
     si no si es_una_de con "li dt "
         otro_parrafo con falso
@@ -634,43 +1613,111 @@ funcion atiende_marca con i y hasta
         otro_parrafo con falso
     si no si es_una_de con "td th "
         escribe_letra con 32
+    si no si es_una_de con "base "
+        apunta_la_raiz con i y hasta
+    fin
+    si largo_ancla es mayor que 0 y linea_del_ancla es 0 y no cierra
+        mira_si_es_el_ancla con i y hasta
     fin
 fin
 
-funcion entidad con i y hasta
+funcion numero_de_entidad con i y hasta
+    base es 10
+    si i es menor o igual que hasta y (minuscula con (elemento i de traido)) es 120
+        base es 16
+        i es i mas 1
+    fin
+    si i es mayor que hasta
+        devuelve 0 menos 1
+    fin
+    n es 0
+    mientras i es menor o igual que hasta
+        cifra es minuscula con (elemento i de traido)
+        si cifra es mayor o igual que 48 y cifra es menor o igual que 57
+            cifra es cifra menos 48
+        si no si base es 16 y cifra es mayor o igual que 97 y cifra es menor o igual que 102
+            cifra es cifra menos 87
+        si no
+            devuelve 0 menos 1
+        fin
+        n es n por base mas cifra
+        si n es mayor que 1114111
+            devuelve 65533
+        fin
+        i es i mas 1
+    fin
+    si n es mayor o igual que 128 y n es menor que 160
+        devuelve de_windows con n
+    fin
+    si n es menor que 32
+        devuelve 32
+    fin
+    devuelve n
+fin
+
+funcion de_windows con n
+    si n es 128
+        devuelve 8364
+    si no si n es 133
+        devuelve 8230
+    si no si n es 145 o n es 146
+        devuelve 39
+    si no si n es 147 o n es 148
+        devuelve 34
+    si no si n es 149 o n es 150 o n es 151
+        devuelve 45
+    si no si n es 153
+        devuelve 8482
+    fin
+    devuelve 65533
+fin
+
+funcion entidad_con_nombre con i y mide
+    j es 1
+    mientras j es menor que largo de entidades
+        k es 0
+        mientras k es menor que mide y (elemento j mas k de entidades) es (elemento i mas k de traido)
+            k es k mas 1
+        fin
+        si k es mide y (elemento j mas k de entidades) es 32
+            n es 0
+            j es j mas k mas 1
+            mientras (elemento j de entidades) es mayor o igual que 48
+                n es n por 10 mas (elemento j de entidades) menos 48
+                j es j mas 1
+            fin
+            devuelve n
+        fin
+        mientras (elemento j de entidades) no es igual a 10
+            j es j mas 1
+        fin
+        j es j mas 1
+    fin
+    devuelve 0 menos 1
+fin
+
+funcion lee_entidad con i y hasta
+    comparte fin_entidad
     fin_entidad es i mas 1
     mientras fin_entidad es menor o igual que hasta y fin_entidad es menor que i mas 10 y (elemento fin_entidad de traido) no es igual a 59
         fin_entidad es fin_entidad mas 1
     fin
-    si fin_entidad es mayor que hasta o fin_entidad es i mas 10
+    si fin_entidad es mayor que hasta o fin_entidad es i mas 10 o fin_entidad es i mas 1
+        devuelve 0 menos 1
+    fin
+    si (elemento i mas 1 de traido) es 35
+        devuelve numero_de_entidad con i mas 2 y fin_entidad menos 1
+    fin
+    devuelve entidad_con_nombre con i mas 1 y fin_entidad menos i menos 1
+fin
+
+funcion entidad con i y hasta
+    punto es lee_entidad con i y hasta
+    si punto es menor que 0
         escribe_letra con 38
         devuelve i mas 1
     fin
-    i es i mas 1
-    si empieza_por con traido y i y hasta y "amp;"
-        escribe_letra con 38
-    si no si empieza_por con traido y i y hasta y "lt;"
-        escribe_letra con 60
-    si no si empieza_por con traido y i y hasta y "gt;"
-        escribe_letra con 62
-    si no si empieza_por con traido y i y hasta y "quot;"
-        escribe_letra con 34
-    si no si empieza_por con traido y i y hasta y "nbsp;"
-        escribe_letra con 32
-    si no si (elemento i de traido) es 35
-        n es 0
-        j es i mas 1
-        mientras j es menor que fin_entidad
-            cifra es elemento j de traido
-            si cifra es mayor o igual que 48 y cifra es menor o igual que 57
-                n es n por 10 mas cifra menos 48
-            fin
-            j es j mas 1
-        fin
-        escribe_letra con (en_437 con n)
-    si no
-        escribe_letra con 63
-    fin
+    escribe_punto con punto
     devuelve fin_entidad mas 1
 fin
 
@@ -684,53 +1731,101 @@ fin
 funcion letra_rara con i y hasta
     uno es elemento i de traido
     si uno es mayor o igual que 194 y uno es menor que 224 y (sigue_utf8 con i mas 1 y hasta)
-        escribe_letra con (en_437 con (uno menos 192) por 64 mas (elemento i mas 1 de traido) menos 128)
+        escribe_punto con (uno menos 192) por 64 mas (elemento i mas 1 de traido) menos 128
         devuelve i mas 2
     fin
     si uno es mayor o igual que 224 y uno es menor que 240 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta)
-        escribe_letra con (en_437 con (uno menos 224) por 4096 mas ((elemento i mas 1 de traido) menos 128) por 64 mas (elemento i mas 2 de traido) menos 128)
+        escribe_punto con (uno menos 224) por 4096 mas ((elemento i mas 1 de traido) menos 128) por 64 mas (elemento i mas 2 de traido) menos 128
         devuelve i mas 3
     fin
     si uno es mayor o igual que 240 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta) y (sigue_utf8 con i mas 3 y hasta)
-        escribe_letra con 63
+        escribe_punto con (uno menos 240) por 262144 mas ((elemento i mas 1 de traido) menos 128) por 4096
         devuelve i mas 4
     fin
-    escribe_letra con (en_437 con uno)
+    si uno es menor que 160
+        escribe_punto con (de_windows con uno)
+    si no
+        escribe_punto con uno
+    fin
     devuelve i mas 1
 fin
 
+funcion lee_un_signo con i y hasta
+    letra es elemento i de traido
+    si letra es 38
+        devuelve entidad con i y hasta
+    si no si letra es mayor o igual que 128
+        devuelve letra_rara con i y hasta
+    fin
+    escribe_letra con letra
+    devuelve i mas 1
+fin
+
+funcion salta_entera con i y hasta y nombre
+    si no (empieza_por con traido y i mas 1 y hasta y nombre)
+        devuelve 0
+    fin
+    detras es i mas 1 mas largo de nombre
+    si detras es menor o igual que hasta y (elemento detras de traido) es mayor que 62
+        devuelve 0
+    fin
+    fin_nombre es busca_cierre con detras y hasta y nombre
+    devuelve fin_nombre
+fin
+
+funcion busca_cierre con i y hasta y nombre
+    mientras i es menor que hasta
+        si (elemento i de traido) es 60 y (elemento i mas 1 de traido) es 47
+            si empieza_por con traido y i mas 2 y hasta y nombre
+                devuelve i
+            fin
+        fin
+        i es i mas 1
+    fin
+    devuelve hasta mas 1
+fin
+
 funcion compon con desde y hasta y es_html
-    comparte lineas y van_en_linea y van_en_palabra y falta_hueco y tinta y arriba
+    comparte cuerpo_desde y cuerpo_hasta y cuerpo_html y elegido y arriba
+    cuerpo_desde es desde
+    cuerpo_hasta es hasta
+    cuerpo_html es es_html
+    elegido es 0
+    arriba es 0
+    i es 1
+    mientras i es menor o igual que CUPO_ENLACES
+        en_enlace con i y E_TESELA y 0
+        i es i mas 1
+    fin
+    compon_otra_vez
+fin
+
+funcion compon_otra_vez
+    comparte lineas y van_en_linea y van_en_palabra y falta_hueco y tinta y tinta_base y cuantos_enlaces y enlace_abierto y foto_abierta y linea_del_ancla y largo_raiz
+    largo_raiz es copia_letras con raiz y pagina y largo_pagina
     i es 1
     mientras i es menor o igual que CUPO_LINEAS por CABEN
         elemento i de folio es 0
         i es i mas 1
     fin
     lineas es 0
+    elemento 1 de ancho_de_linea es 0
     van_en_linea es 0
     van_en_palabra es 0
     falta_hueco es falso
     tinta es GRIS
-    arriba es 0
-    i es desde
+    tinta_base es GRIS
+    cuantos_enlaces es 0
+    enlace_abierto es 0
+    foto_abierta es 0
+    linea_del_ancla es 0
+    i es cuerpo_desde
+    hasta es cuerpo_hasta
+    es_html es cuerpo_html
     mientras i es menor o igual que hasta
         letra es elemento i de traido
         si letra es 60 y es_html
-            si empieza_por con traido y i mas 1 y hasta y "script"
-                i es (busca con i y hasta y "</script") mas 1
-            si no si empieza_por con traido y i mas 1 y hasta y "style"
-                i es (busca con i y hasta y "</style") mas 1
-            si no si empieza_por con traido y i mas 1 y hasta y "title"
-                i es (busca con i y hasta y "</title") mas 1
-            si no si empieza_por con traido y i y hasta y "<!--"
-                i es (busca con i y hasta y "-->") mas 1
-            si no si i es menor que hasta
-                atiende_marca con i mas 1 y hasta
-            fin
-            mientras i es menor o igual que hasta y (elemento i de traido) no es igual a 62
-                i es i mas 1
-            fin
-            i es i mas 1
+            i es atiende_lo_que_abre con i y hasta
         si no si letra es 38 y es_html
             i es entidad con i y hasta
         si no si letra es mayor o igual que 128
@@ -745,9 +1840,40 @@ funcion compon con desde y hasta y es_html
         fin
     fin
     suelta_la_palabra
+    enlace_abierto es 0
     si van_en_linea es mayor que 0
         linea_nueva
     fin
+fin
+
+funcion atiende_lo_que_abre con i y hasta
+    si empieza_por con traido y i y hasta y "<!--"
+        devuelve (busca con i y hasta y "-->") mas 3
+    fin
+    salto es salta_entera con i y hasta y "script"
+    si salto es 0
+        salto es salta_entera con i y hasta y "style"
+    fin
+    si salto es 0
+        salto es salta_entera con i y hasta y "title"
+    fin
+    si salto es 0
+        salto es salta_entera con i y hasta y "svg"
+    fin
+    si salto no es igual a 0
+        devuelve (fin_de_marca con salto y hasta) mas 1
+    fin
+    si i es hasta
+        devuelve i mas 1
+    fin
+    letra es minuscula con (elemento i mas 1 de traido)
+    si no ((letra es mayor o igual que 97 y letra es menor o igual que 122) o letra es 47 o letra es 33 o letra es 63)
+        escribe_letra con 60
+        devuelve i mas 1
+    fin
+    acaba es fin_de_marca con i mas 1 y hasta
+    atiende_marca con i mas 1 y acaba menos 1
+    devuelve acaba mas 1
 fin
 
 funcion fin_de_cabecera
@@ -790,8 +1916,8 @@ funcion numero_leido con i
     n es 0
     mientras (elemento i de traido) es mayor o igual que 48 y (elemento i de traido) es menor o igual que 57
         n es n por 10 mas (elemento i de traido) menos 48
-        si n es mayor que CUPO_PAGINA
-            devuelve CUPO_PAGINA
+        si n es mayor que CUPO_FOTO
+            devuelve CUPO_FOTO
         fin
         i es i mas 1
     fin
@@ -868,7 +1994,7 @@ funcion saluda_cifrando con ip
         devuelve dados
     fin
     di con "Preparo las llaves..." y AMARILLO
-    nombre es region con grande mas CUPO_PAGINA mas 928099 mas servidor y servidor_mide
+    nombre es region con DONDE_DIRECCION menos 1 mas servidor y servidor_mide
     con_nombre es no con_ip
     mete_a_donde_va con ip
     detras es sitio
@@ -922,8 +2048,8 @@ fin
 
 funcion apunta_lo_traido con origen y desde y n
     comparte traidos
-    si n es mayor que CUPO_PAGINA menos traidos
-        n es CUPO_PAGINA menos traidos
+    si n es mayor que cupo_traido menos traidos
+        n es cupo_traido menos traidos
     fin
     si n es mayor que 0
         copia_region con traido y traidos mas 1 y origen y desde y n
@@ -1007,21 +2133,44 @@ funcion recibe_la_pagina
                 faltan es numero_leido con (busca_cabecera con cabecera y "content-length:")
             fin
         fin
-        si traidos es CUPO_PAGINA o (faltan es mayor o igual que 0 y traidos es mayor o igual que cabecera mas faltan)
+        si traidos es cupo_traido o (faltan es mayor o igual que 0 y traidos es mayor o igual que cabecera mas faltan)
             devuelve 0
         fin
     fin
 fin
 
-funcion muda_la_direccion con donde y hasta
+funcion pon_el_destino
     comparte largo_direccion
-    largo_direccion es 0
-    i es donde
-    mientras i es menor que hasta y (elemento i de traido) es mayor que 32 y (elemento i de traido) es menor que 127 y largo_direccion es menor que CUPO_DIRECCION
-        largo_direccion es largo_direccion mas 1
-        elemento largo_direccion de direccion es elemento i de traido
-        i es i mas 1
+    largo_direccion es copia_letras con direccion y destino y largo_destino
+fin
+
+funcion codigo_traido
+    si no (empieza_por con traido y 1 y traidos y "http/")
+        devuelve 0
     fin
+    devuelve numero_leido con 10
+fin
+
+funcion se_muda con cabecera
+    comparte largo_raiz
+    codigo es codigo_traido
+    a_donde es busca_cabecera con cabecera y "location:"
+    si codigo es menor que 300 o codigo es mayor o igual que 400 o a_donde es menor que 1
+        devuelve 0
+    fin
+    acaba es a_donde
+    mientras acaba es menor que cabecera y (elemento acaba de traido) es mayor o igual que 32
+        acaba es acaba mas 1
+    fin
+    largo_raiz es copia_letras con raiz y direccion y largo_direccion
+    si (resuelve con a_donde y acaba menos a_donde y falso) no es igual a 0
+        devuelve NO_ES_WEB
+    fin
+    acaba es fin_de_casa con destino y largo_destino
+    si acaba es (fin_de_casa con direccion y largo_direccion) y (es_la_misma con destino y acaba y direccion y acaba)
+        devuelve 1
+    fin
+    devuelve 2
 fin
 
 funcion di_quien_responde
@@ -1035,25 +2184,21 @@ funcion di_quien_responde
 fin
 
 funcion ensena_lo_traido con como_acabo
+    comparte largo_pagina y largo_direccion y hay_pagina
     cabecera es fin_de_cabecera
     si cabecera es 0 o no (empieza_por con traido y 1 y traidos y "http/")
         di con "Eso no es una página web." y ROJO_CLARO
         devuelve nada
     fin
-    codigo es numero_leido con 10
-    a_donde es busca_cabecera con cabecera y "location:"
-    si codigo es mayor o igual que 300 y codigo es menor que 400 y a_donde es mayor que 0
-        si empieza_por con traido y a_donde y cabecera y "https://"
-            muda_la_direccion con a_donde y cabecera
-            pinta_la_direccion
-            di con "Se ha mudado ahí, y va cifrada. Pulsa intro para ir." y AMARILLO
-        si no si empieza_por con traido y a_donde y cabecera y "http://"
-            muda_la_direccion con a_donde mas 7 y cabecera
-            pinta_la_direccion
-            di con "Se ha mudado ahí. Pulsa intro para ir." y AMARILLO
-        si no
-            di con "Se ha mudado, y no entiendo a dónde." y AMARILLO
-        fin
+    codigo es codigo_traido
+    mudada es se_muda con cabecera
+    va_cifrada es empieza_por con destino y 1 y largo_destino y "https://"
+    si mudada es NO_ES_WEB
+        di con "Se ha mudado, y no entiendo a dónde." y AMARILLO
+    si no si mudada es mayor que 0 y va_cifrada
+        di con "Se ha mudado ahí, y va cifrada. Pulsa intro para ir." y AMARILLO
+    si no si mudada es mayor que 0
+        di con "Se ha mudado ahí. Pulsa intro para ir." y AMARILLO
     si no
         color es VERDE_CLARO
         si codigo es mayor o igual que 400
@@ -1067,8 +2212,8 @@ funcion ensena_lo_traido con como_acabo
             texto_en con 2 y c y " bytes. Cortada al bloquear." y AMARILLO
         si no si como_acabo es menor que 0
             texto_en con 2 y c y " bytes, y se quedó a medias." y AMARILLO
-        si no si traidos es CUPO_PAGINA
-            texto_en con 2 y c y " bytes, y más no me caben." y AMARILLO
+        si no si traidos es cupo_traido
+            texto_en con 2 y c y " bytes, y más no me cabida." y AMARILLO
         si no
             si es_de_onion y no cifrada
                 texto_en con 2 y c y " bytes, por Tor y cifrada hasta él." y color
@@ -1090,23 +2235,49 @@ funcion ensena_lo_traido con como_acabo
     si no si por_tor
         texto_en con 3 y 2 y "Quien lleve el tercer repetidor ha podido leerla." y AMARILLO
     fin
+    largo_pagina es copia_letras con pagina y direccion y largo_direccion
+    hay_pagina es verdadero
     clase es busca_cabecera con cabecera y "content-type:"
     es_texto es clase es 0
     es_html es clase es 0
     si clase es mayor que 0
-        es_html es empieza_por con traido y clase y cabecera y "text/html"
+        es_html es (empieza_por con traido y clase y cabecera y "text/html") o (empieza_por con traido y clase y cabecera y "application/xhtml")
         es_texto es (empieza_por con traido y clase y cabecera y "text/") o (empieza_por con traido y clase y cabecera y "application/json")
+        si empieza_por con traido y clase y cabecera y "image/"
+            di con "Eso es una imagen suelta, y aún no las abro así." y AMARILLO
+        fin
     fin
     si es_html o es_texto
         compon con cabecera mas 1 y traidos y es_html
     si no
         compon con 1 y cabecera y falso
     fin
+    va_al_ancla
+    si mudada es mayor que 0
+        largo_direccion es copia_letras con direccion y destino y largo_destino
+        pinta_la_direccion
+    fin
     pinta_la_pagina
 fin
 
+funcion va_al_ancla
+    comparte arriba y largo_ancla
+    si linea_del_ancla es mayor que 0
+        arriba es linea_del_ancla menos 1
+        pon_arriba_en_su_sitio
+    fin
+    largo_ancla es 0
+fin
+
+funcion segunda con texto y color
+    si no bajando_foto
+        limpia_renglon con 3
+        texto_en con 3 y 2 y texto y color
+    fin
+fin
+
 funcion nada_pedido
-    texto_en con 3 y 2 y "No he pedido nada." y GRIS
+    segunda con "No he pedido nada." y GRIS
 fin
 
 funcion di_que_pasa_en_tor con motivo
@@ -1137,7 +2308,7 @@ funcion di_el_fallo con cual
         di con "No me dejas conectarme." y ROJO_CLARO
     si no si cual es SIN_TOR o cual es SOLO_POR_TOR
         di con "Tor no tiene circuito, y sin él no salgo." y ROJO_CLARO
-        texto_en con 3 y 2 y "Abre tor y pulsa intro ahí. No he pedido nada." y GRIS
+        segunda con "Abre tor y pulsa intro ahí. No he pedido nada." y GRIS
     si no si cual es menor que FALLO_DE_TOR y cual es mayor o igual que FALLO_DE_TOR menos TOPE_FALLO
         di_que_pasa_en_tor con FALLO_DE_TOR menos cual
     si no si cual es CORTADO
@@ -1173,7 +2344,7 @@ funcion di_el_fallo con cual
         nada_pedido
     si no si cual es RELOJ_ATRASADO
         di con "El reloj de este ordenador va atrasado, y así no puedo" y ROJO_CLARO
-        texto_en con 3 y 2 y "saber si un certificado vale. No he pedido nada." y ROJO_CLARO
+        segunda con "saber si un certificado vale. No he pedido nada." y ROJO_CLARO
     si no si cual es SIN_DESPEDIRSE
         di con "Ha cerrado la conexión sin mandar la página." y ROJO_CLARO
     si no
@@ -1183,8 +2354,12 @@ funcion di_el_fallo con cual
 fin
 
 funcion pon_la_portada
-    comparte lineas y en_portada
+    comparte lineas y en_portada y cuantos_enlaces y elegido y arriba
+    guarda_en_historia
     lineas es 0
+    cuantos_enlaces es 0
+    elegido es 0
+    arriba es 0
     limpia_renglon con 3
     pinta_la_pagina
     di con "Escribe una dirección, como info.cern.ch, y pulsa intro" y GRIS
@@ -1199,82 +2374,514 @@ funcion quita_la_portada
     fin
 fin
 
-funcion abre_la_escrita
-    comparte lineas y con_ip y por_tor
-    quita_la_portada
-    limpia_renglon con 3
-    si empieza_por con direccion y 1 y largo_direccion y "http://"
-        quita_del_principio con 7
-        pinta_la_direccion
-    fin
-    si no parte_la_direccion
-        di con "Esa dirección no la entiendo. Prueba: info.cern.ch" y ROJO_CLARO
+funcion guarda_en_historia
+    comparte cuantas_atras y hay_pagina
+    si no hay_pagina
         devuelve nada
     fin
-    lineas es 0
-    pinta_la_pagina
+    hay_pagina es falso
+    si cuantas_atras es CUPO_HISTORIA
+        copia_region con historia y 1 y historia y CUPO_DIRECCION mas 1 y (CUPO_HISTORIA menos 1) por CUPO_DIRECCION
+        para cada i desde 2 hasta CUPO_HISTORIA
+            elemento i menos 1 de historia_mide es elemento i de historia_mide
+            elemento i menos 1 de historia_arriba es elemento i de historia_arriba
+        fin
+        cuantas_atras es cuantas_atras menos 1
+    fin
+    copia_region con historia y cuantas_atras por CUPO_DIRECCION mas 1 y pagina y 1 y largo_pagina
+    cuantas_atras es cuantas_atras mas 1
+    elemento cuantas_atras de historia_mide es largo_pagina
+    elemento cuantas_atras de historia_arriba es arriba
+fin
+
+funcion vuelve_atras
+    comparte cuantas_atras y largo_direccion y hay_pagina y arriba y elegido y largo_ancla
+    si cuantas_atras es 0
+        si hay_pagina
+            di con "No hay ninguna página antes de esta." y GRIS
+        fin
+        devuelve nada
+    fin
+    mide es elemento cuantas_atras de historia_mide
+    copia_region con direccion y 1 y historia y (cuantas_atras menos 1) por CUPO_DIRECCION mas 1 y mide
+    largo_direccion es mide
+    estaba es elemento cuantas_atras de historia_arriba
+    cuantas_atras es cuantas_atras menos 1
+    largo_ancla es 0
+    si no hay_pagina o no (es_la_misma con direccion y largo_direccion y pagina y largo_pagina)
+        hay_pagina es falso
+        abre_la_escrita
+    si no
+        pinta_la_direccion
+    fin
+    si hay_pagina
+        elegido es 0
+        arriba es estaba
+        pon_arriba_en_su_sitio
+        pinta_la_pagina
+    fin
+fin
+
+funcion prepara_la_salida
+    comparte con_ip y por_tor
+    si no parte_la_direccion
+        di con "Esa dirección no la entiendo. Prueba: info.cern.ch" y ROJO_CLARO
+        devuelve 0 menos 1
+    fin
     salgo es llama_al_sistema con COMO_SALGO
     si salgo es 2
         di_el_fallo con SIN_TOR
-        devuelve nada
+        devuelve 0 menos 1
     fin
     por_tor es salgo es 1
     si es_de_onion y no por_tor
         di con "Los .onion solo existen dentro de Tor. Abre tor primero." y ROJO_CLARO
         nada_pedido
-        devuelve nada
+        devuelve 0 menos 1
     fin
     ip es ip_escrita
     con_ip es ip no es igual a 0
-    si ip es 0 y no por_tor
+    si por_tor
+        devuelve ip
+    fin
+    si ip es 0
         di con "Pregunto al DNS dónde está..." y AMARILLO
         ip es pregunta_al_dns
     fin
-    si ip es menor o igual que 0 y no por_tor
+    si ip es menor o igual que 0
         di_el_fallo con ip
-        devuelve nada
+        devuelve 0 menos 1
     fin
+    devuelve ip
+fin
+
+funcion otra_vez_merece con acabo y van
+    si no por_tor o traidos es mayor que 0
+        devuelve falso
+    fin
+    devuelve (acabo es FALLO_DE_TOR menos 1 y van es menor que 3) o (acabo es FALLO_DE_TOR menos 19 y van es menor que 2)
+fin
+
+funcion trae_insistiendo
+    comparte como_acaba
+    ip es prepara_la_salida
+    si ip es menor que 0
+        devuelve falso
+    fin
+    van es 1
     acabo es trae_la_pagina con ip
+    mientras otra_vez_merece con acabo y van
+        van es van mas 1
+        si es_de_onion
+            segunda con "Por ahí no he llegado. Lo intento por otro camino." y GRIS
+        si no
+            segunda con "Por ahí no se llega. Lo intento por otro camino." y GRIS
+        fin
+        acabo es trae_la_pagina con ip
+    fin
+    como_acaba es acabo
+    segunda con "" y GRIS
     si traidos es 0 o acabo es NO_CUADRA o acabo es MAL_DICHO
         si acabo es 0
             acabo es NADIE_CONTESTA
         fin
         di_el_fallo con acabo
-        devuelve nada
+        devuelve falso
     fin
-    ensena_lo_traido con acabo
+    devuelve verdadero
 fin
 
-funcion recorre con cuantas
+funcion abre_la_escrita
+    comparte lineas y cuantos_enlaces y elegido y arriba
+    quita_la_portada
+    limpia_renglon con 3
+    si empieza_por con direccion y 1 y largo_direccion y "http://"
+        quita_del_principio con 7
+    fin
+    quita_el_ancla
+    pinta_la_direccion
+    guarda_en_historia
+    lineas es 0
+    cuantos_enlaces es 0
+    elegido es 0
+    arriba es 0
+    pinta_la_pagina
+    saltos es 0
+    mientras saltos es menor o igual que TOPE_SALTOS
+        si no trae_insistiendo
+            devuelve nada
+        fin
+        si saltos es menor que TOPE_SALTOS y (se_muda con (fin_de_cabecera)) es 1
+            pon_el_destino
+            pinta_la_direccion
+        si no
+            ensena_lo_traido con como_acaba
+            devuelve nada
+        fin
+        saltos es saltos mas 1
+    fin
+fin
+
+funcion abre_el_elegido
+    comparte arriba y elegido
+    cual es elegido
+    si (de_enlace con cual y E_FOTO) es 1
+        si (de_enlace con cual y E_TESELA) es 0
+            trae_la_foto con cual
+            devuelve nada
+        fin
+        cual es de_enlace con cual y E_ENVUELVE
+        si cual es 0
+            devuelve nada
+        fin
+    fin
+    si (a_donde_va con cual) no es igual a 0
+        devuelve nada
+    fin
+    si largo_ancla no es igual a 0 y (es_la_misma con destino y largo_destino y pagina y largo_pagina)
+        va_a_otro_sitio
+        devuelve nada
+    fin
+    pon_el_destino
+    abre_la_escrita
+fin
+
+funcion va_a_otro_sitio
+    comparte elegido y hay_pagina y arriba
+    guarda_en_historia
+    hay_pagina es verdadero
+    elegido es 0
+    arriba es 0
+    si no (largo_ancla es 1 y (elemento 1 de ancla) es 35)
+        compon_otra_vez
+    fin
+    va_al_ancla
+    pinta_la_pagina
+fin
+
+funcion acaba_en con letras y mide y texto
+    fin_ruta es 1
+    mientras fin_ruta es menor o igual que mide y (elemento fin_ruta de letras) no es igual a 63
+        fin_ruta es fin_ruta mas 1
+    fin
+    desde es fin_ruta menos largo de texto
+    devuelve desde es mayor que 0 y (empieza_por con letras y desde y mide y texto)
+fin
+
+funcion di_que_foto con hecho
+    si hecho es FOTO_WEBP
+        di con "Esa imagen es WebP, y esas aún no las sé leer." y AMARILLO
+    si no si hecho es FOTO_SVG
+        di con "Esa imagen es un dibujo SVG, y esos aún no los sé leer." y AMARILLO
+    si no si hecho es FOTO_AVIF
+        di con "Esa imagen es AVIF, y esas aún no las sé leer." y AMARILLO
+    si no si hecho es FOTO_GRANDE
+        di con "Esa imagen es demasiado grande para mí." y AMARILLO
+    si no si hecho es FOTO_RARA
+        di con "Esa imagen está hecha de una forma que no sé leer." y AMARILLO
+    si no si hecho es FOTO_ROTA
+        di con "Esa imagen llega rota." y ROJO_CLARO
+    si no
+        di con "Lo que llega no es una imagen que yo conozca." y AMARILLO
+    fin
+fin
+
+funcion prepara_el_lienzo
+    comparte donde_lienzo y sitio_guardados
+    si donde_lienzo es mayor que 0
+        devuelve verdadero
+    fin
+    taller es llama_al_sistema con PIDE_MEMORIA y 2
+    si taller es menor que 0
+        devuelve falso
+    fin
+    sitio_guardados es UN_MEGA
+    si (llama_al_sistema con PIDE_MEMORIA y 3) es mayor que 0
+        sitio_guardados es sitio_guardados mas DOS_MEGAS
+        si (llama_al_sistema con PIDE_MEMORIA y 4) es mayor que 0
+            sitio_guardados es sitio_guardados mas DOS_MEGAS
+        fin
+    fin
+    dado es llama_al_sistema con PIDE_LIENZO
+    si dado es menor que 0
+        devuelve falso
+    fin
+    donde_lienzo es dado
+    devuelve verdadero
+fin
+
+funcion suelta_las_fotos
+    comparte tesela_libre y vuelta_lienzo
+    para cada i desde 1 hasta cuantos_enlaces
+        en_enlace con i y E_TESELA y 0
+    fin
+    tesela_libre es 1
+    vuelta_lienzo es (vuelta_lienzo mas 1) resto 32
+fin
+
+funcion usa_para_traer con foto_si
+    comparte traido y cupo_traido y bajando_foto
+    bajando_foto es foto_si
+    si foto_si
+        traido es bajada
+        cupo_traido es CUPO_FOTO
+    si no
+        traido es region con grande y CUPO_PAGINA
+        cupo_traido es CUPO_PAGINA
+    fin
+fin
+
+funcion baja_la_foto
+    saltos es 0
+    mientras saltos es menor o igual que TOPE_SALTOS
+        si no trae_insistiendo
+            devuelve 0
+        fin
+        cabecera es fin_de_cabecera
+        codigo es codigo_traido
+        si cabecera es 0 o codigo es 0
+            di con "Lo que llega no es una imagen." y ROJO_CLARO
+            devuelve 0
+        fin
+        si (se_muda con cabecera) es menor que 1
+            si codigo no es igual a 200
+                c es di con "Esa imagen no está: contesta " y ROJO_CLARO
+                numero_en con 2 y c y codigo y ROJO_CLARO
+                devuelve 0
+            fin
+            devuelve cabecera
+        fin
+        pon_el_destino
+        saltos es saltos mas 1
+    fin
+    di con "Esa imagen se muda sin parar. Lo dejo." y ROJO_CLARO
+    devuelve 0
+fin
+
+funcion trae_la_foto con cual
+    comparte largo_direccion y largo_raiz y tesela_libre y elegido
+    si (a_donde_va con cual) no es igual a 0
+        di con "Esa imagen no viene de una web." y AMARILLO
+        devuelve nada
+    fin
+    si acaba_en con destino y largo_destino y ".svg"
+        di_que_foto con FOTO_SVG
+        devuelve nada
+    si no si acaba_en con destino y largo_destino y ".webp"
+        di_que_foto con FOTO_WEBP
+        devuelve nada
+    si no si acaba_en con destino y largo_destino y ".avif"
+        di_que_foto con FOTO_AVIF
+        devuelve nada
+    fin
+    si no prepara_el_lienzo
+        di con "Aquí no tengo dónde pintar imágenes." y AMARILLO
+        devuelve nada
+    fin
+    mide es copia_letras con guardada y direccion y largo_direccion
+    pon_el_destino
+    usa_para_traer con verdadero
+    cabecera es baja_la_foto
+    hecho es FOTO_ROTA
+    bytes es traidos menos cabecera
+    si cabecera no es igual a 0
+        di con "La pinto..." y AMARILLO
+        si tesela_libre mas CABEN por MAS_ALTA es mayor que 1821
+            suelta_las_fotos
+        fin
+        prepara_fotos con mas_sitio mas cabecera y bytes y mas_sitio mas DOS_MEGAS y donde_lienzo y tesela_libre
+        prepara_jpeg con mas_sitio mas DOS_MEGAS mas UN_MEGA y cociente con sitio_guardados y 2
+        hecho es lee_foto con CABEN y MAS_ALTA
+    fin
+    usa_para_traer con falso
+    largo_direccion es copia_letras con direccion y guardada y mide
+    largo_raiz es copia_letras con raiz y pagina y largo_pagina
+    si cabecera no es igual a 0 y hecho es menor que 0
+        di_que_foto con hecho
+    fin
+    si cabecera es 0 o hecho es menor que 0
+        compon_otra_vez
+        pinta_la_pagina
+        devuelve nada
+    fin
+    en_enlace con cual y E_TESELA y vuelta_lienzo por 2048 mas tesela_libre
+    en_enlace con cual y E_FORMA y teselas_ancho por 256 mas teselas_alto
+    tesela_libre es tesela_libre mas teselas_ancho por teselas_alto
+    c es di con "Imagen de " y VERDE_CLARO
+    c es numero_en con 2 y c y ancho_real y VERDE_CLARO
+    c es texto_en con 2 y c y " por " y VERDE_CLARO
+    c es numero_en con 2 y c y alto_real y VERDE_CLARO
+    c es texto_en con 2 y c y ", " y VERDE_CLARO
+    c es numero_en con 2 y c y bytes y VERDE_CLARO
+    si hecho es FOTO_A_MEDIAS
+        texto_en con 2 y c y " bytes, y no ha llegado entera." y AMARILLO
+    si no
+        texto_en con 2 y c y " bytes." y VERDE_CLARO
+    fin
+    compon_otra_vez
+    que_se_vea con cual
+    pinta_la_pagina
+fin
+
+funcion linea_de con cual
+    devuelve cociente con (de_enlace con cual y E_DESDE) menos 1 y CABEN
+fin
+
+funcion se_puede_elegir con cual
+    si (de_enlace con cual y E_DESDE) es 0
+        devuelve falso
+    fin
+    devuelve no ((de_enlace con cual y E_FOTO) es 1 y (de_enlace con cual y E_TESELA) no es igual a 0)
+fin
+
+funcion esta_a_la_vista con cual
+    linea es linea_de con cual
+    devuelve linea es mayor o igual que arriba y linea es menor que arriba mas A_LA_VISTA
+fin
+
+funcion que_se_vea con cual
     comparte arriba
-    arriba es arriba mas cuantas
+    linea es linea_de con cual
+    acaba es cociente con (de_enlace con cual y E_HASTA) menos 1 y CABEN
+    si linea es menor que arriba o acaba es mayor o igual que arriba mas A_LA_VISTA
+        arriba es linea menos 1
+        si acaba menos linea es menor que A_LA_VISTA menos 4
+            arriba es linea menos 3
+        fin
+        pon_arriba_en_su_sitio
+    fin
+fin
+
+funcion mueve_el_elegido con sentido
+    comparte elegido
+    si cuantos_enlaces es 0
+        devuelve nada
+    fin
+    cual es elegido
+    si cual no es igual a 0
+        si no (esta_a_la_vista con cual)
+            cual es 0
+        fin
+    fin
+    si cual es 0
+        si sentido es 1
+            cual es 1
+            mientras cual es menor o igual que cuantos_enlaces y ((de_enlace con cual y E_DESDE) es 0 o (linea_de con cual) es menor que arriba)
+                cual es cual mas 1
+            fin
+        si no
+            cual es cuantos_enlaces
+            mientras cual es mayor que 0 y ((de_enlace con cual y E_DESDE) es 0 o (linea_de con cual) es mayor o igual que arriba mas A_LA_VISTA)
+                cual es cual menos 1
+            fin
+        fin
+    si no
+        cual es cual mas sentido
+    fin
+    mientras cual es mayor que 0 y cual es menor o igual que cuantos_enlaces y no (se_puede_elegir con cual)
+        cual es cual mas sentido
+    fin
+    si cual es 0 o cual es mayor que cuantos_enlaces
+        devuelve nada
+    fin
+    elegido es cual
+    que_se_vea con cual
+    pinta_la_pagina
+fin
+
+funcion atiende_el_pulso con sitio_pulsado
+    comparte elegido
+    renglon es cociente con sitio_pulsado y 256
+    c es sitio_pulsado resto 256
+    si renglon es menor que PRIMERO o renglon es mayor o igual que PRIMERO mas A_LA_VISTA o c es menor que 2 o c es mayor que CABEN mas 1
+        devuelve nada
+    fin
+    casilla es (arriba mas renglon menos PRIMERO) por CABEN mas c menos 1
+    hallado es 0
+    i es 1
+    mientras i es menor o igual que cuantos_enlaces
+        si (de_enlace con i y E_DESDE) no es igual a 0 y casilla es mayor o igual que (de_enlace con i y E_DESDE) y casilla es menor o igual que (de_enlace con i y E_HASTA)
+            hallado es i
+        fin
+        i es i mas 1
+    fin
+    si hallado es 0
+        si elegido no es igual a 0
+            elegido es 0
+            pinta_la_pagina
+        fin
+    si no si hallado es elegido
+        abre_el_elegido
+    si no
+        elegido es hallado
+        pinta_la_pagina
+    fin
+fin
+
+funcion pon_arriba_en_su_sitio
+    comparte arriba
     si arriba es mayor que lineas menos A_LA_VISTA
         arriba es lineas menos A_LA_VISTA
     fin
     si arriba es menor que 0
         arriba es 0
     fin
+fin
+
+funcion recorre con cuantas
+    comparte arriba y elegido
+    arriba es arriba mas cuantas
+    pon_arriba_en_su_sitio
+    si elegido no es igual a 0
+        si no (esta_a_la_vista con elegido)
+            elegido es 0
+        fin
+    fin
     pinta_la_pagina
+fin
+
+funcion cambia_lo_escrito con mide
+    comparte largo_direccion y elegido
+    largo_direccion es mide
+    pinta_la_direccion
+    si elegido no es igual a 0
+        elegido es 0
+        pinta_la_pagina
+    fin
 fin
 
 llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
 pinta_la_direccion
-si grande es menor que 0
+si grande es menor que 0 o mas_sitio es menor que 0
     di con "No hay memoria para mí." y ROJO_CLARO
 si no
     pon_la_portada
 fin
 mientras verdadero
     tecla es llama_al_sistema con LEE_TECLA
-    si tecla es 0 o grande es menor que 0
-        llama_al_sistema con DUERME y 2
+    si grande es menor que 0 o mas_sitio es menor que 0
+        llama_al_sistema con DUERME y 100
+    si no si tecla es 0
+        pulsado es llama_al_sistema con DONDE_PULSO
+        si pulsado es mayor que 0
+            atiende_el_pulso con pulsado
+        si no
+            llama_al_sistema con DUERME y 2
+        fin
+    si no si tecla es TECLA_INTRO y elegido no es igual a 0
+        abre_el_elegido
     si no si tecla es TECLA_INTRO y largo_direccion es mayor que 0
         abre_la_escrita
     si no si tecla es TECLA_INTRO
         pon_la_portada
     si no si tecla es TECLA_BORRA y largo_direccion es mayor que 0
-        largo_direccion es largo_direccion menos 1
-        pinta_la_direccion
+        cambia_lo_escrito con largo_direccion menos 1
+    si no si tecla es TECLA_TAB
+        mueve_el_elegido con 1
+    si no si tecla es TECLA_TAB_ATRAS
+        mueve_el_elegido con 0 menos 1
+    si no si tecla es TECLA_IZQUIERDA
+        vuelve_atras
     si no si tecla es TECLA_ABAJO
         recorre con A_LA_VISTA menos 1
     si no si tecla es TECLA_ARRIBA
@@ -1284,8 +2891,7 @@ mientras verdadero
     si no si tecla es TECLA_FIN
         recorre con lineas
     si no si tecla es mayor que 32 y tecla es menor que 127 y largo_direccion es menor que CUPO_DIRECCION
-        largo_direccion es largo_direccion mas 1
-        elemento largo_direccion de direccion es tecla
-        pinta_la_direccion
+        elemento largo_direccion mas 1 de direccion es tecla
+        cambia_lo_escrito con largo_direccion mas 1
     fin
 fin

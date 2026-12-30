@@ -53,7 +53,7 @@ jobs:
       - name: Preparar Argon2
         run: |
           python3 -m venv /tmp/argon
-          /tmp/argon/bin/pip install -q argon2-cffi cryptography
+          /tmp/argon/bin/pip install -q argon2-cffi cryptography numpy pillow
 
       - name: Hacer la imagen del pendrive
         if: startsWith(matrix.grupo, 'pendrive')
@@ -956,7 +956,7 @@ jobs:
           archivo = guardado.abre(imagen, b"notas")
           assert abre(archivo, b"gato") == b"kiwi azul\notra\n", abre(archivo, b"gato")
           assert abre(archivo, b"perro") is None
-          assert b"kiwi" not in imagen and b"azul" not in imagen and b"gato" not in imagen
+          assert b"kiwi" not in imagen and b"gato" not in imagen and imagen.count(b"azul") == open("disco.img", "rb").read().count(b"azul")
           tocada = bytearray(imagen)
           tocada[desde + 50] ^= 1
           open("tocada.img", "wb").write(tocada)
@@ -1207,7 +1207,7 @@ jobs:
           grep -q "portapapeles: pegaste 14 en la consola" copia.txt
           grep -q "portapapeles: pegaste 14 en cambiazo" copia.txt
           test "$(grep -c "portapapeles: pegaste" copia.txt)" = 2
-          grep -q "cambiazo cerrado con 0 preguntas y 45 rechazadas" copia.txt
+          grep -q "cambiazo cerrado con 0 preguntas y 43 rechazadas" copia.txt
           grep -q "cambiazo recibió 14 teclas" copia.txt
           if [ "$(grep -c "cambiazo cerrado" copia.txt)" != 1 ]; then
             echo "Pegar en la consola ha pulsado Intro"
@@ -1598,6 +1598,22 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/web50.py" web50.py
           fal haz_disco.fal > /dev/null
           timeout 600 python3 web50.py
+
+      - name: web sigue los enlaces y dice antes a dónde van, y las fotos salen punto por punto
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/enlaces59.py
+          fal haz_disco.fal > /dev/null
+
+      - name: Las imágenes salen como en Pillow, y las rotas no tumban nada
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/fotos59.py 59 300
+
+      - name: Las direcciones se juntan como en Python, y las páginas rotas no tumban nada
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/html59.py 59 1500
 
       - name: Las cuentas de TLS dan lo mismo que las de otra biblioteca
         if: matrix.grupo == 'red'

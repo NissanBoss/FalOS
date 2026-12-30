@@ -1,0 +1,822 @@
+funcion prepara_fotos con archivo y mide y taller y lienzo y tesela
+    comparte foto y foto_mide y taller_foto y sumas_foto y veces_foto y donde_x y fila_foto y potencias_foto y lienzo_foto y primera_tesela
+    foto_mide es mide
+    si mide es 0
+        mide es 1
+    fin
+    foto es region con archivo y mide
+    taller_foto es taller
+    lienzo_foto es region con lienzo y 1820 por PUNTOS_TESELA y 4
+    primera_tesela es tesela
+    sumas_foto es region con taller y 2112 y 4
+    veces_foto es region con taller mas 8448 y 704 y 4
+    donde_x es region con taller mas 12288 y TOPE_LADO y 2
+    fila_foto es region con taller mas 45056 y TOPE_LADO por 3
+    potencias_foto es region con taller mas 94208 y 60 y 8
+    n es 1
+    para cada i desde 1 hasta 60
+        elemento i de potencias_foto es n
+        n es n por 2
+    fin
+fin
+
+funcion dos_de_foto con i
+    si i mas 1 es mayor que foto_mide
+        devuelve 0
+    fin
+    devuelve (elemento i de foto) por 256 mas elemento i mas 1 de foto
+fin
+
+funcion cuatro_de_foto con i
+    devuelve (dos_de_foto con i) por 65536 mas dos_de_foto con i mas 2
+fin
+
+funcion dos_al_reves con i
+    si i mas 1 es mayor que foto_mide
+        devuelve 0
+    fin
+    devuelve (elemento i mas 1 de foto) por 256 mas elemento i de foto
+fin
+
+funcion foto_empieza con desde y texto
+    i es desde
+    para cada letra en texto
+        si i es mayor que foto_mide
+            devuelve falso
+        fin
+        si (elemento i de foto) no es igual a letra
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion mide_la_foto con ancho y alto y columnas y renglones
+    comparte ancho_real y alto_real y sale_ancho y sale_alto y teselas_ancho y teselas_alto
+    ancho_real es ancho
+    alto_real es alto
+    si ancho es 0 o alto es 0
+        devuelve FOTO_ROTA
+    fin
+    si ancho es mayor que TOPE_LADO o alto es mayor que TOPE_LADO o ancho por alto es mayor que 50000000
+        devuelve FOTO_GRANDE
+    fin
+    cabe_ancho es columnas por TESELA_ANCHO
+    cabe_alto es renglones por TESELA_ALTO
+    sale_ancho es ancho
+    sale_alto es alto
+    si sale_ancho es mayor que cabe_ancho
+        sale_ancho es cabe_ancho
+        sale_alto es cociente con alto por cabe_ancho y ancho
+    fin
+    si sale_alto es mayor que cabe_alto
+        sale_alto es cabe_alto
+        sale_ancho es cociente con ancho por cabe_alto y alto
+    fin
+    si sale_ancho es 0
+        sale_ancho es 1
+    fin
+    si sale_alto es 0
+        sale_alto es 1
+    fin
+    teselas_ancho es cociente con sale_ancho mas TESELA_ANCHO menos 1 y TESELA_ANCHO
+    teselas_alto es cociente con sale_alto mas TESELA_ALTO menos 1 y TESELA_ALTO
+    devuelve 0
+fin
+
+funcion empieza_a_pintar con ancho y alto y en_ycc
+    comparte trae_ancho y trae_alto y sale_ancho y sale_alto y teselas_ancho y teselas_alto y fila_en_curso y filas_puestas y va_en_ycc
+    trae_ancho es ancho
+    trae_alto es alto
+    va_en_ycc es en_ycc
+    si sale_ancho es mayor que ancho
+        sale_ancho es ancho
+    fin
+    si sale_alto es mayor que alto
+        sale_alto es alto
+    fin
+    teselas_ancho es cociente con sale_ancho mas TESELA_ANCHO menos 1 y TESELA_ANCHO
+    teselas_alto es cociente con sale_alto mas TESELA_ALTO menos 1 y TESELA_ALTO
+    fila_en_curso es 0
+    filas_puestas es 0
+    primero es (primera_tesela menos 1) por PUNTOS_TESELA
+    para cada i desde primero mas 1 hasta primero mas teselas_ancho por teselas_alto por PUNTOS_TESELA
+        elemento i de lienzo_foto es FONDO_FOTO
+    fin
+    para cada x desde 1 hasta ancho
+        elemento x de donde_x es (cociente con (x menos 1) por sale_ancho y ancho) mas 1
+    fin
+    para cada i desde 1 hasta sale_ancho
+        elemento i de veces_foto es 0
+    fin
+    para cada i desde 1 hasta sale_ancho por 3
+        elemento i de sumas_foto es 0
+    fin
+fin
+
+funcion entre_cero_y_255 con valor
+    si valor es menor que 0
+        devuelve 0
+    si no si valor es mayor que 16777215
+        devuelve 255
+    fin
+    devuelve cociente con valor y 65536
+fin
+
+funcion color_de_ycc con luz y azules y rojos
+    base es luz por 65536 mas 32768
+    rojo es entre_cero_y_255 con base mas 91881 por rojos menos 11760768
+    verde es entre_cero_y_255 con base menos 22554 por azules menos 46802 por rojos mas 8877568
+    azul es entre_cero_y_255 con base mas 116130 por azules menos 14864640
+    devuelve rojo por 65536 mas verde por 256 mas azul
+fin
+
+funcion sitio_en_lienzo con x y y
+    tesela es primera_tesela menos 1 mas (cociente con y y TESELA_ALTO) por teselas_ancho mas cociente con x y TESELA_ANCHO
+    devuelve tesela por PUNTOS_TESELA mas (y resto TESELA_ALTO) por TESELA_ANCHO mas x resto TESELA_ANCHO mas 1
+fin
+
+funcion pinta_la_fila con y
+    comparte filas_puestas
+    sitio es sitio_en_lienzo con 0 y y
+    en_tesela es 0
+    s es 1
+    para cada x desde 1 hasta sale_ancho
+        veces es elemento x de veces_foto
+        uno es elemento s de sumas_foto
+        dos es elemento s mas 1 de sumas_foto
+        tres es elemento s mas 2 de sumas_foto
+        si veces es mayor que 1
+            uno es cociente con uno y veces
+            dos es cociente con dos y veces
+            tres es cociente con tres y veces
+        fin
+        si va_en_ycc
+            elemento sitio de lienzo_foto es color_de_ycc con uno y dos y tres
+        si no
+            elemento sitio de lienzo_foto es uno por 65536 mas dos por 256 mas tres
+        fin
+        elemento x de veces_foto es 0
+        elemento s de sumas_foto es 0
+        elemento s mas 1 de sumas_foto es 0
+        elemento s mas 2 de sumas_foto es 0
+        s es s mas 3
+        sitio es sitio mas 1
+        en_tesela es en_tesela mas 1
+        si en_tesela es TESELA_ANCHO
+            en_tesela es 0
+            sitio es sitio mas PUNTOS_TESELA menos TESELA_ANCHO
+        fin
+    fin
+    filas_puestas es y mas 1
+fin
+
+funcion mete_fila con y
+    comparte fila_en_curso
+    si y es mayor o igual que trae_alto
+        devuelve nada
+    fin
+    cual es cociente con y por sale_alto y trae_alto
+    si cual no es igual a fila_en_curso
+        pinta_la_fila con fila_en_curso
+        fila_en_curso es cual
+    fin
+    i es 1
+    para cada x desde 1 hasta trae_ancho
+        d es elemento x de donde_x
+        elemento d de veces_foto es (elemento d de veces_foto) mas 1
+        d es d por 3
+        elemento d menos 2 de sumas_foto es (elemento d menos 2 de sumas_foto) mas elemento i de fila_foto
+        elemento d menos 1 de sumas_foto es (elemento d menos 1 de sumas_foto) mas elemento i mas 1 de fila_foto
+        elemento d de sumas_foto es (elemento d de sumas_foto) mas elemento i mas 2 de fila_foto
+        i es i mas 3
+    fin
+fin
+
+funcion acaba_de_pintar
+    pinta_la_fila con fila_en_curso
+fin
+
+funcion pon_suelto con x y y y color
+    elemento (sitio_en_lienzo con (elemento x mas 1 de donde_x) menos 1 y (cociente con y por sale_alto y trae_alto)) de lienzo_foto es color
+fin
+
+funcion canales_png
+    si png_clase es 2
+        devuelve 3
+    si no si png_clase es 4
+        devuelve 2
+    si no si png_clase es 6
+        devuelve 4
+    fin
+    devuelve 1
+fin
+
+funcion de_pasada con lista
+    devuelve (elemento png_pasada de lista) menos 48
+fin
+
+funcion empieza_pasada
+    comparte png_ancho y png_alto y png_mide y png_va y png_fila y png_pasada
+    mientras verdadero
+        png_fila es 0
+        png_va es 0
+        si png_cruzado
+            si png_pasada es mayor que 7
+                devuelve falso
+            fin
+            salto_x es de_pasada con "8844221"
+            salto_y es de_pasada con "8884422"
+            png_ancho es cociente con ancho_real menos (de_pasada con "0402010") mas salto_x menos 1 y salto_x
+            png_alto es cociente con alto_real menos (de_pasada con "0040201") mas salto_y menos 1 y salto_y
+        si no
+            png_ancho es ancho_real
+            png_alto es alto_real
+        fin
+        png_mide es (cociente con png_ancho por (canales_png) por png_bits mas 7 y 8) mas 1
+        si png_ancho es mayor que 0 y png_alto es mayor que 0
+            para cada i desde 1 hasta png_mide
+                elemento i de de_arriba es 0
+            fin
+            devuelve verdadero
+        fin
+        png_pasada es png_pasada mas 1
+    fin
+fin
+
+funcion el_mas_parecido con a y b y c
+    pa es b menos c
+    pb es a menos c
+    pc es pa mas pb
+    si pa es menor que 0
+        pa es 0 menos pa
+    fin
+    si pb es menor que 0
+        pb es 0 menos pb
+    fin
+    si pc es menor que 0
+        pc es 0 menos pc
+    fin
+    si pa es menor o igual que pb y pa es menor o igual que pc
+        devuelve a
+    si no si pb es menor o igual que pc
+        devuelve b
+    fin
+    devuelve c
+fin
+
+funcion quita_filtro
+    filtro es elemento 1 de cruda_foto
+    si filtro es 0
+        devuelve verdadero
+    si no si filtro es 2
+        para cada i desde 2 hasta png_mide
+            elemento i de cruda_foto es ((elemento i de cruda_foto) mas elemento i de de_arriba) resto 256
+        fin
+        devuelve verdadero
+    si no si filtro es mayor que 4
+        devuelve falso
+    fin
+    para cada i desde 2 hasta png_mide
+        a es 0
+        c es 0
+        si i es mayor que png_por_punto mas 1
+            a es elemento i menos png_por_punto de cruda_foto
+            c es elemento i menos png_por_punto de de_arriba
+        fin
+        si filtro es 1
+            suma es a
+        si no si filtro es 3
+            suma es cociente con a mas elemento i de de_arriba y 2
+        si no
+            suma es el_mas_parecido con a y (elemento i de de_arriba) y c
+        fin
+        elemento i de cruda_foto es ((elemento i de cruda_foto) mas suma) resto 256
+    fin
+    devuelve verdadero
+fin
+
+funcion pon_en_fila con x y rojo y verde y azul y se_ve
+    si se_ve es menor que 255
+        blanco es 255 por (255 menos se_ve)
+        rojo es cociente con rojo por se_ve mas blanco y 255
+        verde es cociente con verde por se_ve mas blanco y 255
+        azul es cociente con azul por se_ve mas blanco y 255
+    fin
+    si png_cruzado
+        x es (de_pasada con "0402010") mas x por de_pasada con "8844221"
+        y es (de_pasada con "0040201") mas png_fila por de_pasada con "8884422"
+        pon_suelto con x y y y (rojo por 65536 mas verde por 256 mas azul)
+        devuelve nada
+    fin
+    elemento x por 3 mas 1 de fila_foto es rojo
+    elemento x por 3 mas 2 de fila_foto es verde
+    elemento x por 3 mas 3 de fila_foto es azul
+fin
+
+funcion puntos_chicos
+    de_tope es elemento png_bits mas 1 de potencias_foto
+    por_byte es cociente con 8 y png_bits
+    para cada x desde 0 hasta png_ancho menos 1
+        byte es elemento (cociente con x y por_byte) mas 2 de cruda_foto
+        valor es (cociente con byte y (elemento 9 menos png_bits por ((x resto por_byte) mas 1) de potencias_foto)) resto de_tope
+        si png_clase es 3
+            pon_de_paleta con x y valor
+        si no
+            se_ve es 255
+            si valor es png_clara
+                se_ve es 0
+            fin
+            gris es cociente con valor por 255 y de_tope menos 1
+            pon_en_fila con x y gris y gris y gris y se_ve
+        fin
+    fin
+fin
+
+funcion pon_de_paleta con x y cual
+    p es cual por 4
+    pon_en_fila con x y (elemento p mas 1 de paleta_foto) y (elemento p mas 2 de paleta_foto) y (elemento p mas 3 de paleta_foto) y (elemento p mas 4 de paleta_foto)
+fin
+
+funcion valor_entero con i
+    si png_bits es 16
+        devuelve (elemento i de cruda_foto) por 256 mas elemento i mas 1 de cruda_foto
+    fin
+    devuelve elemento i de cruda_foto
+fin
+
+funcion fila_a_puntos
+    si png_bits es menor que 8
+        puntos_chicos
+        devuelve nada
+    fin
+    ancho_muestra es cociente con png_bits y 8
+    i es 2
+    para cada x desde 0 hasta png_ancho menos 1
+        si png_clase es 3
+            pon_de_paleta con x y (elemento i de cruda_foto)
+        si no si png_clase es 0 o png_clase es 4
+            gris es elemento i de cruda_foto
+            se_ve es 255
+            si png_clase es 4
+                se_ve es elemento i mas ancho_muestra de cruda_foto
+            si no si png_clara es mayor o igual que 0 y (valor_entero con i) es png_clara
+                se_ve es 0
+            fin
+            pon_en_fila con x y gris y gris y gris y se_ve
+        si no
+            se_ve es 255
+            si png_clase es 6
+                se_ve es elemento i mas 3 por ancho_muestra de cruda_foto
+            si no si png_clara es mayor o igual que 0
+                si ((valor_entero con i) por 65536 mas valor_entero con i mas ancho_muestra) por 65536 mas (valor_entero con i mas 2 por ancho_muestra) es png_clara
+                    se_ve es 0
+                fin
+            fin
+            pon_en_fila con x y (elemento i de cruda_foto) y (elemento i mas ancho_muestra de cruda_foto) y (elemento i mas 2 por ancho_muestra de cruda_foto) y se_ve
+        fin
+        i es i mas png_salto
+    fin
+fin
+
+funcion reparte_en_filas con salida y desde y cuantos
+    comparte png_va y png_fila y png_pasada y cruda_foto y de_arriba
+    mientras cuantos es mayor que 0
+        si png_cruzado y png_pasada es mayor que 7
+            devuelve 1
+        fin
+        n es png_mide menos png_va
+        si n es mayor que cuantos
+            n es cuantos
+        fin
+        copia_region con cruda_foto y png_va mas 1 y salida y desde y n
+        png_va es png_va mas n
+        desde es desde mas n
+        cuantos es cuantos menos n
+        si png_va es png_mide
+            si no quita_filtro
+                devuelve FOTO_ROTA
+            fin
+            fila_a_puntos
+            si no png_cruzado
+                mete_fila con png_fila
+            fin
+            otra es cruda_foto
+            cruda_foto es de_arriba
+            de_arriba es otra
+            png_va es 0
+            png_fila es png_fila mas 1
+            si png_fila es png_alto
+                si no png_cruzado
+                    devuelve 1
+                fin
+                png_pasada es png_pasada mas 1
+                si no empieza_pasada
+                    devuelve 1
+                fin
+            fin
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion vacia_infla con zona y se_acabo
+    mientras verdadero
+        n es infla_trozo con zona y se_acabo
+        si n es menor que 0
+            devuelve FOTO_ROTA
+        fin
+        si n es 0
+            devuelve 0
+        fin
+        hecho es reparte_en_filas con (salida_infla con zona) y 32769 y n
+        si hecho no es igual a 0
+            devuelve hecho
+        fin
+    fin
+fin
+
+funcion mete_idat con zona y desde y cuantos
+    comparte png_faltan
+    mientras png_faltan es mayor que 0 y cuantos es mayor que 0
+        png_faltan es png_faltan menos 1
+        desde es desde mas 1
+        cuantos es cuantos menos 1
+    fin
+    mientras cuantos es mayor que 0
+        n es cuantos
+        si n es mayor que 16384
+            n es 16384
+        fin
+        si no (mete_en_infla con zona y foto y desde y n)
+            devuelve FOTO_ROTA
+        fin
+        desde es desde mas n
+        cuantos es cuantos menos n
+        hecho es vacia_infla con zona y falso
+        si hecho no es igual a 0
+            devuelve hecho
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion vale_la_cabecera_png
+    si png_clase es 0
+        devuelve png_bits es 1 o png_bits es 2 o png_bits es 4 o png_bits es 8 o png_bits es 16
+    si no si png_clase es 3
+        devuelve png_bits es 1 o png_bits es 2 o png_bits es 4 o png_bits es 8
+    fin
+    devuelve (png_clase es 2 o png_clase es 4 o png_clase es 6) y (png_bits es 8 o png_bits es 16)
+fin
+
+funcion lee_transparentes con desde y mide
+    comparte png_clara
+    si png_clase es 3
+        si mide es mayor que 256
+            mide es 256
+        fin
+        i es 1
+        mientras i es menor o igual que mide
+            elemento i por 4 de paleta_foto es elemento desde mas i menos 1 de foto
+            i es i mas 1
+        fin
+    si no si png_clase es 0 y mide es mayor o igual que 2
+        png_clara es dos_de_foto con desde
+    si no si png_clase es 2 y mide es mayor o igual que 6
+        png_clara es (cuatro_de_foto con desde) por 65536 mas dos_de_foto con desde mas 4
+    fin
+fin
+
+funcion lee_png con columnas y renglones
+    comparte paleta_foto y cruda_foto y de_arriba y png_bits y png_clase y png_por_punto y png_salto y png_pasada y png_cruzado y png_clara y png_faltan
+    si foto_mide es menor que 33 o (cuatro_de_foto con 9) no es igual a 13 o no (foto_empieza con 13 y "IHDR")
+        devuelve FOTO_ROTA
+    fin
+    png_bits es elemento 25 de foto
+    png_clase es elemento 26 de foto
+    png_cruzado es (elemento 29 de foto) es 1
+    si no vale_la_cabecera_png o (elemento 27 de foto) no es igual a 0 o (elemento 28 de foto) no es igual a 0 o (elemento 29 de foto) es mayor que 1
+        devuelve FOTO_ROTA
+    fin
+    hecho es mide_la_foto con (cuatro_de_foto con 17) y (cuatro_de_foto con 21) y columnas y renglones
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    zona es taller_foto mas 98304
+    paleta_foto es region con taller_foto mas 217088 y 1024
+    cruda_foto es region con taller_foto mas 262144 y 131088
+    de_arriba es region con taller_foto mas 393248 y 131088
+    para cada i desde 1 hasta 256
+        elemento i por 4 menos 3 de paleta_foto es 0
+        elemento i por 4 menos 2 de paleta_foto es 0
+        elemento i por 4 menos 1 de paleta_foto es 0
+        elemento i por 4 de paleta_foto es 255
+    fin
+    empieza_infla con zona
+    png_clara es 0 menos 1
+    png_faltan es 2
+    png_salto es cociente con (canales_png) por png_bits y 8
+    png_por_punto es png_salto
+    si png_por_punto es 0
+        png_por_punto es 1
+    fin
+    png_pasada es 1
+    empieza_a_pintar con ancho_real y alto_real y falso
+    empieza_pasada
+    i es 34
+    van es 0
+    mientras i mas 11 es menor o igual que foto_mide
+        mide es cuatro_de_foto con i
+        dentro es i mas 8
+        cabe es foto_mide menos dentro mas 1
+        cortado es mide es mayor que cabe
+        si cortado
+            mide es cabe
+        fin
+        si foto_empieza con i mas 4 y "PLTE"
+            n es cociente con mide y 3
+            si n es mayor que 256
+                devuelve FOTO_ROTA
+            fin
+            k es 0
+            mientras k es menor que n
+                elemento k por 4 mas 1 de paleta_foto es elemento dentro mas k por 3 de foto
+                elemento k por 4 mas 2 de paleta_foto es elemento dentro mas k por 3 mas 1 de foto
+                elemento k por 4 mas 3 de paleta_foto es elemento dentro mas k por 3 mas 2 de foto
+                k es k mas 1
+            fin
+        si no si foto_empieza con i mas 4 y "tRNS"
+            lee_transparentes con dentro y mide
+        si no si foto_empieza con i mas 4 y "IDAT"
+            van es mete_idat con zona y dentro y mide
+            si van no es igual a 0
+                detente
+            fin
+        si no si foto_empieza con i mas 4 y "IEND"
+            detente
+        fin
+        si cortado
+            detente
+        fin
+        i es dentro mas mide mas 4
+    fin
+    si van es 0
+        van es vacia_infla con zona y verdadero
+    fin
+    si png_cruzado
+        si van es 1
+            devuelve 0
+        fin
+        si png_pasada es 1 y png_fila es 0
+            devuelve FOTO_ROTA
+        fin
+        devuelve FOTO_A_MEDIAS
+    fin
+    si png_fila es 0
+        devuelve FOTO_ROTA
+    fin
+    acaba_de_pintar
+    si van es 1
+        devuelve 0
+    fin
+    devuelve FOTO_A_MEDIAS
+fin
+
+funcion gif_acaba_fila
+    comparte gif_x y gif_y y gif_pasada
+    gif_x es 0
+    si gif_entera
+        mete_fila con gif_y
+    fin
+    si no gif_cruzado
+        gif_y es gif_y mas 1
+        devuelve gif_y es menor que gif_alto
+    fin
+    gif_y es gif_y mas (elemento gif_pasada de "8842") menos 48
+    mientras gif_y es mayor o igual que gif_alto
+        gif_pasada es gif_pasada mas 1
+        si gif_pasada es mayor que 4
+            devuelve falso
+        fin
+        gif_y es (elemento gif_pasada de "0421") menos 48
+    fin
+    devuelve verdadero
+fin
+
+funcion gif_pon con cual
+    comparte gif_x
+    p es gif_paleta mas cual por 3
+    color_r es 255
+    color_v es 255
+    color_a es 255
+    si cual no es igual a gif_clara y cual es menor que gif_colores
+        color_r es elemento p de foto
+        color_v es elemento p mas 1 de foto
+        color_a es elemento p mas 2 de foto
+    fin
+    si gif_entera
+        elemento gif_x por 3 mas 1 de fila_foto es color_r
+        elemento gif_x por 3 mas 2 de fila_foto es color_v
+        elemento gif_x por 3 mas 3 de fila_foto es color_a
+    si no si gif_salta_x mas gif_x es menor que ancho_real y gif_salta_y mas gif_y es menor que alto_real
+        pon_suelto con gif_salta_x mas gif_x y gif_salta_y mas gif_y y (color_r por 65536 mas color_v por 256 mas color_a)
+    fin
+    gif_x es gif_x mas 1
+    si gif_x es gif_ancho
+        devuelve gif_acaba_fila
+    fin
+    devuelve verdadero
+fin
+
+funcion lee_gif con columnas y renglones
+    comparte gif_paleta y gif_x y gif_y y gif_ancho y gif_alto y gif_salta_x y gif_salta_y y gif_pasada y gif_cruzado y gif_entera y gif_clara y gif_colores
+    si foto_mide es menor que 14
+        devuelve FOTO_ROTA
+    fin
+    hecho es mide_la_foto con (dos_al_reves con 7) y (dos_al_reves con 9) y columnas y renglones
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    gif_clara es 0 menos 1
+    gif_colores es 0
+    banderas es elemento 11 de foto
+    i es 14
+    si banderas es mayor o igual que 128
+        gif_paleta es i
+        gif_colores es elemento (banderas resto 8) mas 2 de potencias_foto
+        i es i mas gif_colores por 3
+    fin
+    mientras i es menor que foto_mide y (elemento i de foto) es 33
+        si (elemento i mas 1 de foto) es 249 y i mas 6 es menor o igual que foto_mide
+            si ((elemento i mas 3 de foto) resto 2) es 1
+                gif_clara es elemento i mas 6 de foto
+            fin
+        fin
+        i es i mas 2
+        mientras i es menor o igual que foto_mide y (elemento i de foto) no es igual a 0
+            i es i mas (elemento i de foto) mas 1
+        fin
+        i es i mas 1
+    fin
+    si i mas 10 es mayor que foto_mide
+        devuelve FOTO_ROTA
+    fin
+    si (elemento i de foto) no es igual a 44
+        devuelve FOTO_ROTA
+    fin
+    gif_salta_x es dos_al_reves con i mas 1
+    gif_salta_y es dos_al_reves con i mas 3
+    gif_ancho es dos_al_reves con i mas 5
+    gif_alto es dos_al_reves con i mas 7
+    banderas es elemento i mas 9 de foto
+    gif_cruzado es ((cociente con banderas y 64) resto 2) es 1
+    i es i mas 10
+    si banderas es mayor o igual que 128
+        gif_paleta es i
+        gif_colores es elemento (banderas resto 8) mas 2 de potencias_foto
+        i es i mas gif_colores por 3
+    fin
+    si gif_ancho es 0 o gif_alto es 0 o gif_colores es 0 o i es mayor que foto_mide
+        devuelve FOTO_ROTA
+    fin
+    si gif_ancho por gif_alto es mayor que 50000000
+        devuelve FOTO_GRANDE
+    fin
+    gif_x es 0
+    gif_y es 0
+    gif_pasada es 1
+    gif_entera es no gif_cruzado y gif_salta_x es 0 y gif_salta_y es 0 y gif_ancho es ancho_real y gif_alto es alto_real
+    empieza_a_pintar con ancho_real y alto_real y falso
+    si no gif_entera
+        para cada y desde 0 hasta sale_alto menos 1
+            para cada x desde 0 hasta sale_ancho menos 1
+                elemento (sitio_en_lienzo con x y y) de lienzo_foto es 16777215
+            fin
+        fin
+    fin
+    hecho es desenrolla_gif con i
+    si hecho es menor que 0
+        devuelve hecho
+    fin
+    si gif_entera
+        si gif_y es 0
+            devuelve FOTO_ROTA
+        fin
+        acaba_de_pintar
+    fin
+    devuelve hecho
+fin
+
+funcion desenrolla_gif con i
+    minimo es elemento i de foto
+    si minimo es menor que 1 o minimo es mayor que 11
+        devuelve FOTO_ROTA
+    fin
+    de_antes es region con taller_foto mas 98304 y 4097 y 2
+    ultima es region con taller_foto mas 106500 y 4097
+    pila es region con taller_foto mas 110600 y 4100
+    limpia es elemento minimo mas 1 de potencias_foto
+    para cada k desde 1 hasta limpia
+        elemento k de ultima es (k menos 1) resto 256
+    fin
+    ancho es minimo mas 1
+    libre es limpia mas 2
+    anterior es 0 menos 1
+    primera es 0
+    bolsa es 0
+    hay es 0
+    i es i mas 1
+    quedan es 0
+    mientras verdadero
+        mientras hay es menor que ancho
+            si quedan es 0
+                si i es mayor que foto_mide
+                    devuelve FOTO_A_MEDIAS
+                fin
+                quedan es elemento i de foto
+                i es i mas 1
+                si quedan es 0
+                    devuelve FOTO_A_MEDIAS
+                fin
+            fin
+            si i es mayor que foto_mide
+                devuelve FOTO_A_MEDIAS
+            fin
+            bolsa es bolsa mas (elemento i de foto) por (elemento hay mas 1 de potencias_foto)
+            hay es hay mas 8
+            i es i mas 1
+            quedan es quedan menos 1
+        fin
+        codigo es bolsa resto (elemento ancho mas 1 de potencias_foto)
+        bolsa es cociente con bolsa y (elemento ancho mas 1 de potencias_foto)
+        hay es hay menos ancho
+        si codigo es limpia
+            ancho es minimo mas 1
+            libre es limpia mas 2
+            anterior es 0 menos 1
+        si no si codigo es limpia mas 1
+            devuelve FOTO_A_MEDIAS
+        si no
+            si codigo es mayor que libre o (codigo es libre y anterior es menor que 0) o (anterior es menor que 0 y codigo es mayor o igual que limpia)
+                devuelve FOTO_A_MEDIAS
+            fin
+            va es codigo
+            altura es 0
+            si codigo es libre
+                altura es 1
+                elemento 1 de pila es primera
+                va es anterior
+            fin
+            mientras va es mayor o igual que limpia
+                altura es altura mas 1
+                elemento altura de pila es elemento va mas 1 de ultima
+                va es elemento va mas 1 de de_antes
+            fin
+            primera es elemento va mas 1 de ultima
+            altura es altura mas 1
+            elemento altura de pila es primera
+            mientras altura es mayor que 0
+                si no (gif_pon con (elemento altura de pila))
+                    devuelve 0
+                fin
+                altura es altura menos 1
+            fin
+            si anterior es mayor o igual que 0 y libre es menor que 4096
+                elemento libre mas 1 de de_antes es anterior
+                elemento libre mas 1 de ultima es primera
+                libre es libre mas 1
+                si libre es (elemento ancho mas 1 de potencias_foto) y ancho es menor que 12
+                    ancho es ancho mas 1
+                fin
+            fin
+            anterior es codigo
+        fin
+    fin
+fin
+
+funcion lee_foto con columnas y renglones
+    si foto_mide es menor que 12
+        devuelve FOTO_OTRA
+    fin
+    si (elemento 1 de foto) es 137 y foto_empieza con 2 y "PNG"
+        devuelve lee_png con columnas y renglones
+    si no si (elemento 1 de foto) es 255 y (elemento 2 de foto) es 216
+        devuelve lee_jpeg con columnas y renglones
+    si no si foto_empieza con 1 y "GIF8"
+        devuelve lee_gif con columnas y renglones
+    si no si (foto_empieza con 1 y "RIFF") y foto_empieza con 9 y "WEBP"
+        devuelve FOTO_WEBP
+    si no si foto_empieza con 5 y "ftypavi"
+        devuelve FOTO_AVIF
+    fin
+    i es 1
+    mientras i es menor o igual que foto_mide y i es menor que 400
+        si foto_empieza con i y "<svg"
+            devuelve FOTO_SVG
+        fin
+        i es i mas 1
+    fin
+    devuelve FOTO_OTRA
+fin

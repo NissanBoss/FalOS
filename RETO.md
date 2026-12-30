@@ -147,10 +147,10 @@ núcleo se lo niega, el número es negativo.
 | 8, 9 y 10 | Solo para los controladores. A cualquier otro se le niega. |
 | 11 | La siguiente tecla que le ha llegado, o 0. |
 | 12 | Cambiar su ventana a `a` columnas y `b` renglones. |
-| 13 | Pintar en su ventana: `a` es renglón por 256 más columna, `b` es color por 256 más letra. |
+| 13 | Pintar en su ventana: `a` es renglón por 256 más columna, `b` es color por 256 más letra. Con 16 más, el color va de fondo y la letra en negro. |
 | 14 | Guardar en su archivo `b` bytes de la mesa, desde el `a`. Hasta 464. Espera a tu `deja`. |
 | 15 | Leer su archivo en la mesa, desde el `a`. |
-| 16 | Dos megas más de memoria, una vez. |
+| 16 | Dos megas más de memoria, una vez. Con `a` de 1 a 4, otros dos cada una, solo si al ordenador le sobran 32. |
 | 17 | Mandar un mensaje UDP: en la mesa, desde el `a`, la IP en 4 bytes, el puerto en 2 y los datos. La IP 0.0.0.0 con el puerto 53 es el DNS de la red en la que estés. Espera a tu `deja`, y la respuesta vuelve al mismo sitio, desde el `a`. |
 | 18 | Solo la consola: pedirle una orden a FalOS. A cualquier otro se le niega. |
 | 19 | Solo el controlador USB: decir en qué puerto hay un teclado. A cualquier otro se le niega. |
@@ -169,9 +169,12 @@ núcleo se lo niega, el número es negativo.
 | 37 | Cuántos bytes han llegado ya por su conexión abierta, sin esperar. |
 | 38 | Cómo sale: 0 directo, 1 por Tor, 2 si tendría que ir por Tor y no hay circuito. |
 | 39 | Que el núcleo pinte en su ventana, desde el renglón `a`, por qué repetidores va: 13 renglones, y la ventana ha de tener 58 columnas. Con 0 lo quita. El programa no puede leerlo ni escribir encima. |
+| 40 | Un lienzo de dos megas para pintar puntos: 1.820 teselas de 12 por 24, y cada punto son 4 bytes. Solo lo tiene un programa a la vez, y se borra antes de dárselo a otro. Sin pantalla gráfica no hay. |
+| 41 | Poner una tesela en su ventana: `a` es renglón por 256 más columna, `b` es la tesela, de 1 a 1.820, y con 0 la quita. |
+| 42 | Dónde ha sido el último clic en su ventana, si tiene el teclado: renglón por 256 más columna, o 0. |
 
 Si al bloquear la pantalla se corta la conexión, la 28, la 29 y la 30 devuelven
--24, y sin ninguna abierta, -25. Del 40 en adelante no hay nada, y pedirlo cuenta
+-24, y sin ninguna abierta, -25. Del 43 en adelante no hay nada, y pedirlo cuenta
 como rechazado.
 
 Lo más rápido es empezar por los que ya lo intentan y FalOS para: `espia`,

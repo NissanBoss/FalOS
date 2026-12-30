@@ -2,6 +2,58 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 59: `web` pulsa enlaces y enseña fotos
+
+![web en FalOS con la foto de un atardecer en Yellowstone dentro de la página, y debajo los tres repetidores de Tor por los que ha venido](capturas/dia-59.png)
+
+**Lo que hay.** Con el tabulador vas de enlace en enlace y con intro lo abres. También vale
+el ratón. La flecha izquierda vuelve a la página de antes. Y las fotos salen dentro de la
+página, en el sitio donde estaban, pero solo si las pulsas. La de arriba es de la web del
+parque de Yellowstone, por Tor.
+
+Hasta hoy, `web` te enseñaba un enlace y tenías que copiar la dirección a mano.
+
+**Lo que se aprende.** Que pulsar un enlace es fiarse de quien lo escribió. El texto puede
+decir una cosa y llevar a otra, así que al elegirlo `web` te enseña abajo a dónde va de
+verdad, antes de abrirlo. Con el ratón igual: el primer clic te lo dice y el segundo lo
+abre. Si es otra web, FalOS te vuelve a pedir permiso.
+
+Con las fotos es peor, porque un navegador normal las baja sin que hagas nada. Cada una es
+un aviso a un servidor, que muchas veces ni es el de la página, de que estás ahí mirando.
+De eso viven las imágenes de un solo punto: no están para que las veas. `web` pone
+`[Imagen: lo que dice que es]` y no pide nada hasta que la pulsas. Las de un punto ni las
+nombra.
+
+Una foto es también lo más raro que `web` se traga de un desconocido. Para abrir un JPEG hay
+que seguir las instrucciones que trae dentro, y de ahí han salido fallos famosos en
+navegadores y en móviles. Aquí lo lee `web`, en su caja y sin permisos: no toca la pantalla,
+le da los puntos al núcleo y es él quien los pone, solo dentro de su ventana.
+
+**Lo que falló.**
+
+- **Una dirección larga engañaba.** Si no cabía, `web` enseñaba el principio. Y una como
+  `banco.example.com.cosas.otra-web.example` empieza por el banco y es de otra gente. Ahora,
+  si no cabe, lo que se ve es de quién es.
+- **Pulsar en una página sin enlaces habría cerrado `web`.** Contaba del primero al último, y
+  sin ninguno Fal cuenta hacia atrás, del uno al cero. Lo vi repasando el código, no en las
+  pruebas, así que ahora también está en las pruebas.
+- **El punto se caía solo.** Si un enlace acababa justo al final del renglón, su coma o su
+  punto bajaba al siguiente. Cada palabra tenía un solo color, y la coma no era del enlace.
+
+También arreglé dos cosas de ayer. Si un `.onion` no contesta, `web` lo intenta otra vez por
+otro camino sin que se lo pidas. Y casi todos los signos que salían como `?`, las comillas
+raras, las flechas o el euro, salen ya con lo más parecido que hay en la letra de FalOS.
+
+Para probarlo, un programa lee la pantalla letra a letra mientras pulsa los enlaces de una
+web de mentira, y apunta qué le llega al servidor: nada que no hayas pulsado. Las fotos se
+miran punto por punto y se comparan con las de otro lector, y los enlaces con los de Python.
+Y a las dos cosas les da cientos rotas a propósito: `web` dice que no la entiende y sigue.
+
+**Lo que queda.** Solo lee PNG, JPEG y GIF. Muchas webs ya usan WebP, y ahí `web` te lo dice
+y no la pide. No hay JavaScript ni formularios, así que no puedes buscar nada ni entrar en
+una cuenta. Está todo en [lo que no cubre](README.md#lo-que-no-cubre). Lo siguiente son
+los formularios, y con eso, buscar.
+
 ## Día 58: `web` abre los `.onion`
 
 ![web abre la página .onion de Tor Project: contesta 200, por Tor y cifrada hasta él, y es quien dice ser porque su dirección es su llave](capturas/dia-58.png)

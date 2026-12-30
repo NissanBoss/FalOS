@@ -195,7 +195,7 @@ class DeTor(Ordenador):
             self.teclea(permiso, 0.3)
         if permiso != "niega 2":
             self.espera("web acabó por Tor: ", acabados + 1, segundos)
-        self.en_pantalla(*frases)
+        self.en_pantalla(*frases, segundos=segundos)
         print("%s: %s" % (direccion, frases[0]))
 
     def no_pide(self, direccion):

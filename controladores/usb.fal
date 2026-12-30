@@ -26,6 +26,8 @@ TECLA_PEGA es 267
 TECLA_TAPA es 270
 TECLA_MAYUS_SI es 271
 TECLA_MAYUS_NO es 272
+TECLA_TAB es 273
+TECLA_TAB_ATRAS es 274
 
 PAGINA es 4096
 REGISTROS_EN es 857735168
@@ -1399,6 +1401,8 @@ funcion especial con tecla
         devuelve TECLA_ESCAPE
     si no si tecla es 42
         devuelve TECLA_BORRA
+    si no si tecla es 43
+        devuelve TECLA_TAB
     si no si tecla es 74
         devuelve TECLA_INICIO
     si no si tecla es 76
@@ -1463,6 +1467,8 @@ funcion pulsa con d y tecla y modos
         si no
             da_tecla con d y TECLA_MAYUS_SI
         fin
+    si no si tecla es 43 y mayus
+        da_tecla con d y TECLA_TAB_ATRAS
     si no si (especial con tecla) no es igual a 0
         da_tecla con d y (especial con tecla)
     si no si control_puesto

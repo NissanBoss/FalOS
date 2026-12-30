@@ -698,8 +698,8 @@ Mientras siga abierta, la barra lo dice. Y al bloquear la pantalla FalOS corta
 todas las conexiones: bloqueado no sale ni entra nada por la red, y lo que un
 programa pida entonces espera a que vuelvas.
 
-`web` es un navegador de solo texto. Escribes la dirección en su ventana y te
-enseña la página, con los títulos en blanco y los enlaces en azul. Pregunta dos
+`web` es un navegador. Escribes la dirección en su ventana y te enseña el texto de la
+página, con los títulos en blanco y los enlaces en azul. Pregunta dos
 veces: una para el DNS y otra para el servidor. En
 info.cern.ch/hypertext/WWW/TheProject.html sigue la primera página web de la
 historia, y se lee entera. No le cuenta al servidor qué navegador eres, ni tu idioma:
@@ -718,6 +718,18 @@ servidor hablas, no qué página pides ni qué te contesta, y si cambia un solo 
 `web` lo tira y te lo dice. Si una web se ha mudado a su versión cifrada, `web` te
 cambia la dirección y con intro vas. Todo el TLS vive en `web`, sin permisos y en su
 caja: el núcleo solo ve pasar bytes.
+
+Con el tabulador vas de enlace en enlace, y con Mayús al revés. También vale un clic.
+Abajo sale a dónde lleva de verdad, que no siempre es lo que pone, y con intro lo abres.
+La flecha izquierda vuelve a la página de antes. Si la dirección no cabe, `web` te enseña
+de quién es, no cómo empieza: `banco.example.com.otra-cosa.example` es de `otra-cosa.example`.
+
+![web en FalOS con la foto de un atardecer en Yellowstone dentro de la página, y debajo los tres repetidores de Tor por los que ha venido](capturas/dia-59.png)
+
+Las imágenes salen como `[Imagen: lo que dice que es]` y **no se bajan hasta que las
+pulsas**. Cada una que se baja le cuenta a un servidor que estás ahí mirando, y muchas
+veces ni siquiera es el de la página. Las que miden un punto no están para que las veas,
+están para contarte, así que ni las nombra. Lee PNG, JPEG y GIF.
 
 Antes de pedir nada comprueba el certificado, y te dice quién lo firma:
 
@@ -877,7 +889,11 @@ repetidores inventados que cortan, callan o contestan por otro. Por esos tres To
 páginas con `web`, bloquea la pantalla, los mata, y mira en la red que FalOS no ha mandado
 nada a nadie que no sea su primer repetidor, tampoco preguntas al DNS. En otra red igual, un
 Tor publica dos `.onion`: FalOS abre uno, baja 400 KB, y con el que pide llave, el que no
-existe, el mal escrito y el que se apaga dice qué pasa y no se cuelga. Compara con Python más
+existe, el mal escrito y el que se apaga dice qué pasa y no se cuelga. Lee la pantalla letra
+a letra mientras va por los enlaces de una web de prueba, y punto por punto las fotos, y
+mira que al servidor no le ha pedido nada que no hayas pulsado. Las imágenes las compara
+con las de Pillow, y las direcciones de los enlaces con las de Python, y a las dos cosas les
+da cientos rotas a propósito. Compara con Python más
 de mil casos de SHA-1, AES y descompresión, y las llaves, el sorteo y la elección.
 Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
@@ -1318,10 +1334,17 @@ vive en él.
   por programa, cuatro en total, y nadie puede llamar a FalOS: solo llama él.
   Mientras se abre, manda o se cierra, la consola espera, 10 segundos como mucho;
   mientras recibe, no. Pedir dirección donde nadie contesta tarda hasta medio minuto.
-- **`web` enseña texto y nada más.** Ni imágenes, ni JavaScript, ni formularios, y
-  los enlaces se ven pero no se pulsan. De cada página guarda 1 MB y 8.000 líneas.
-  Con `http://` va sin cifrar: quien esté en medio, tu red o tu proveedor, ve qué
-  página pides y puede cambiarla.
+- **`web` no tiene JavaScript ni formularios.** No puedes entrar en una cuenta ni buscar,
+  y una página hecha entera con JavaScript sale vacía. De cada una guarda 1 MB, 8.000
+  líneas y 4.000 enlaces. Con `http://` va sin cifrar: quien esté en medio, tu red o tu
+  proveedor, ve qué página pides y puede cambiarla.
+- **Hay webs que no le abren.** `web` no dice qué navegador es, y algunas, como Wikipedia,
+  rechazan a quien no lo dice. Otras, como gnu.org, no contestan a nadie que llegue por
+  Tor: con el Tor oficial tampoco.
+- **Las imágenes, solo PNG, JPEG y GIF.** Ni WebP, ni AVIF, ni SVG: `web` lo dice, y si la
+  dirección ya lo pone, ni las pide. De un GIF enseña el primer dibujo. Hasta 1,9 MB cada
+  una, y a la vez caben dos de las grandes; al traer la tercera, las otras vuelven a ser
+  texto. Hace falta pantalla gráfica.
 - **Un certificado anulado cuela.** Si a una web le roban la llave, su certificado se
   puede anular antes de tiempo, y `web` no lo mira: hasta que caduque, lo da por
   bueno. Tampoco mira los registros públicos de certificados, que es como los
@@ -1345,7 +1368,7 @@ vive en él.
   todo público, y ahí no hay llave que se pueda escapar.
 - **`web` por Tor no es el Tor Browser.** Esconde tu IP, pero no te mezcla con nadie:
   `web` pide las páginas a su manera, y quien lo sepa reconoce que es FalOS. Quien mire
-  tu red ve que hablas con Tor. Y esto lleva tres días hecho y no lo ha revisado nadie de
+  tu red ve que hablas con Tor. Y esto lleva cuatro días hecho y no lo ha revisado nadie de
   fuera. Si te juegas algo, el [Tor Browser](https://www.torproject.org).
 - **Sin https, el tercero lo lee todo.** Va cifrado hasta él, y de él a la web no. FalOS
   avisa al pedirte permiso y `web` al enseñarte la página.
