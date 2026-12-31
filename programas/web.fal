@@ -54,6 +54,7 @@ SIN_SU_LLAVE es 0 menos 111
 TECLA_INTRO es 256
 TECLA_BORRA es 257
 TECLA_IZQUIERDA es 258
+TECLA_DERECHA es 259
 TECLA_FIN es 261
 TECLA_INICIO es 260
 TECLA_ARRIBA es 263
@@ -75,6 +76,11 @@ CUPO_ENLACES es 4000
 NOMBRE_LARGO es 90
 CUPO_HISTORIA es 20
 CUPO_ANCLA es 100
+CUPO_ESCRITOS es 20
+CUPO_VALOR es 500
+CUPO_FORMULARIOS es 100
+CUPO_CAMPOS es 400
+CUPO_CUERPO es 2800
 TOPE_SALTOS es 5
 MAS_ALTA es 13
 DOS_MEGAS es 2097152
@@ -125,6 +131,13 @@ destino es region con mesas mas 166000 y CUPO_DIRECCION
 aparte es region con mesas mas 166500 y CUPO_DIRECCION
 ancla es region con mesas mas 167000 y CUPO_ANCLA
 guardada es region con mesas mas 167200 y CUPO_DIRECCION
+historia_mandada es region con mesas mas 167700 y CUPO_HISTORIA
+historia_cual es region con mesas mas 167720 y CUPO_HISTORIA
+escritos es region con mesas mas 168000 y CUPO_ESCRITOS por CUPO_VALOR y 2
+escritos_mide es region con mesas mas 188000 y CUPO_ESCRITOS y 2
+formularios es region con mesas mas 188100 y CUPO_FORMULARIOS por 4 y 4
+cuerpo es region con mesas mas 189800 y CUPO_CUERPO
+valor_leido es region con mesas mas 192800 y CUPO_VALOR y 2
 largo_pagina es 0
 largo_raiz es 0
 largo_cruda es 0
@@ -151,6 +164,27 @@ donde_lienzo es 0
 sitio_guardados es 0
 tesela_libre es 1
 vuelta_lienzo es 0
+formulario es 0
+cuantos_formularios es 0
+cuantos_campos es 0
+cuantos_escritos es 0
+boton_abierto es 0
+boton_antes es 0
+signos es 0
+sigue_tras es 0
+visto es falso
+fin_punto es 0
+valor_letras es 0
+valor_a_medias es falso
+opcion_en es 0
+opcion_acaba es 0
+cuerpo_mide es 0
+cuerpo_lleno es falso
+hay_cuerpo es falso
+salio_de_mandar es falso
+cual_pagina es 0
+avisado es 0
+tecleada es falso
 
 E_DESDE es 1
 E_HASTA es 2
@@ -160,8 +194,26 @@ E_FOTO es 5
 E_ENVUELVE es 6
 E_TESELA es 7
 E_FORMA es 8
+F_ACCION es 1
+F_MIDE es 2
+F_POST es 3
+F_ROTO es 4
+CAMPO_TEXTO es 2
+CAMPO_CLAVE es 3
+CAMPO_LARGO es 4
+CAMPO_CASILLA es 5
+CAMPO_REDONDO es 6
+CAMPO_ELIGE es 7
+CAMPO_ENVIA es 8
+CAMPO_BOTON es 9
+CAMPO_OCULTO es 10
+MARCADA es 1
+SIN_MARCAR es 2
 NO_ES_WEB es 0 menos 1
 NO_ME_CABE es 0 menos 2
+BUSCADOR_ONION es "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/"
+BUSCADOR es "https://lite.duckduckgo.com/"
+NAVEGADOR es "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0"
 cifrada es falso
 con_ip es falso
 por_tor es falso
@@ -364,6 +416,18 @@ funcion en_437 con punto
     devuelve 63
 fin
 
+funcion de_437 con letra
+    si letra es menor que 128
+        devuelve letra
+    fin
+    para cada punto desde 255 hasta 161
+        si (en_437 con punto) es letra
+            devuelve punto
+        fin
+    fin
+    devuelve 63
+fin
+
 funcion en_letras con punto
     si punto es 8230
         devuelve "..."
@@ -465,8 +529,22 @@ funcion pon_letras_de_arriba con c y desde y hasta
     devuelve c
 fin
 
+funcion pinta_la_busqueda
+    c es texto_en con 1 y 2 y "Buscar: " y VERDE_CLARO
+    empieza es largo_direccion menos COLUMNAS mas c mas 1
+    si empieza es menor que 1
+        empieza es 1
+    fin
+    c es pon_letras_de_arriba con c y empieza y largo_direccion
+    pon con 1 y c y CIAN_CLARO y 95
+fin
+
 funcion pinta_la_direccion
     limpia_renglon con 1
+    si largo_direccion es mayor que 0 y es_busqueda
+        pinta_la_busqueda
+        devuelve nada
+    fin
     c es 2
     empieza es 1
     si empieza_por con direccion y 1 y largo_direccion y "https://"
@@ -501,45 +579,49 @@ funcion pinta_la_direccion
 fin
 
 funcion pinta_la_pagina
+    i es 0
+    mientras i es menor que A_LA_VISTA
+        pinta_la_linea con i
+        i es i mas 1
+    fin
+    pinta_el_pie
+fin
+
+funcion pinta_la_linea con i
     marca_desde es 0
     marca_hasta es 0 menos 1
     si elegido no es igual a 0
         marca_desde es de_enlace con elegido y E_DESDE
         marca_hasta es de_enlace con elegido y E_HASTA
     fin
-    i es 0
-    mientras i es menor que A_LA_VISTA
-        linea es arriba mas i
-        base es linea por CABEN
-        hay_linea es linea es menor que lineas
-        teselas es 0
-        si hay_linea
-            teselas es elemento linea mas 1 de ancho_de_linea
-        fin
-        para cada c desde 1 hasta CABEN
-            letra es 32
-            color es GRIS
-            tesela es 0
-            si c es menor o igual que teselas
-                tesela es (elemento linea mas 1 de tesela_de_linea) mas c menos 1
-            si no si hay_linea y (elemento base mas c de folio) no es igual a 0
-                letra es elemento base mas c de folio
-                color es elemento base mas c de tintas
-                si base mas c es mayor o igual que marca_desde y base mas c es menor o igual que marca_hasta
-                    color es AL_REVES mas color
-                fin
-            fin
-            si tesela es 0 o (elemento i por CABEN mas c de puestas) no es igual a tesela
-                pon con PRIMERO mas i y c mas 1 y color y letra
-                elemento i por CABEN mas c de puestas es tesela
-                si tesela no es igual a 0
-                    llama_al_sistema con PON_TESELA y (PRIMERO mas i) por 256 mas c mas 1 y tesela
-                fin
-            fin
-        fin
-        i es i mas 1
+    linea es arriba mas i
+    base es linea por CABEN
+    hay_linea es linea es menor que lineas
+    teselas es 0
+    si hay_linea
+        teselas es elemento linea mas 1 de ancho_de_linea
     fin
-    pinta_el_pie
+    para cada c desde 1 hasta CABEN
+        letra es 32
+        color es GRIS
+        tesela es 0
+        si c es menor o igual que teselas
+            tesela es (elemento linea mas 1 de tesela_de_linea) mas c menos 1
+        si no si hay_linea y (elemento base mas c de folio) no es igual a 0
+            letra es elemento base mas c de folio
+            color es elemento base mas c de tintas
+            si base mas c es mayor o igual que marca_desde y base mas c es menor o igual que marca_hasta
+                color es AL_REVES mas color
+            fin
+        fin
+        si tesela es 0 o (elemento i por CABEN mas c de puestas) no es igual a tesela
+            pon con PRIMERO mas i y c mas 1 y color y letra
+            elemento i por CABEN mas c de puestas es tesela
+            si tesela no es igual a 0
+                llama_al_sistema con PON_TESELA y (PRIMERO mas i) por 256 mas c mas 1 y tesela
+            fin
+        fin
+    fin
 fin
 
 funcion pinta_el_pie
@@ -568,6 +650,10 @@ funcion pinta_el_pie
 fin
 
 funcion di_a_donde_va con cual
+    si (de_enlace con cual y E_FOTO) es mayor que 1
+        di_que_hace con cual
+        devuelve nada
+    fin
     hecho es a_donde_va con cual
     si (de_enlace con cual y E_FOTO) es 1
         si (de_enlace con cual y E_TESELA) no es igual a 0
@@ -600,6 +686,10 @@ funcion di_a_donde_va con cual
 fin
 
 funcion pinta_el_destino con c y solo_quien
+    si solo_quien y (empieza_por con destino y 1 y largo_destino y BUSCADOR_ONION)
+        texto_en con RENGLONES y c y "DuckDuckGo, en su .onion" y BLANCO
+        devuelve nada
+    fin
     empieza es 1
     si empieza_por con destino y 1 y largo_destino y "https://"
         empieza es 9
@@ -920,8 +1010,12 @@ funcion arregla_el_camino con desde
 fin
 
 funcion resuelve con donde y mide y de_html
-    comparte largo_destino
     lee_cruda con donde y mide y de_html
+    devuelve junta_con_la_raiz
+fin
+
+funcion junta_con_la_raiz
+    comparte largo_destino
     largo_destino es 0
     clase es esquema_de_cruda
     si clase es 3
@@ -980,7 +1074,53 @@ funcion resuelve con donde y mide y de_html
 fin
 
 funcion a_donde_va con cual
-    devuelve resuelve con (de_enlace con cual y E_URL) y (de_enlace con cual y E_MIDE) y verdadero
+    hecho es resuelve con (de_enlace con cual y E_URL) y (de_enlace con cual y E_MIDE) y verdadero
+    si hecho es 0
+        i es largo de BUSCADOR_ONION
+        si no (empieza_por con destino y 1 y largo_destino y BUSCADOR_ONION)
+            i es 23
+        fin
+        si (i no es igual a 23 o (empieza_por con destino y 1 y largo_destino y "https://duckduckgo.com/")) y (empieza_por con destino y i mas 1 y largo_destino y "l/?uddg=")
+            devuelve salta_el_rodeo con i mas 9
+        fin
+    fin
+    devuelve hecho
+fin
+
+funcion salta_el_rodeo con i
+    comparte largo_cruda y largo_ancla y desborda
+    largo_cruda es 0
+    largo_ancla es 0
+    desborda es falso
+    letra es 0
+    mientras i es menor o igual que largo_destino y (elemento i de destino) no es igual a 38 y letra no es igual a 35
+        letra es elemento i de destino
+        si letra es 37 y i mas 2 es menor o igual que largo_destino
+            letra es (cifra_hexa con (elemento i mas 1 de destino)) por 16 mas cifra_hexa con (elemento i mas 2 de destino)
+            i es i mas 2
+        fin
+        si letra es mayor o igual que 128
+            en_cien con letra
+        si no si letra no es igual a 35
+            mete_en_cruda con letra
+        fin
+        i es i mas 1
+    fin
+    clase es esquema_de_cruda
+    si clase no es igual a 1 y clase no es igual a 2
+        devuelve NO_ES_WEB
+    fin
+    devuelve junta_con_la_raiz
+fin
+
+funcion cifra_hexa con letra
+    letra es minuscula con letra
+    si letra es mayor o igual que 48 y letra es menor o igual que 57
+        devuelve letra menos 48
+    si no si letra es mayor o igual que 97 y letra es menor o igual que 102
+        devuelve letra menos 87
+    fin
+    devuelve 0
 fin
 
 funcion parte_la_direccion
@@ -1211,7 +1351,7 @@ funcion suelta_la_palabra
 fin
 
 funcion escribe_letra con letra
-    comparte van_en_palabra y falta_hueco
+    comparte van_en_palabra y falta_hueco y signos
     si letra es menor o igual que 32
         suelta_la_palabra
         falta_hueco es verdadero
@@ -1220,6 +1360,7 @@ funcion escribe_letra con letra
     si van_en_palabra es CABEN
         suelta_la_palabra
     fin
+    signos es signos mas 1
     van_en_palabra es van_en_palabra mas 1
     elemento van_en_palabra de palabra es letra
     elemento van_en_palabra de palabra_tinta es tinta
@@ -1297,8 +1438,9 @@ funcion salta_blancos con i y hasta
 fin
 
 funcion atributo con i y hasta y nombre
-    comparte valor_mide
+    comparte valor_mide y visto
     valor_mide es 0
+    visto es falso
     mientras i es menor o igual que hasta y (elemento i de traido) es mayor que 32 y (elemento i de traido) no es igual a 47
         i es i mas 1
     fin
@@ -1311,6 +1453,9 @@ funcion atributo con i y hasta y nombre
             i es i mas 1
         fin
         acierta es i menos empieza es largo de nombre y (empieza_por con traido y empieza y hasta y nombre)
+        si acierta
+            visto es verdadero
+        fin
         i es salta_blancos con i y hasta
         valor es 0
         acaba es 0
@@ -1410,7 +1555,7 @@ funcion de_donde_sale con i y hasta
     devuelve donde
 fin
 
-funcion escribe_el_nombre con i y acaba
+funcion escribe_el_nombre con i y acaba y con_dos_puntos
     sigue es verdadero
     mientras sigue y acaba es mayor o igual que i
         si (elemento acaba de traido) es menor o igual que 32
@@ -1424,7 +1569,9 @@ funcion escribe_el_nombre con i y acaba
     si acaba es menor que i
         devuelve nada
     fin
-    escribe_texto con ": "
+    si con_dos_puntos
+        escribe_texto con ": "
+    fin
     van es 0
     mientras i es menor o igual que acaba
         si van es mayor o igual que NOMBRE_LARGO y (van es mayor o igual que NOMBRE_LARGO mas 20 o (elemento i de traido) es 32 o (empieza_por con traido y i y acaba y "&#x20;"))
@@ -1460,7 +1607,7 @@ funcion atiende_foto con i y hasta
         escribe_texto con "[Imagen"
         donde es atributo con i y hasta y "alt"
         si donde no es igual a 0 y valor_mide es mayor que 0
-            escribe_el_nombre con donde y donde mas valor_mide menos 1
+            escribe_el_nombre con donde y donde mas valor_mide menos 1 y verdadero
         fin
         escribe_letra con 93
         foto_abierta es 0
@@ -1578,7 +1725,7 @@ funcion busca con desde y hasta y texto
 fin
 
 funcion atiende_marca con i y hasta
-    comparte tinta y tinta_base
+    comparte tinta y tinta_base y formulario y sigue_tras
     cierra es (elemento i de traido) es 47
     si cierra
         i es i mas 1
@@ -1615,6 +1762,27 @@ funcion atiende_marca con i y hasta
         escribe_letra con 32
     si no si es_una_de con "base "
         apunta_la_raiz con i y hasta
+    si no si es_una_de con "form "
+        otro_parrafo con falso
+        si cierra
+            formulario es 0
+        si no si formulario es 0
+            abre_el_formulario con i y hasta
+        fin
+    si no si es_una_de con "button "
+        si cierra
+            cierra_el_boton
+        si no
+            abre_el_boton con i y hasta
+        fin
+    si no si no cierra y (es_una_de con "input ")
+        atiende_campo con i y hasta
+    si no si no cierra y (es_una_de con "select ")
+        sigue_tras es busca_cierre con hasta mas 2 y cuerpo_hasta y "select"
+        atiende_lista con i y hasta
+    si no si no cierra y (es_una_de con "textarea ")
+        sigue_tras es busca_cierre con hasta mas 2 y cuerpo_hasta y "textarea"
+        pon_casilla_de_texto con i y hasta y CAMPO_LARGO y 40
     fin
     si largo_ancla es mayor que 0 y linea_del_ancla es 0 y no cierra
         mira_si_es_el_ancla con i y hasta
@@ -1649,8 +1817,8 @@ funcion numero_de_entidad con i y hasta
     si n es mayor o igual que 128 y n es menor que 160
         devuelve de_windows con n
     fin
-    si n es menor que 32
-        devuelve 32
+    si n es 0
+        devuelve 65533
     fin
     devuelve n
 fin
@@ -1711,16 +1879,6 @@ funcion lee_entidad con i y hasta
     devuelve entidad_con_nombre con i mas 1 y fin_entidad menos i menos 1
 fin
 
-funcion entidad con i y hasta
-    punto es lee_entidad con i y hasta
-    si punto es menor que 0
-        escribe_letra con 38
-        devuelve i mas 1
-    fin
-    escribe_punto con punto
-    devuelve fin_entidad mas 1
-fin
-
 funcion sigue_utf8 con i y hasta
     si i es mayor que hasta
         devuelve falso
@@ -1728,37 +1886,48 @@ funcion sigue_utf8 con i y hasta
     devuelve (elemento i de traido) es mayor o igual que 128 y (elemento i de traido) es menor que 192
 fin
 
-funcion letra_rara con i y hasta
+funcion punto_raro con i y hasta
+    comparte fin_punto
     uno es elemento i de traido
     si uno es mayor o igual que 194 y uno es menor que 224 y (sigue_utf8 con i mas 1 y hasta)
-        escribe_punto con (uno menos 192) por 64 mas (elemento i mas 1 de traido) menos 128
-        devuelve i mas 2
+        fin_punto es i mas 2
+        devuelve (uno menos 192) por 64 mas (elemento i mas 1 de traido) menos 128
     fin
     si uno es mayor o igual que 224 y uno es menor que 240 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta)
-        escribe_punto con (uno menos 224) por 4096 mas ((elemento i mas 1 de traido) menos 128) por 64 mas (elemento i mas 2 de traido) menos 128
-        devuelve i mas 3
+        fin_punto es i mas 3
+        devuelve (uno menos 224) por 4096 mas ((elemento i mas 1 de traido) menos 128) por 64 mas (elemento i mas 2 de traido) menos 128
     fin
-    si uno es mayor o igual que 240 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta) y (sigue_utf8 con i mas 3 y hasta)
-        escribe_punto con (uno menos 240) por 262144 mas ((elemento i mas 1 de traido) menos 128) por 4096
-        devuelve i mas 4
+    si uno es mayor o igual que 240 y uno es menor que 245 y (sigue_utf8 con i mas 1 y hasta) y (sigue_utf8 con i mas 2 y hasta) y (sigue_utf8 con i mas 3 y hasta)
+        fin_punto es i mas 4
+        devuelve (uno menos 240) por 262144 mas ((elemento i mas 1 de traido) menos 128) por 4096 mas ((elemento i mas 2 de traido) menos 128) por 64 mas (elemento i mas 3 de traido) menos 128
     fin
+    fin_punto es i mas 1
     si uno es menor que 160
-        escribe_punto con (de_windows con uno)
-    si no
-        escribe_punto con uno
+        devuelve de_windows con uno
     fin
-    devuelve i mas 1
+    devuelve uno
+fin
+
+funcion punto_en con i y hasta
+    comparte fin_punto
+    letra es elemento i de traido
+    si letra es mayor o igual que 128
+        devuelve punto_raro con i y hasta
+    fin
+    fin_punto es i mas 1
+    si letra es 38
+        punto es lee_entidad con i y hasta
+        si punto es mayor o igual que 0
+            fin_punto es fin_entidad mas 1
+            devuelve punto
+        fin
+    fin
+    devuelve letra
 fin
 
 funcion lee_un_signo con i y hasta
-    letra es elemento i de traido
-    si letra es 38
-        devuelve entidad con i y hasta
-    si no si letra es mayor o igual que 128
-        devuelve letra_rara con i y hasta
-    fin
-    escribe_letra con letra
-    devuelve i mas 1
+    escribe_punto con (punto_en con i y hasta)
+    devuelve fin_punto
 fin
 
 funcion salta_entera con i y hasta y nombre
@@ -1797,11 +1966,12 @@ funcion compon con desde y hasta y es_html
         en_enlace con i y E_TESELA y 0
         i es i mas 1
     fin
+    olvida_lo_escrito
     compon_otra_vez
 fin
 
 funcion compon_otra_vez
-    comparte lineas y van_en_linea y van_en_palabra y falta_hueco y tinta y tinta_base y cuantos_enlaces y enlace_abierto y foto_abierta y linea_del_ancla y largo_raiz
+    comparte lineas y van_en_linea y van_en_palabra y falta_hueco y tinta y tinta_base y cuantos_enlaces y enlace_abierto y foto_abierta y linea_del_ancla y largo_raiz y formulario y cuantos_formularios y cuantos_campos y boton_abierto
     largo_raiz es copia_letras con raiz y pagina y largo_pagina
     i es 1
     mientras i es menor o igual que CUPO_LINEAS por CABEN
@@ -1819,6 +1989,10 @@ funcion compon_otra_vez
     enlace_abierto es 0
     foto_abierta es 0
     linea_del_ancla es 0
+    formulario es 0
+    cuantos_formularios es 0
+    cuantos_campos es 0
+    boton_abierto es 0
     i es cuerpo_desde
     hasta es cuerpo_hasta
     es_html es cuerpo_html
@@ -1827,9 +2001,10 @@ funcion compon_otra_vez
         si letra es 60 y es_html
             i es atiende_lo_que_abre con i y hasta
         si no si letra es 38 y es_html
-            i es entidad con i y hasta
+            i es lee_un_signo con i y hasta
         si no si letra es mayor o igual que 128
-            i es letra_rara con i y hasta
+            escribe_punto con (punto_raro con i y hasta)
+            i es fin_punto
         si no si letra es 10 y no es_html
             suelta_la_palabra
             linea_nueva
@@ -1844,9 +2019,15 @@ funcion compon_otra_vez
     si van_en_linea es mayor que 0
         linea_nueva
     fin
+    k es 1
+    mientras k es menor o igual que cuantos_enlaces
+        rellena con k
+        k es k mas 1
+    fin
 fin
 
 funcion atiende_lo_que_abre con i y hasta
+    comparte sigue_tras
     si empieza_por con traido y i y hasta y "<!--"
         devuelve (busca con i y hasta y "-->") mas 3
     fin
@@ -1860,6 +2041,9 @@ funcion atiende_lo_que_abre con i y hasta
     si salto es 0
         salto es salta_entera con i y hasta y "svg"
     fin
+    si salto es 0
+        salto es salta_entera con i y hasta y "datalist"
+    fin
     si salto no es igual a 0
         devuelve (fin_de_marca con salto y hasta) mas 1
     fin
@@ -1872,8 +2056,9 @@ funcion atiende_lo_que_abre con i y hasta
         devuelve i mas 1
     fin
     acaba es fin_de_marca con i mas 1 y hasta
+    sigue_tras es acaba mas 1
     atiende_marca con i mas 1 y acaba menos 1
-    devuelve acaba mas 1
+    devuelve sigue_tras
 fin
 
 funcion fin_de_cabecera
@@ -1962,7 +2147,11 @@ funcion conecta_mandando con cuantos
 fin
 
 funcion mete_la_peticion
-    mete_texto con "GET "
+    si hay_cuerpo
+        mete_texto con "POST "
+    si no
+        mete_texto con "GET "
+    fin
     si camino es mayor que largo_direccion
         mete con 47
     fin
@@ -1978,7 +2167,31 @@ funcion mete_la_peticion
         mete con (elemento i de direccion)
     fin
     fin_de_renglon
+    mete_texto con "User-Agent: "
+    mete_texto con NAVEGADOR
     fin_de_renglon
+    si hay_cuerpo
+        mete_texto con "Content-Type: application/x-www-form-urlencoded"
+        fin_de_renglon
+        mete_texto con "Content-Length: "
+        tope es 1000
+        mientras tope es mayor que 1 y tope es mayor que cuerpo_mide
+            tope es cociente con tope y 10
+        fin
+        mientras tope es mayor que 0
+            mete con 48 mas (cociente con cuerpo_mide y tope) resto 10
+            tope es cociente con tope y 10
+        fin
+        fin_de_renglon
+    fin
+    fin_de_renglon
+    si hay_cuerpo
+        i es 1
+        mientras i es menor o igual que cuerpo_mide
+            mete con (elemento i de cuerpo)
+            i es i mas 1
+        fin
+    fin
 fin
 
 funcion saluda_cifrando con ip
@@ -2183,17 +2396,26 @@ funcion di_quien_responde
     fin
 fin
 
+funcion quiere_que_repita
+    devuelve hay_cuerpo y codigo_traido es mayor o igual que 307 y codigo_traido es menor que 400
+fin
+
 funcion ensena_lo_traido con como_acabo
-    comparte largo_pagina y largo_direccion y hay_pagina
+    comparte largo_pagina y largo_direccion y hay_pagina y salio_de_mandar y cual_pagina
     cabecera es fin_de_cabecera
     si cabecera es 0 o no (empieza_por con traido y 1 y traidos y "http/")
         di con "Eso no es una página web." y ROJO_CLARO
         devuelve nada
     fin
     codigo es codigo_traido
-    mudada es se_muda con cabecera
+    mudada es 0
+    si no quiere_que_repita
+        mudada es se_muda con cabecera
+    fin
     va_cifrada es empieza_por con destino y 1 y largo_destino y "https://"
-    si mudada es NO_ES_WEB
+    si quiere_que_repita
+        di con "Quiere que se lo mande también a otro sitio. No lo hago." y AMARILLO
+    si no si mudada es NO_ES_WEB
         di con "Se ha mudado, y no entiendo a dónde." y AMARILLO
     si no si mudada es mayor que 0 y va_cifrada
         di con "Se ha mudado ahí, y va cifrada. Pulsa intro para ir." y AMARILLO
@@ -2237,6 +2459,8 @@ funcion ensena_lo_traido con como_acabo
     fin
     largo_pagina es copia_letras con pagina y direccion y largo_direccion
     hay_pagina es verdadero
+    salio_de_mandar es hay_cuerpo
+    cual_pagina es (cual_pagina mas 1) resto 256
     clase es busca_cabecera con cabecera y "content-type:"
     es_texto es clase es 0
     es_html es clase es 0
@@ -2356,13 +2580,14 @@ fin
 funcion pon_la_portada
     comparte lineas y en_portada y cuantos_enlaces y elegido y arriba
     guarda_en_historia
+    olvida_lo_escrito
     lineas es 0
     cuantos_enlaces es 0
     elegido es 0
     arriba es 0
     limpia_renglon con 3
     pinta_la_pagina
-    di con "Escribe una dirección, como info.cern.ch, y pulsa intro" y GRIS
+    di con "Escribe una dirección o lo que buscas, y pulsa intro" y GRIS
     en_portada es (llama_al_sistema con ENSENA_CAMINO y HUECO_CAMINO) es 0
 fin
 
@@ -2385,6 +2610,8 @@ funcion guarda_en_historia
         para cada i desde 2 hasta CUPO_HISTORIA
             elemento i menos 1 de historia_mide es elemento i de historia_mide
             elemento i menos 1 de historia_arriba es elemento i de historia_arriba
+            elemento i menos 1 de historia_mandada es elemento i de historia_mandada
+            elemento i menos 1 de historia_cual es elemento i de historia_cual
         fin
         cuantas_atras es cuantas_atras menos 1
     fin
@@ -2392,6 +2619,11 @@ funcion guarda_en_historia
     cuantas_atras es cuantas_atras mas 1
     elemento cuantas_atras de historia_mide es largo_pagina
     elemento cuantas_atras de historia_arriba es arriba
+    elemento cuantas_atras de historia_cual es cual_pagina
+    elemento cuantas_atras de historia_mandada es 0
+    si salio_de_mandar
+        elemento cuantas_atras de historia_mandada es 1
+    fin
 fin
 
 funcion vuelve_atras
@@ -2406,9 +2638,11 @@ funcion vuelve_atras
     copia_region con direccion y 1 y historia y (cuantas_atras menos 1) por CUPO_DIRECCION mas 1 y mide
     largo_direccion es mide
     estaba es elemento cuantas_atras de historia_arriba
+    mandada es (elemento cuantas_atras de historia_mandada) es 1
+    es_esta es hay_pagina y (elemento cuantas_atras de historia_cual) es cual_pagina
     cuantas_atras es cuantas_atras menos 1
     largo_ancla es 0
-    si no hay_pagina o no (es_la_misma con direccion y largo_direccion y pagina y largo_pagina)
+    si no es_esta
         hay_pagina es falso
         abre_la_escrita
     si no
@@ -2419,6 +2653,9 @@ funcion vuelve_atras
         arriba es estaba
         pon_arriba_en_su_sitio
         pinta_la_pagina
+        si mandada y no es_esta
+            di con "Ahí llegaste mandando algo, y no lo mando dos veces." y AMARILLO
+        fin
     fin
 fin
 
@@ -2456,7 +2693,7 @@ funcion prepara_la_salida
 fin
 
 funcion otra_vez_merece con acabo y van
-    si no por_tor o traidos es mayor que 0
+    si no por_tor o hay_cuerpo o traidos es mayor que 0
         devuelve falso
     fin
     devuelve (acabo es FALLO_DE_TOR menos 1 y van es menor que 3) o (acabo es FALLO_DE_TOR menos 19 y van es menor que 2)
@@ -2481,6 +2718,9 @@ funcion trae_insistiendo
     fin
     como_acaba es acabo
     segunda con "" y GRIS
+    si hay_cuerpo y traidos es 0
+        segunda con "No sé si le ha llegado lo que mandabas." y AMARILLO
+    fin
     si traidos es 0 o acabo es NO_CUADRA o acabo es MAL_DICHO
         si acabo es 0
             acabo es NADIE_CONTESTA
@@ -2492,7 +2732,8 @@ funcion trae_insistiendo
 fin
 
 funcion abre_la_escrita
-    comparte lineas y cuantos_enlaces y elegido y arriba
+    comparte lineas y cuantos_enlaces y elegido y arriba y hay_cuerpo y tecleada
+    tecleada es falso
     quita_la_portada
     limpia_renglon con 3
     si empieza_por con direccion y 1 y largo_direccion y "http://"
@@ -2509,9 +2750,11 @@ funcion abre_la_escrita
     saltos es 0
     mientras saltos es menor o igual que TOPE_SALTOS
         si no trae_insistiendo
+            olvida_lo_escrito
             devuelve nada
         fin
-        si saltos es menor que TOPE_SALTOS y (se_muda con (fin_de_cabecera)) es 1
+        si saltos es menor que TOPE_SALTOS y no quiere_que_repita y (se_muda con (fin_de_cabecera)) es 1
+            hay_cuerpo es falso
             pon_el_destino
             pinta_la_direccion
         si no
@@ -2534,6 +2777,10 @@ funcion abre_el_elegido
         si cual es 0
             devuelve nada
         fin
+    fin
+    si (de_enlace con cual y E_FOTO) es mayor que 1
+        usa_el_campo con cual
+        devuelve nada
     fin
     si (a_donde_va con cual) no es igual a 0
         devuelve nada
@@ -2613,7 +2860,9 @@ fin
 funcion suelta_las_fotos
     comparte tesela_libre y vuelta_lienzo
     para cada i desde 1 hasta cuantos_enlaces
-        en_enlace con i y E_TESELA y 0
+        si (de_enlace con i y E_FOTO) es 1
+            en_enlace con i y E_TESELA y 0
+        fin
     fin
     tesela_libre es 1
     vuelta_lienzo es (vuelta_lienzo mas 1) resto 32
@@ -2793,6 +3042,10 @@ funcion atiende_el_pulso con sitio_pulsado
     comparte elegido
     renglon es cociente con sitio_pulsado y 256
     c es sitio_pulsado resto 256
+    si renglon es menor que PRIMERO y elegido no es igual a 0
+        elegido es 0
+        pinta_la_pagina
+    fin
     si renglon es menor que PRIMERO o renglon es mayor o igual que PRIMERO mas A_LA_VISTA o c es menor que 2 o c es mayor que CABEN mas 1
         devuelve nada
     fin
@@ -2810,11 +3063,14 @@ funcion atiende_el_pulso con sitio_pulsado
             elegido es 0
             pinta_la_pagina
         fin
-    si no si hallado es elegido
-        abre_el_elegido
-    si no
+    si no si hallado no es igual a elegido
         elegido es hallado
+        si se_marca con hallado
+            usa_el_campo con hallado
+        fin
         pinta_la_pagina
+    si no si no (se_escribe_en con hallado)
+        abre_el_elegido
     fin
 fin
 
@@ -2840,8 +3096,983 @@ funcion recorre con cuantas
     pinta_la_pagina
 fin
 
+funcion de_formulario con n y que
+    devuelve elemento (n menos 1) por 4 mas que de formularios
+fin
+
+funcion en_formulario con n y que y valor
+    elemento (n menos 1) por 4 mas que de formularios es valor
+fin
+
+funcion trae_atributo con i y hasta y nombre
+    atributo con i y hasta y nombre
+    devuelve visto
+fin
+
+funcion vale con donde y mide y texto
+    devuelve mide es largo de texto y (empieza_por con traido y donde y donde mas mide menos 1 y texto)
+fin
+
+funcion abre_el_formulario con i y hasta
+    comparte formulario y cuantos_formularios
+    si cuantos_formularios es CUPO_FORMULARIOS
+        devuelve nada
+    fin
+    cuantos_formularios es cuantos_formularios mas 1
+    formulario es cuantos_formularios
+    donde es atributo con i y hasta y "action"
+    en_formulario con formulario y F_ACCION y donde
+    en_formulario con formulario y F_MIDE y valor_mide
+    en_formulario con formulario y F_ROTO y 0
+    en_formulario con formulario y F_POST y (que_metodo con i y hasta y "method")
+fin
+
+funcion que_metodo con i y hasta y nombre
+    donde es atributo con i y hasta y nombre
+    si donde no es igual a 0 y (vale con donde y valor_mide y "post")
+        devuelve 1
+    fin
+    devuelve 0
+fin
+
+funcion clase_de_campo con i y hasta
+    donde es atributo con i y hasta y "type"
+    mide es valor_mide
+    si donde es 0
+        devuelve CAMPO_TEXTO
+    si no si vale con donde y mide y "hidden"
+        devuelve CAMPO_OCULTO
+    si no si vale con donde y mide y "password"
+        devuelve CAMPO_CLAVE
+    si no si vale con donde y mide y "checkbox"
+        devuelve CAMPO_CASILLA
+    si no si vale con donde y mide y "radio"
+        devuelve CAMPO_REDONDO
+    si no si (vale con donde y mide y "submit") o (vale con donde y mide y "image")
+        devuelve CAMPO_ENVIA
+    si no si (vale con donde y mide y "button") o (vale con donde y mide y "reset") o (vale con donde y mide y "file")
+        devuelve 0
+    fin
+    devuelve CAMPO_TEXTO
+fin
+
+funcion otro_campo con i y hasta y clase
+    comparte cuantos_campos
+    si trae_atributo con i y hasta y "disabled"
+        devuelve 0
+    fin
+    cual es 0
+    si cuantos_campos es menor que CUPO_CAMPOS
+        cual es otro_enlace con i y hasta menos i mas 1 y clase
+    fin
+    si cual es 0
+        si formulario no es igual a 0
+            en_formulario con formulario y F_ROTO y 1
+        fin
+        devuelve 0
+    fin
+    cuantos_campos es cuantos_campos mas 1
+    en_enlace con cual y E_ENVUELVE y formulario
+    devuelve cual
+fin
+
+funcion abre_campo con cual
+    comparte foto_abierta y tinta
+    escribe_letra con 32
+    foto_abierta es cual
+    tinta es AMARILLO
+    si cual es 0
+        tinta es GRIS_OSCURO
+    fin
+    escribe_letra con 91
+fin
+
+funcion cierra_campo
+    comparte foto_abierta y tinta
+    escribe_letra con 93
+    foto_abierta es 0
+    tinta es tinta_base
+    si enlace_abierto no es igual a 0
+        tinta es CIAN_CLARO
+    fin
+    escribe_letra con 32
+fin
+
+funcion atiende_campo con i y hasta
+    clase es clase_de_campo con i y hasta
+    si formulario es 0 y clase no es igual a CAMPO_TEXTO
+        devuelve nada
+    fin
+    si clase es CAMPO_OCULTO
+        otro_campo con i y hasta y clase
+    si no si clase es CAMPO_CASILLA o clase es CAMPO_REDONDO
+        cual es otro_campo con i y hasta y clase
+        si cual no es igual a 0 y clase es CAMPO_REDONDO
+            si (de_enlace con cual y E_TESELA) es 0 y (esta_marcada con cual)
+                marca_una con cual
+            fin
+        fin
+        abre_campo con cual
+        escribe_letra con 95
+        cierra_campo
+    si no si clase es CAMPO_ENVIA
+        abre_campo con (otro_campo con i y hasta y clase)
+        donde es atributo con i y hasta y "value"
+        si donde es 0
+            donde es atributo con i y hasta y "alt"
+        fin
+        si donde es 0 o valor_mide es 0
+            escribe_texto con "Enviar"
+        si no
+            escribe_el_nombre con donde y donde mas valor_mide menos 1 y falso
+        fin
+        cierra_campo
+    si no si clase no es igual a 0
+        ancho es 20
+        donde es atributo con i y hasta y "size"
+        si donde no es igual a 0 y valor_mide es mayor que 0
+            ancho es numero_leido con donde
+        fin
+        pon_casilla_de_texto con i y hasta y clase y ancho
+    fin
+fin
+
+funcion pon_casilla_de_texto con i y hasta y clase y ancho
+    si ancho es menor que 4
+        ancho es 4
+    si no si ancho es mayor que 40
+        ancho es 40
+    fin
+    cual es otro_campo con i y hasta y clase
+    si cual no es igual a 0
+        en_enlace con cual y E_FORMA y ancho
+    fin
+    abre_campo con cual
+    repite ancho veces
+        escribe_letra con 95
+    fin
+    cierra_campo
+fin
+
+funcion atiende_lista con i y hasta
+    si formulario es 0
+        devuelve nada
+    fin
+    ancho es 4
+    cual es otro_campo con i y hasta y CAMPO_ELIGE
+    si cual no es igual a 0
+        ancho es 24
+        en_enlace con cual y E_FORMA y ancho
+    fin
+    abre_campo con cual
+    repite ancho veces
+        escribe_letra con 95
+    fin
+    escribe_letra con 118
+    cierra_campo
+fin
+
+funcion abre_el_boton con i y hasta
+    comparte boton_abierto y boton_antes y enlace_abierto y tinta
+    boton_abierto es 0
+    si formulario es 0
+        devuelve nada
+    fin
+    donde es atributo con i y hasta y "type"
+    si donde no es igual a 0 y ((vale con donde y valor_mide y "button") o (vale con donde y valor_mide y "reset"))
+        devuelve nada
+    fin
+    cual es otro_campo con i y hasta y CAMPO_BOTON
+    si cual es 0
+        devuelve nada
+    fin
+    cierra_el_enlace
+    escribe_letra con 32
+    boton_abierto es cual
+    enlace_abierto es cual
+    tinta es AMARILLO
+    escribe_letra con 91
+    boton_antes es signos
+fin
+
+funcion cierra_el_boton
+    comparte boton_abierto
+    si boton_abierto es 0 o enlace_abierto no es igual a boton_abierto
+        boton_abierto es 0
+        devuelve nada
+    fin
+    si signos es boton_antes
+        donde es de_campo con boton_abierto y "aria-label"
+        si donde es 0 o valor_mide es 0
+            donde es de_campo con boton_abierto y "title"
+        fin
+        si donde es 0 o valor_mide es 0
+            escribe_texto con "Enviar"
+        si no
+            escribe_el_nombre con donde y donde mas valor_mide menos 1 y falso
+        fin
+    fin
+    escribe_letra con 93
+    cierra_el_enlace
+    escribe_letra con 32
+    boton_abierto es 0
+fin
+
+funcion fin_del_campo con cual
+    devuelve (de_enlace con cual y E_URL) mas (de_enlace con cual y E_MIDE) menos 1
+fin
+
+funcion de_campo con cual y nombre
+    devuelve atributo con (de_enlace con cual y E_URL) y (fin_del_campo con cual) y nombre
+fin
+
+funcion lleva_el_campo con cual y nombre
+    de_campo con cual y nombre
+    devuelve visto
+fin
+
+funcion clase_de con cual
+    devuelve de_enlace con cual y E_FOTO
+fin
+
+funcion se_escribe_en con cual
+    clase es clase_de con cual
+    devuelve clase es CAMPO_TEXTO o clase es CAMPO_CLAVE o clase es CAMPO_LARGO
+fin
+
+funcion se_marca con cual
+    devuelve (clase_de con cual) es CAMPO_CASILLA o (clase_de con cual) es CAMPO_REDONDO
+fin
+
+funcion es_boton con cual
+    devuelve (clase_de con cual) es CAMPO_ENVIA o (clase_de con cual) es CAMPO_BOTON
+fin
+
+funcion esta_marcada con cual
+    estado es de_enlace con cual y E_TESELA
+    si estado es 0
+        devuelve lleva_el_campo con cual y "checked"
+    fin
+    devuelve estado es MARCADA
+fin
+
+funcion se_llaman_igual con uno y otro
+    donde es de_campo con uno y "name"
+    mide es valor_mide
+    suyo es de_campo con otro y "name"
+    si valor_mide no es igual a mide o donde es 0 o suyo es 0
+        devuelve falso
+    fin
+    i es 0
+    mientras i es menor que mide
+        si (elemento donde mas i de traido) no es igual a (elemento suyo mas i de traido)
+            devuelve falso
+        fin
+        i es i mas 1
+    fin
+    devuelve verdadero
+fin
+
+funcion marca_una con cual
+    k es 1
+    mientras k es menor o igual que cuantos_enlaces
+        si k no es igual a cual y (clase_de con k) es CAMPO_REDONDO y (de_enlace con k y E_ENVUELVE) es (de_enlace con cual y E_ENVUELVE)
+            si se_llaman_igual con k y cual
+                en_enlace con k y E_TESELA y SIN_MARCAR
+                rellena con k
+            fin
+        fin
+        k es k mas 1
+    fin
+    en_enlace con cual y E_TESELA y MARCADA
+    rellena con cual
+fin
+
+funcion siguiente_opcion con i y hasta
+    comparte opcion_en y opcion_acaba
+    i es busca con i y hasta y "<option"
+    si i es mayor que hasta
+        devuelve 0
+    fin
+    opcion_en es i mas 1
+    opcion_acaba es (fin_de_marca con i mas 1 y hasta) menos 1
+    devuelve opcion_acaba mas 2
+fin
+
+funcion fin_de_la_lista con cual
+    devuelve (busca_cierre con (fin_del_campo con cual) mas 2 y cuerpo_hasta y "select") menos 1
+fin
+
+funcion busca_opcion con cual y quiero
+    comparte opcion_en y opcion_acaba
+    hasta es fin_de_la_lista con cual
+    i es siguiente_opcion con (fin_del_campo con cual) mas 2 y hasta
+    van es 0
+    hallada es 0
+    mientras i no es igual a 0
+        van es van mas 1
+        si van es quiero
+            devuelve van
+        fin
+        si quiero es 0
+            si van es 1 o (trae_atributo con opcion_en y opcion_acaba y "selected")
+                hallada es van
+                suya_en es opcion_en
+                suya_acaba es opcion_acaba
+            fin
+        fin
+        i es siguiente_opcion con i y hasta
+    fin
+    si hallada no es igual a 0
+        opcion_en es suya_en
+        opcion_acaba es suya_acaba
+    fin
+    devuelve hallada
+fin
+
+funcion la_elegida con cual
+    devuelve busca_opcion con cual y (de_enlace con cual y E_TESELA)
+fin
+
+funcion texto_de_la_opcion
+    comparte valor_mide
+    donde es salta_blancos con opcion_acaba mas 2 y cuerpo_hasta
+    acaba es donde
+    mientras acaba es menor o igual que cuerpo_hasta y (elemento acaba de traido) no es igual a 60
+        acaba es acaba mas 1
+    fin
+    mientras acaba es mayor que donde y (elemento acaba menos 1 de traido) es menor o igual que 32
+        acaba es acaba menos 1
+    fin
+    valor_mide es acaba menos donde
+    devuelve donde
+fin
+
+funcion cambia_la_opcion con cual y sentido y letra
+    estaba es la_elegida con cual
+    hasta es fin_de_la_lista con cual
+    i es siguiente_opcion con (fin_del_campo con cual) mas 2 y hasta
+    van es 0
+    primera es 0
+    despues es 0
+    mientras i no es igual a 0
+        van es van mas 1
+        sirve es letra es 0
+        si no sirve
+            donde es texto_de_la_opcion
+            sirve es valor_mide es mayor que 0 y (minuscula con (elemento donde de traido)) es (minuscula con letra)
+        fin
+        si sirve y primera es 0
+            primera es van
+        fin
+        si sirve y van es mayor que estaba y despues es 0
+            despues es van
+        fin
+        i es siguiente_opcion con i y hasta
+    fin
+    si sentido es menor que 0
+        despues es estaba menos 1
+        si despues es menor que 1
+            despues es van
+        fin
+    fin
+    si despues es 0
+        despues es primera
+    fin
+    si despues no es igual a 0
+        en_enlace con cual y E_TESELA y despues
+        repinta_el_campo con cual
+    fin
+fin
+
+funcion olvida_lo_escrito
+    comparte cuantos_escritos y cuerpo_mide y valor_letras
+    i es 1
+    mientras i es menor o igual que cuantos_escritos por CUPO_VALOR
+        elemento i de escritos es 0
+        i es i mas 1
+    fin
+    i es 1
+    mientras i es menor o igual que CUPO_CUERPO
+        elemento i de cuerpo es 0
+        i es i mas 1
+    fin
+    i es 1
+    mientras i es menor o igual que CUPO_VALOR
+        elemento i de valor_leido es 0
+        i es i mas 1
+    fin
+    cuantos_escritos es 0
+    cuerpo_mide es 0
+    valor_letras es 0
+fin
+
+funcion donde_esta_lo_suyo con cual
+    comparte valor_mide
+    si (clase_de con cual) no es igual a CAMPO_LARGO
+        devuelve de_campo con cual y "value"
+    fin
+    donde es (fin_del_campo con cual) mas 2
+    acaba es busca_cierre con donde y cuerpo_hasta y "textarea"
+    si donde es menor que acaba y (elemento donde de traido) es 13
+        donde es donde mas 1
+    fin
+    si donde es menor que acaba y (elemento donde de traido) es 10
+        donde es donde mas 1
+    fin
+    valor_mide es acaba menos donde
+    devuelve donde
+fin
+
+funcion lee_el_valor con cual
+    comparte valor_letras y valor_a_medias
+    valor_letras es 0
+    valor_a_medias es falso
+    sitio_escrito es de_enlace con cual y E_TESELA
+    si sitio_escrito no es igual a 0 y (se_escribe_en con cual)
+        valor_letras es elemento sitio_escrito de escritos_mide
+        si valor_letras es mayor que 0
+            copia_region con valor_leido y 1 y escritos y (sitio_escrito menos 1) por CUPO_VALOR mas 1 y valor_letras
+        fin
+        devuelve nada
+    fin
+    si (clase_de con cual) es CAMPO_ELIGE
+        si (la_elegida con cual) es 0
+            devuelve nada
+        fin
+        i es texto_de_la_opcion
+    si no
+        i es donde_esta_lo_suyo con cual
+    fin
+    hasta es i mas valor_mide menos 1
+    mientras i es menor o igual que hasta
+        punto es punto_en con i y hasta
+        i es fin_punto
+        si punto es 10 y (clase_de con cual) no es igual a CAMPO_LARGO
+            punto es 13
+        fin
+        si punto es mayor que 65535 o valor_letras es CUPO_VALOR
+            valor_a_medias es verdadero
+            devuelve nada
+        fin
+        si punto no es igual a 13
+            valor_letras es valor_letras mas 1
+            elemento valor_letras de valor_leido es punto
+        fin
+    fin
+fin
+
+funcion rellena con cual
+    base es de_enlace con cual y E_DESDE
+    clase es clase_de con cual
+    si base es 0 o clase es menor que 2 o (es_boton con cual)
+        devuelve nada
+    fin
+    si se_marca con cual
+        letra es 32
+        si esta_marcada con cual
+            letra es 120
+        fin
+        elemento base mas 1 de folio es letra
+        devuelve nada
+    fin
+    lee_el_valor con cual
+    ancho es de_enlace con cual y E_FORMA
+    desde es 0
+    si valor_letras es mayor o igual que ancho y clase no es igual a CAMPO_ELIGE
+        desde es valor_letras menos ancho mas 1
+    fin
+    para cada j desde 1 hasta ancho
+        letra es 95
+        si clase es CAMPO_ELIGE
+            letra es 32
+        fin
+        si desde mas j es menor o igual que valor_letras
+            letra es en_437 con (elemento desde mas j de valor_leido)
+            si clase es CAMPO_CLAVE
+                letra es 42
+            si no si letra es menor que 32
+                letra es 32
+            fin
+        fin
+        elemento base mas j de folio es letra
+    fin
+fin
+
+funcion repinta_el_campo con cual
+    rellena con cual
+    fila es (linea_de con cual) menos arriba
+    si fila es mayor o igual que 0 y fila es menor que A_LA_VISTA
+        pinta_la_linea con fila
+    fin
+fin
+
+funcion boton_de con cual
+    si es_boton con cual
+        devuelve cual
+    fin
+    k es 1
+    mientras k es menor o igual que cuantos_enlaces
+        si (es_boton con k) y (de_enlace con k y E_ENVUELVE) es (de_enlace con cual y E_ENVUELVE)
+            devuelve k
+        fin
+        k es k mas 1
+    fin
+    devuelve 0
+fin
+
+funcion a_donde_manda con cual
+    comparte largo_destino y largo_ancla
+    boton es boton_de con cual
+    donde es 0
+    si boton no es igual a 0
+        donde es de_campo con boton y "formaction"
+        mide es valor_mide
+    fin
+    si donde es 0
+        n es de_enlace con cual y E_ENVUELVE
+        donde es de_formulario con n y F_ACCION
+        mide es de_formulario con n y F_MIDE
+    fin
+    si donde es 0 o mide es 0
+        largo_ancla es 0
+        largo_destino es copia_letras con destino y pagina y largo_pagina
+        devuelve 0
+    fin
+    devuelve resuelve con donde y mide y verdadero
+fin
+
+funcion se_manda_dentro con cual
+    boton es boton_de con cual
+    si boton no es igual a 0
+        si lleva_el_campo con boton y "formmethod"
+            devuelve (que_metodo con (de_enlace con boton y E_URL) y (fin_del_campo con boton) y "formmethod") es 1
+        fin
+    fin
+    devuelve (de_formulario con (de_enlace con cual y E_ENVUELVE) y F_POST) es 1
+fin
+
+funcion nadie_lo_lee
+    si empieza_por con destino y 1 y largo_destino y "https://"
+        devuelve verdadero
+    fin
+    acaba es fin_de_casa con destino y largo_destino
+    devuelve acaba es mayor que 6 y (empieza_por con destino y acaba menos 5 y acaba y ".onion")
+fin
+
+funcion di_que_hace con cual
+    clase es clase_de con cual
+    si (de_enlace con cual y E_ENVUELVE) es 0
+        texto_en con RENGLONES y 2 y "Eso no va en ningún formulario: no hay a dónde mandarlo." y AMARILLO
+    si no si se_marca con cual
+        texto_en con RENGLONES y 2 y "Espacio o intro: marcarla" y GRIS_OSCURO
+    si no si clase es CAMPO_ELIGE
+        texto_en con RENGLONES y 2 y "Flechas a los lados, o una letra: cambiarla" y GRIS_OSCURO
+    si no si clase es CAMPO_LARGO
+        texto_en con RENGLONES y 2 y "Escribe. Para mandarlo, tabulador hasta el botón" y GRIS_OSCURO
+    si no si (a_donde_manda con cual) no es igual a 0
+        texto_en con RENGLONES y 2 y "Eso se manda a algo que no es una web." y AMARILLO
+    si no
+        c es 2
+        si no (es_boton con cual)
+            c es texto_en con RENGLONES y c y "Escribe. " y GRIS_OSCURO
+        fin
+        si nadie_lo_lee
+            c es texto_en con RENGLONES y c y "Intro lo manda a " y AMARILLO
+        si no
+            c es texto_en con RENGLONES y c y "Intro lo manda SIN CIFRAR a " y ROJO_CLARO
+        fin
+        pinta_el_destino con c y verdadero
+    fin
+fin
+
+funcion en_cuerpo con letra
+    comparte cuerpo_mide y cuerpo_lleno
+    si cuerpo_mide es CUPO_CUERPO
+        cuerpo_lleno es verdadero
+        devuelve nada
+    fin
+    cuerpo_mide es cuerpo_mide mas 1
+    elemento cuerpo_mide de cuerpo es letra
+fin
+
+funcion codifica_byte con byte
+    suya es minuscula con byte
+    si byte es 32
+        en_cuerpo con 43
+    si no si (suya es mayor o igual que 97 y suya es menor o igual que 122) o (byte es mayor o igual que 48 y byte es menor o igual que 57) o byte es 42 o byte es 45 o byte es 46 o byte es 95
+        en_cuerpo con byte
+    si no
+        en_cuerpo con 37
+        en_cuerpo con (elemento (cociente con byte y 16) mas 1 de "0123456789ABCDEF")
+        en_cuerpo con (elemento byte resto 16 mas 1 de "0123456789ABCDEF")
+    fin
+fin
+
+funcion codifica con punto
+    si punto es 10
+        codifica_byte con 13
+        codifica_byte con 10
+    si no si punto es menor que 128
+        codifica_byte con punto
+    si no si punto es menor que 2048
+        codifica_byte con 192 mas cociente con punto y 64
+        codifica_byte con 128 mas punto resto 64
+    si no si punto es menor que 65536
+        codifica_byte con 224 mas cociente con punto y 4096
+        codifica_byte con 128 mas (cociente con punto y 64) resto 64
+        codifica_byte con 128 mas punto resto 64
+    si no
+        codifica_byte con 240 mas cociente con punto y 262144
+        codifica_byte con 128 mas (cociente con punto y 4096) resto 64
+        codifica_byte con 128 mas (cociente con punto y 64) resto 64
+        codifica_byte con 128 mas punto resto 64
+    fin
+fin
+
+funcion codifica_trozo con i y mide y saltos
+    hasta es i mas mide menos 1
+    antes es 0
+    mientras i es menor o igual que hasta y no cuerpo_lleno
+        punto es punto_en con i y hasta
+        i es fin_punto
+        si punto es 13 o (punto es 10 y antes no es igual a 13)
+            si saltos
+                codifica con 10
+            fin
+        si no si punto no es igual a 10
+            codifica con punto
+        fin
+        antes es punto
+    fin
+fin
+
+funcion apunta_el_valor con cual
+    clase es clase_de con cual
+    si (se_escribe_en con cual) y (de_enlace con cual y E_TESELA) no es igual a 0
+        lee_el_valor con cual
+        i es 1
+        mientras i es menor o igual que valor_letras
+            codifica con (elemento i de valor_leido)
+            i es i mas 1
+        fin
+        devuelve nada
+    fin
+    si clase es CAMPO_ELIGE
+        donde es atributo con opcion_en y opcion_acaba y "value"
+        si donde es 0
+            donde es texto_de_la_opcion
+        fin
+    si no
+        donde es donde_esta_lo_suyo con cual
+    fin
+    si (se_marca con cual) y donde es 0
+        codifica con 111
+        codifica con 110
+    si no si donde no es igual a 0
+        codifica_trozo con donde y valor_mide y (no ((se_escribe_en con cual) y clase no es igual a CAMPO_LARGO))
+    fin
+fin
+
+funcion va_en_lo_que_mando con cual y boton
+    si es_boton con cual
+        devuelve cual es boton
+    si no si se_marca con cual
+        devuelve esta_marcada con cual
+    si no si (clase_de con cual) es CAMPO_ELIGE
+        devuelve (la_elegida con cual) no es igual a 0
+    fin
+    devuelve verdadero
+fin
+
+funcion junta_lo_escrito con n y boton
+    comparte cuerpo_mide y cuerpo_lleno
+    cuerpo_mide es 0
+    cuerpo_lleno es falso
+    k es 1
+    mientras k es menor o igual que cuantos_enlaces
+        si (clase_de con k) es mayor que 1 y (de_enlace con k y E_ENVUELVE) es n
+            donde es de_campo con k y "name"
+            mide es valor_mide
+            si donde no es igual a 0 y mide es mayor que 0
+                si va_en_lo_que_mando con k y boton
+                    si cuerpo_mide es mayor que 0
+                        en_cuerpo con 38
+                    fin
+                    codifica_trozo con donde y mide y verdadero
+                    en_cuerpo con 61
+                    apunta_el_valor con k
+                fin
+            fin
+        fin
+        k es k mas 1
+    fin
+fin
+
+funcion lleva_clave con n
+    k es 1
+    mientras k es menor o igual que cuantos_enlaces
+        si (clase_de con k) es CAMPO_CLAVE y (de_enlace con k y E_ENVUELVE) es n
+            lee_el_valor con k
+            si valor_letras es mayor que 0 o valor_a_medias
+                devuelve verdadero
+            fin
+        fin
+        k es k mas 1
+    fin
+    devuelve falso
+fin
+
+funcion manda_el_formulario con cual
+    comparte avisado y hay_cuerpo y cuerpo_mide y largo_destino y largo_ancla y desborda
+    n es de_enlace con cual y E_ENVUELVE
+    si n es 0
+        devuelve nada
+    fin
+    si (de_formulario con n y F_ROTO) es 1
+        di con "Ese formulario es demasiado grande para mí." y ROJO_CLARO
+        devuelve nada
+    fin
+    si (a_donde_manda con cual) no es igual a 0
+        devuelve nada
+    fin
+    dentro es se_manda_dentro con cual
+    si lleva_clave con n
+        si no dentro
+            di con "Eso dejaría tu contraseña escrita en la dirección. No va." y ROJO_CLARO
+            devuelve nada
+        fin
+        si no nadie_lo_lee y avisado no es igual a cual
+            avisado es cual
+            di con "Tu contraseña iría sin cifrar. Intro otra vez, y la mando." y ROJO_CLARO
+            devuelve nada
+        fin
+    fin
+    avisado es 0
+    junta_lo_escrito con n y (boton_de con cual)
+    largo_ancla es 0
+    desborda es falso
+    si no dentro
+        i es 1
+        mientras i es menor o igual que largo_destino y (elemento i de destino) no es igual a 63
+            i es i mas 1
+        fin
+        largo_destino es i menos 1
+        si (fin_de_casa con destino y largo_destino) es largo_destino
+            apunta_en_destino con 47
+        fin
+        apunta_en_destino con 63
+        apunta_trozo con cuerpo y 1 y cuerpo_mide
+    fin
+    si cuerpo_lleno o desborda
+        di con "Es más largo de lo que sé mandar. No he mandado nada." y ROJO_CLARO
+        devuelve nada
+    fin
+    hay_cuerpo es dentro
+    pon_el_destino
+    abre_la_escrita
+    hay_cuerpo es falso
+fin
+
+funcion usa_el_campo con cual
+    si (clase_de con cual) es CAMPO_REDONDO
+        marca_una con cual
+        pinta_la_pagina
+    si no si (clase_de con cual) es CAMPO_CASILLA
+        estado es MARCADA
+        si esta_marcada con cual
+            estado es SIN_MARCAR
+        fin
+        en_enlace con cual y E_TESELA y estado
+        repinta_el_campo con cual
+    si no si (clase_de con cual) es CAMPO_ELIGE
+        cambia_la_opcion con cual y 1 y 0
+    si no
+        manda_el_formulario con cual
+    fin
+fin
+
+funcion es_letra con tecla
+    devuelve tecla es mayor o igual que 32 y tecla es menor que 256 y tecla no es igual a 127
+fin
+
+funcion escribe_en con cual y tecla
+    comparte cuantos_escritos
+    si lleva_el_campo con cual y "readonly"
+        di con "Esa casilla no se deja cambiar." y AMARILLO
+        devuelve nada
+    fin
+    lee_el_valor con cual
+    si valor_a_medias
+        di con "Lo que trae escrito no me cabe, así que no lo toco." y AMARILLO
+        devuelve nada
+    fin
+    sitio_escrito es de_enlace con cual y E_TESELA
+    si sitio_escrito es 0
+        si cuantos_escritos es CUPO_ESCRITOS
+            di con "Ya has escrito en demasiadas casillas. No me caben más." y AMARILLO
+            devuelve nada
+        fin
+        cuantos_escritos es cuantos_escritos mas 1
+        sitio_escrito es cuantos_escritos
+        en_enlace con cual y E_TESELA y sitio_escrito
+    fin
+    mide es valor_letras
+    si tecla es TECLA_BORRA
+        si mide es mayor que 0
+            mide es mide menos 1
+        fin
+    si no
+        tope es CUPO_VALOR
+        donde es de_campo con cual y "maxlength"
+        si donde no es igual a 0 y valor_mide es mayor que 0
+            suyo es numero_leido con donde
+            si suyo es mayor que 0 y suyo es menor que tope
+                tope es suyo
+            fin
+        fin
+        si mide es mayor o igual que tope
+            di con "Ahí no cabe más." y AMARILLO
+            devuelve nada
+        fin
+        mide es mide mas 1
+        elemento mide de valor_leido es de_437 con tecla
+    fin
+    elemento sitio_escrito de escritos_mide es mide
+    si mide es mayor que 0
+        copia_region con escritos y (sitio_escrito menos 1) por CUPO_VALOR mas 1 y valor_leido y 1 y mide
+    fin
+    repinta_el_campo con cual
+fin
+
+funcion atiende_en_el_campo con tecla
+    si elegido es 0
+        devuelve falso
+    fin
+    si se_escribe_en con elegido
+        si tecla es TECLA_INTRO y (clase_de con elegido) es CAMPO_LARGO
+            escribe_en con elegido y 10
+        si no si tecla es TECLA_BORRA o (es_letra con tecla)
+            escribe_en con elegido y tecla
+        si no
+            devuelve tecla es TECLA_IZQUIERDA o tecla es TECLA_DERECHA
+        fin
+        devuelve verdadero
+    fin
+    si (se_marca con elegido) y tecla es 32
+        usa_el_campo con elegido
+        devuelve verdadero
+    fin
+    si (clase_de con elegido) es CAMPO_ELIGE
+        si tecla es TECLA_IZQUIERDA
+            cambia_la_opcion con elegido y 0 menos 1 y 0
+        si no si tecla es TECLA_DERECHA o tecla es 32
+            cambia_la_opcion con elegido y 1 y 0
+        si no si es_letra con tecla
+            cambia_la_opcion con elegido y 1 y tecla
+        si no
+            devuelve falso
+        fin
+        devuelve verdadero
+    fin
+    devuelve falso
+fin
+
+funcion es_busqueda
+    si no tecleada o (empieza_por con direccion y 1 y largo_direccion y "http://") o (empieza_por con direccion y 1 y largo_direccion y "https://")
+        devuelve falso
+    fin
+    es_de_casa es falso
+    en_la_casa es verdadero
+    i es 1
+    mientras i es menor o igual que largo_direccion
+        letra es elemento i de direccion
+        si letra es 32 o (letra es mayor o igual que 128 y en_la_casa)
+            devuelve verdadero
+        si no si letra es 47
+            en_la_casa es falso
+        si no si en_la_casa y (letra es 46 o letra es 58)
+            es_de_casa es verdadero
+        fin
+        i es i mas 1
+    fin
+    devuelve no es_de_casa
+fin
+
+funcion limpia_lo_escrito
+    comparte largo_cruda y largo_direccion y desborda
+    largo_cruda es 0
+    desborda es falso
+    para cada i desde 1 hasta largo_direccion
+        letra es elemento i de direccion
+        si letra es 32 o letra es mayor o igual que 128
+            mete_en_cruda con (de_437 con letra)
+        si no
+            en_cruda con letra
+        fin
+    fin
+    si no desborda
+        largo_direccion es copia_letras con direccion y cruda y largo_cruda
+    fin
+fin
+
+funcion busca_en_internet
+    comparte largo_destino y desborda y cuerpo_mide y cuerpo_lleno
+    salgo es llama_al_sistema con COMO_SALGO
+    si salgo es 2
+        di_el_fallo con SIN_TOR
+        devuelve nada
+    fin
+    quien es BUSCADOR
+    si salgo es 1
+        quien es BUSCADOR_ONION
+    fin
+    cuerpo_mide es 0
+    cuerpo_lleno es falso
+    para cada i desde 1 hasta largo_direccion
+        codifica con (de_437 con (elemento i de direccion))
+    fin
+    largo_destino es 0
+    desborda es falso
+    apunta_trozo con quien y 1 y largo de quien
+    apunta_trozo con "lite/?q=" y 1 y 8
+    apunta_trozo con cuerpo y 1 y cuerpo_mide
+    si desborda o cuerpo_lleno
+        di con "Es demasiado largo para buscarlo." y ROJO_CLARO
+        devuelve nada
+    fin
+    pon_el_destino
+    abre_la_escrita
+fin
+
+funcion abre_o_busca
+    comparte largo_direccion
+    mientras largo_direccion es mayor que 1 y (elemento largo_direccion de direccion) es 32
+        largo_direccion es largo_direccion menos 1
+    fin
+    si es_busqueda
+        busca_en_internet
+    si no
+        limpia_lo_escrito
+        abre_la_escrita
+    fin
+fin
+
+funcion teclea_arriba con tecla
+    comparte largo_direccion
+    si no tecleada
+        largo_direccion es 0
+    fin
+    si largo_direccion es CUPO_DIRECCION o (tecla es 32 y largo_direccion es 0)
+        devuelve nada
+    fin
+    elemento largo_direccion mas 1 de direccion es tecla
+    cambia_lo_escrito con largo_direccion mas 1
+fin
+
 funcion cambia_lo_escrito con mide
-    comparte largo_direccion y elegido
+    comparte largo_direccion y elegido y tecleada
+    tecleada es verdadero
     largo_direccion es mide
     pinta_la_direccion
     si elegido no es igual a 0
@@ -2850,28 +4081,11 @@ funcion cambia_lo_escrito con mide
     fin
 fin
 
-llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
-pinta_la_direccion
-si grande es menor que 0 o mas_sitio es menor que 0
-    di con "No hay memoria para mí." y ROJO_CLARO
-si no
-    pon_la_portada
-fin
-mientras verdadero
-    tecla es llama_al_sistema con LEE_TECLA
-    si grande es menor que 0 o mas_sitio es menor que 0
-        llama_al_sistema con DUERME y 100
-    si no si tecla es 0
-        pulsado es llama_al_sistema con DONDE_PULSO
-        si pulsado es mayor que 0
-            atiende_el_pulso con pulsado
-        si no
-            llama_al_sistema con DUERME y 2
-        fin
-    si no si tecla es TECLA_INTRO y elegido no es igual a 0
+funcion atiende_la_tecla con tecla
+    si tecla es TECLA_INTRO y elegido no es igual a 0
         abre_el_elegido
     si no si tecla es TECLA_INTRO y largo_direccion es mayor que 0
-        abre_la_escrita
+        abre_o_busca
     si no si tecla es TECLA_INTRO
         pon_la_portada
     si no si tecla es TECLA_BORRA y largo_direccion es mayor que 0
@@ -2890,8 +4104,33 @@ mientras verdadero
         recorre con 0 menos lineas
     si no si tecla es TECLA_FIN
         recorre con lineas
-    si no si tecla es mayor que 32 y tecla es menor que 127 y largo_direccion es menor que CUPO_DIRECCION
-        elemento largo_direccion mas 1 de direccion es tecla
-        cambia_lo_escrito con largo_direccion mas 1
+    si no si es_letra con tecla
+        teclea_arriba con tecla
+    fin
+fin
+
+llama_al_sistema con PIDE_VENTANA y COLUMNAS y RENGLONES
+pinta_la_direccion
+si grande es menor que 0 o mas_sitio es menor que 0
+    di con "No hay memoria para mí." y ROJO_CLARO
+si no
+    pon_la_portada
+fin
+mientras verdadero
+    tecla es llama_al_sistema con LEE_TECLA
+    si tecla no es igual a 0 y tecla no es igual a TECLA_INTRO
+        avisado es 0
+    fin
+    si grande es menor que 0 o mas_sitio es menor que 0
+        llama_al_sistema con DUERME y 100
+    si no si tecla es 0
+        pulsado es llama_al_sistema con DONDE_PULSO
+        si pulsado es mayor que 0
+            atiende_el_pulso con pulsado
+        si no
+            llama_al_sistema con DUERME y 2
+        fin
+    si no si no (atiende_en_el_campo con tecla)
+        atiende_la_tecla con tecla
     fin
 fin

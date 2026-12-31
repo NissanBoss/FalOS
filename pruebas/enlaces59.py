@@ -98,7 +98,7 @@ def abre_sitios(puerto):
 
         def do_GET(self):
             pedidas.append((self.server.server_port - puerto, self.path))
-            if self.headers.keys() != ["Host"]:
+            if self.headers.keys() != ["Host", "User-Agent"]:
                 pedidas.append(("cuenta de más", self.headers.items()))
             codigo, clase, cuerpo = 404, "text/html", b"<p>No hay nada"
             if self.path in mias:

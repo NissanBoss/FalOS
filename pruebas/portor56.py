@@ -8,6 +8,8 @@ from torres56 import DeTor, nombres, sale_a_otro_sitio, tres_que_votan
 A_LAS_CLARAS, CIFRADA, SIN_SALIDA, CALLADO, DNS = 8056, 8057, 8059, 8058, 8353
 SECRETO = "lo que nadie de por medio debe leer"
 LARGA = 700000
+MUCHO = "x" * 2700
+mandado = []
 for sobra in "portor56.txt", "portor56.pcap":
     if os.path.exists(sobra):
         os.remove(sobra)
@@ -22,6 +24,10 @@ class Sitio(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         visitas.append((self.server.server_port, self.path, self.headers["Host"]))
         cuerpo = ("<h1>Hola por Tor</h1><p>" + SECRETO).encode()
+        if self.command == "POST":
+            mandado.append(self.rfile.read(int(self.headers["Content-Length"])).decode())
+        elif self.path == "/formulario":
+            cuerpo = ('<form method=post action=/toma><input type=password name=a><input type=hidden name=b value="%s"></form>' % MUCHO).encode()
         if self.path == "/larga":
             cuerpo += b"<p>" + b"palabra " * (LARGA // 8) + b"<p>fin"
         self.send_response(200)
@@ -29,6 +35,8 @@ class Sitio(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(cuerpo)))
         self.end_headers()
         self.wfile.write(cuerpo)
+
+    do_POST = do_GET
 
 
 class Servidor(http.server.ThreadingHTTPServer):
@@ -74,6 +82,22 @@ with tres_que_votan(DE_LA_RED) as red:
         o.visita("pagina.prueba:%d/otra" % A_LAS_CLARAS, "por Tor y sin cifrar.", permiso=None)
         o.visita("https://segura.prueba:%d" % CIFRADA, "cifrada y por Tor.", "Lo firma Raiz de prueba", "solo para segura.prueba")
         o.visita("https://segura.prueba:%d/larga" % CIFRADA, "cifrada y por Tor.", permiso=None)
+        for sitio, permiso in ("https://segura.prueba:%d" % CIFRADA, None), ("pagina.prueba:%d" % A_LAS_CLARAS, "deja 2"):
+            o.visita(sitio + "/formulario", "por Tor", permiso=permiso)
+            acabadas = o.cuenta("web acabó por Tor: ")
+            o.ordena("teclado 2", .4)
+            o.pide("sendkey tab", .4)
+            for letra in "clave":
+                o.pide("sendkey " + letra)
+            o.pide("sendkey ret", 1)
+            if permiso:
+                o.en_pantalla("Tu contraseña iría sin cifrar. Intro otra vez, y la mando.")
+                o.pide("sendkey ret", 1)
+            o.espera("web acabó por Tor: ", acabadas + 1)
+            o.en_pantalla("Hola por Tor")
+        if mandado != ["a=clave&b=" + MUCHO] * 2:
+            o.falla("no ha llegado lo que mandaba: %r" % mandado)
+        print("lo escrito en un formulario llega entero, cifrado o no")
         o.visita("pagina.prueba:%d" % SIN_SALIDA, "Ese repetidor no deja salir ahí.")
         o.visita("pagina.prueba:%d" % CALLADO, "Ahí no escucha nadie|Por ahí no se llega.")
         o.visita("nada.falso", "El tercer repetidor no encuentra esa web.")
@@ -136,7 +160,8 @@ with tres_que_votan(DE_LA_RED) as red:
         o.qemu.kill()
 
 pedidas = [(puerto, ruta) for puerto, ruta, _ in visitas]
-if pedidas != [(A_LAS_CLARAS, "/"), (A_LAS_CLARAS, "/otra"), (CIFRADA, "/"), (CIFRADA, "/larga")]:
+if pedidas != [(A_LAS_CLARAS, "/"), (A_LAS_CLARAS, "/otra"), (CIFRADA, "/"), (CIFRADA, "/larga"),
+               (CIFRADA, "/formulario"), (CIFRADA, "/toma"), (A_LAS_CLARAS, "/formulario"), (A_LAS_CLARAS, "/toma")]:
     sys.exit("al servidor le ha llegado otra cosa: %r" % visitas)
 if not {"pagina.prueba", "segura.prueba", "nada.falso"} <= set(preguntados):
     sys.exit("no ha preguntado el tercero dónde está la web: %r" % preguntados)

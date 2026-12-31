@@ -1592,7 +1592,7 @@ jobs:
           timeout 600 python3 tcp50.py
           timeout 600 python3 tcp50.py intel
 
-      - name: web abre la direccion que escribes, y al servidor no le cuenta nada mas
+      - name: web abre la direccion que escribes, y al servidor le dice lo justo
         if: matrix.grupo == 'red'
         run: |
           cp "$GITHUB_WORKSPACE/pruebas/web50.py" web50.py
@@ -1614,6 +1614,16 @@ jobs:
         if: matrix.grupo == 'red'
         run: |
           timeout 900 /tmp/argon/bin/python pruebas/html59.py 59 1500
+
+      - name: Los formularios se rellenan, dicen a dónde va lo que escribes y piden permiso
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/formularios60.py
+
+      - name: Los formularios mandan lo mismo que un navegador, y los rotos no tumban nada
+        if: matrix.grupo == 'red'
+        run: |
+          timeout 900 /tmp/argon/bin/python pruebas/html60.py 60 600
 
       - name: Las cuentas de TLS dan lo mismo que las de otra biblioteca
         if: matrix.grupo == 'red'

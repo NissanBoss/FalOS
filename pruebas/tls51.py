@@ -244,7 +244,7 @@ o.teclea("lanza web", 3)
 tarda = prueba(o, BUENO, "bytes, cifrada.", "Es quien dice ser. Lo firma Raiz de prueba",
                "Por aquí nadie mira", "Renglón 0")
 o.exige(pedidas and pedidas[0][1:3] == ("TLSv1.3", "TLS_CHACHA20_POLY1305_SHA256"), "no va por TLS 1.3: %r" % pedidas)
-o.exige(set(pedidas[0][3]) == {"Host"}, "web cuenta de más: %r" % pedidas)
+o.exige(set(pedidas[0][3]) == {"Host", "User-Agent"}, "web cuenta de más: %r" % pedidas)
 print("una página de %d bytes cifrada con TLS 1.3 y el OpenSSL de Python, en %.1f s" % (len(LARGA), tarda))
 
 prueba(o, CAMBIA, "bytes, cifrada.", "Por aquí nadie mira")

@@ -102,7 +102,7 @@ with tres_que_votan(DE_LA_RED, sin_voto=3) as red:
         o.visita("http://www." + abierto + "/otra", "por Tor y cifrada hasta él.", segundos=120)
         escondido.proceso.kill()
         acabadas = o.cuenta("web acabó por Tor: ")
-        o.visita(abierto + "/no", "Está publicado, pero no ha venido.|Por ahí no se llega.", segundos=280)
+        o.visita(abierto + "/no", "Está publicado, pero no ha venido. Intro, y otra vez.|Por ahí no se llega. Intro, y va por otro camino.", segundos=280)
         intentos = o.cuenta("web acabó por Tor: ") - acabadas
         if intentos not in (2, 3):
             o.falla("web se ha rendido a la %d" % intentos)

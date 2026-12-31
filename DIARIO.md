@@ -2,6 +2,55 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 60: buscar en internet
+
+![web ha buscado volcanes activos en el .onion de DuckDuckGo y enseña los primeros resultados](capturas/dia-60.png)
+
+**Lo que hay.** Escribes palabras en `web` en vez de una dirección, y las busca. La foto es una
+búsqueda de verdad en DuckDuckGo, por Tor. Eliges un resultado, le das a intro y se abre.
+
+Y se pueden rellenar los formularios de cualquier web: texto, contraseñas, casillas, listas y
+sus botones.
+
+**Lo que se aprende.** Que un formulario es la primera cosa de `web` que manda algo tuyo. Hasta
+ayer solo pedía. Por eso, al llegar a una casilla, abajo pone a qué web irá lo que escribas y si
+va sin cifrar, y hasta que no lo mandas no sale nada. Hay dos maneras de mandarlo:
+
+- **En la dirección.** Es lo que hace un buscador, y sirve para guardar el enlace. Para una
+  contraseña es malísimo, porque se queda escrita en el historial y en los registros del
+  servidor. Si una web lo pide así, `web` se niega.
+- **Dentro.** Es lo que hace una compra. Mandarlo dos veces puede ser comprar dos veces, así
+  que `web` no lo repite nunca él solo: ni al volver atrás, ni si se corta, ni aunque la web le
+  diga que lo mande a otro sitio.
+
+Los buscadores tienen además un truco: sus enlaces no llevan a la página, llevan al buscador, que
+apunta cuál has pulsado y luego te manda allí. El destino va escrito dentro del enlace, así que
+`web` lo lee y va derecho.
+
+También he cambiado una idea. `web` no decía qué navegador era, y creía que eso era lo más
+discreto. Era al revés: casi nadie lo calla, así que callarlo te señala, y Wikipedia ni abría.
+Ahora dice lo mismo que todos los Tor Browser, y Wikipedia abre.
+
+**Lo que falló.**
+
+- **Mandaba una respuesta de más.** De los botones redondos solo se puede elegir uno. Si la web
+  traía dos marcados, `web` mandaba los dos. Un navegador manda el último.
+- **Se comía los saltos de línea.** Si la web dejaba escrito un texto con varias líneas de cierta
+  manera, llegaban como una sola.
+- **Volver atrás podía enseñar otra página.** Si lo que mandabas contestaba en la misma dirección
+  de antes, `web` las confundía.
+- **Una lista con miles de opciones lo dejaba pensando** al pulsar una letra. La recorría entera
+  por cada opción.
+
+Para cazar los de ese tipo hay una prueba nueva: inventa páginas con formularios al azar, pulsa
+todos sus botones y mira que lo que manda cada uno sea letra por letra lo que mandaría un
+navegador. Van miles. También le da cientos de páginas rotas a propósito, y no se cae.
+
+**Lo que queda.** No hay cookies: puedes mandar tu usuario y tu contraseña, pero la página
+siguiente ya no sabe quién eres. No hay JavaScript, y no manda archivos. Y el buscador es de
+otros: por Tor no sabe quién eres, pero sí qué buscas. Está todo en
+[lo que no cubre](README.md#lo-que-no-cubre).
+
 ## Día 59: `web` pulsa enlaces y enseña fotos
 
 ![web en FalOS con la foto de un atardecer en Yellowstone dentro de la página, y debajo los tres repetidores de Tor por los que ha venido](capturas/dia-59.png)

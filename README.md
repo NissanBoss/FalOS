@@ -702,8 +702,9 @@ programa pida entonces espera a que vuelvas.
 página, con los títulos en blanco y los enlaces en azul. Pregunta dos
 veces: una para el DNS y otra para el servidor. En
 info.cern.ch/hypertext/WWW/TheProject.html sigue la primera página web de la
-historia, y se lee entera. No le cuenta al servidor qué navegador eres, ni tu idioma:
-solo manda la dirección que pides. Tu IP sí la ve.
+historia, y se lee entera. Al servidor le dice que es el mismo navegador que dicen ser
+todos los Tor Browser, porque sin decir ninguno hay webs que no abren. Ni tu idioma, ni de
+qué página vienes, ni cookies. Tu IP sí la ve.
 
 ```
 lanza web
@@ -730,6 +731,19 @@ Las imágenes salen como `[Imagen: lo que dice que es]` y **no se bajan hasta qu
 pulsas**. Cada una que se baja le cuenta a un servidor que estás ahí mirando, y muchas
 veces ni siquiera es el de la página. Las que miden un punto no están para que las veas,
 están para contarte, así que ni las nombra. Lee PNG, JPEG y GIF.
+
+Para buscar, escribe palabras en vez de una dirección. `web` se las pregunta a
+[DuckDuckGo](https://duckduckgo.com/lite/), y si vas por Tor, a su `.onion`, sin salir de
+la red. Los enlaces que da el buscador pasan por él para apuntar cuál abres: `web` les
+quita ese paso y va derecho.
+
+![web ha buscado volcanes activos en el .onion de DuckDuckGo y enseña los primeros resultados](capturas/dia-60.png)
+
+También rellena formularios: texto, contraseñas, casillas y listas. Al llegar a un campo
+con el tabulador, abajo pone a qué web irá lo que escribas y si va sin cifrar. Hasta que
+no lo mandas, no sale nada. Una contraseña no la deja escrita en una dirección, y si la
+fuera a mandar sin cifrar te lo pregunta antes. Y lo que ya has mandado no lo manda otra
+vez él solo, ni al volver atrás ni porque la web se lo pida: así no se compra nada dos veces.
 
 Antes de pedir nada comprueba el certificado, y te dice quién lo firma:
 
@@ -892,8 +906,10 @@ Tor publica dos `.onion`: FalOS abre uno, baja 400 KB, y con el que pide llave, 
 existe, el mal escrito y el que se apaga dice qué pasa y no se cuelga. Lee la pantalla letra
 a letra mientras va por los enlaces de una web de prueba, y punto por punto las fotos, y
 mira que al servidor no le ha pedido nada que no hayas pulsado. Las imágenes las compara
-con las de Pillow, y las direcciones de los enlaces con las de Python, y a las dos cosas les
-da cientos rotas a propósito. Compara con Python más
+con las de Pillow, y las direcciones de los enlaces con las de Python. De cientos de páginas
+con formularios inventados al azar pulsa todos los botones, y lo que manda cada uno tiene que
+ser letra por letra lo que mandaría un navegador. Y a las tres cosas les da cientos rotas a
+propósito. Compara con Python más
 de mil casos de SHA-1, AES y descompresión, y las llaves, el sorteo y la elección.
 Con la Intel hace lo mismo, y además mira que la dirección de fábrica no
 aparece en ninguna trama, que quitar el cable le cambia la cara, que sin IOMMU no se
@@ -1334,13 +1350,18 @@ vive en él.
   por programa, cuatro en total, y nadie puede llamar a FalOS: solo llama él.
   Mientras se abre, manda o se cierra, la consola espera, 10 segundos como mucho;
   mientras recibe, no. Pedir dirección donde nadie contesta tarda hasta medio minuto.
-- **`web` no tiene JavaScript ni formularios.** No puedes entrar en una cuenta ni buscar,
-  y una página hecha entera con JavaScript sale vacía. De cada una guarda 1 MB, 8.000
-  líneas y 4.000 enlaces. Con `http://` va sin cifrar: quien esté en medio, tu red o tu
-  proveedor, ve qué página pides y puede cambiarla.
-- **Hay webs que no le abren.** `web` no dice qué navegador es, y algunas, como Wikipedia,
-  rechazan a quien no lo dice. Otras, como gnu.org, no contestan a nadie que llegue por
-  Tor: con el Tor oficial tampoco.
+- **`web` no tiene JavaScript ni cookies.** Una página hecha entera con JavaScript sale
+  vacía. Y puedes mandar tu usuario y tu contraseña, pero no quedarte dentro: sin cookies,
+  la página siguiente ya no sabe quién eres. De cada una guarda 1 MB, 8.000 líneas y 4.000
+  enlaces. Con `http://` va sin cifrar: quien esté en medio, tu red o tu proveedor, ve qué
+  página pides y puede cambiarla.
+- **Los formularios tienen tope.** 400 campos por página, 20 casillas en las que escribir, de
+  500 letras cada una, y 2.800 bytes en total por envío. No manda archivos, y un botón puesto
+  fuera de su formulario no sale. Lo que solo funciona con JavaScript, tampoco.
+- **El buscador es de otros.** DuckDuckGo ve lo que buscas. Por Tor no ve quién eres; sin Tor,
+  tu IP sí. Y los resultados son los suyos: FalOS ni los ordena ni los comprueba.
+- **Hay webs que no le abren.** Unas rechazan a ratos a quien llega por Tor, según qué
+  repetidor le toque, y otras, como gnu.org, siempre: con el Tor oficial tampoco se entra.
 - **Las imágenes, solo PNG, JPEG y GIF.** Ni WebP, ni AVIF, ni SVG: `web` lo dice, y si la
   dirección ya lo pone, ni las pide. De un GIF enseña el primer dibujo. Hasta 1,9 MB cada
   una, y a la vez caben dos de las grandes; al traer la tercera, las otras vuelven a ser
@@ -1367,9 +1388,9 @@ vive en él.
   siempre lo mismo. Cada llave se usa una vez y se borra. Lo de los certificados es
   todo público, y ahí no hay llave que se pueda escapar.
 - **`web` por Tor no es el Tor Browser.** Esconde tu IP, pero no te mezcla con nadie:
-  `web` pide las páginas a su manera, y quien lo sepa reconoce que es FalOS. Quien mire
-  tu red ve que hablas con Tor. Y esto lleva cuatro días hecho y no lo ha revisado nadie de
-  fuera. Si te juegas algo, el [Tor Browser](https://www.torproject.org).
+  dice el mismo nombre que él, pero pide las páginas a su manera, y quien lo sepa reconoce
+  que es FalOS. Quien mire tu red ve que hablas con Tor. Y esto lleva cinco días hecho y no
+  lo ha revisado nadie de fuera. Si te juegas algo, el [Tor Browser](https://www.torproject.org).
 - **Sin https, el tercero lo lee todo.** Va cifrado hasta él, y de él a la web no. FalOS
   avisa al pedirte permiso y `web` al enseñarte la página.
 - **Los `.onion` que piden llave no se abren.** `web` te lo dice. Tampoco sabe resolver el

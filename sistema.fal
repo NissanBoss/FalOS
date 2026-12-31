@@ -16074,7 +16074,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 59"
+    pinta con "día 60"
     pon_color con GRIS y NEGRO
 fin
 
