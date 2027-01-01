@@ -55,32 +55,10 @@ funcion pon_le32 con bytes y desde y valor
     fin
 fin
 
-funcion g_blake con v y a y b y c y d y x1 y x2
-    elemento a de v es suma_cuadruple con (suma_cuadruple con (elemento a de v) y (elemento b de v)) y x1
-    elemento d de v es gira_cuadruple con (o_exclusivo_cuadruple con (elemento d de v) y (elemento a de v)) y 32
-    elemento c de v es suma_cuadruple con (elemento c de v) y (elemento d de v)
-    elemento b de v es gira_cuadruple con (o_exclusivo_cuadruple con (elemento b de v) y (elemento c de v)) y 40
-    elemento a de v es suma_cuadruple con (suma_cuadruple con (elemento a de v) y (elemento b de v)) y x2
-    elemento d de v es gira_cuadruple con (o_exclusivo_cuadruple con (elemento d de v) y (elemento a de v)) y 48
-    elemento c de v es suma_cuadruple con (elemento c de v) y (elemento d de v)
-    elemento b de v es gira_cuadruple con (o_exclusivo_cuadruple con (elemento b de v) y (elemento c de v)) y 1
-fin
-
-funcion del_mensaje con m y sigma y k
-    devuelve elemento ((elemento k de sigma) menos 64) de m
-fin
-
 funcion comprime_blake con taller y contador y final
     h es region con taller y 8 y 8
     v es region con taller mas 64 y 16 y 8
-    m es region con taller mas 192 y 16 y 8
-    bloque es region con taller mas 320 y 128
-    sigma es "ABCDEFGHIJKLMNOPOKEIJPNGBMACLHFDLIMAFCPNKODGHBJEHJDBNMLOCGFKEAPIJAFHCEKPOBLMGIDNCMGKALIDENHFPOBJMFBPONEKAHGDJCILNLHOMBDJFAPEIGCKGPOJLDAIMCNHBEKFKCIEHGBFPLJODMNA"
-    j es 1
-    mientras j es menor o igual que 16
-        elemento j de m es palabra_de_bytes con bloque y ((j menos 1) por 8 mas 1)
-        j es j mas 1
-    fin
+    m es region con taller mas 320 y 16 y 8
     j es 1
     mientras j es menor o igual que 8
         elemento j de v es elemento j de h
@@ -91,19 +69,7 @@ funcion comprime_blake con taller y contador y final
     si final
         elemento 15 de v es o_exclusivo_cuadruple con (elemento 15 de v) y (0 menos 1)
     fin
-    ronda es 0
-    mientras ronda es menor que 12
-        b es (ronda resto 10) por 16
-        g_blake con v y 1 y 5 y 9 y 13 y (del_mensaje con m y sigma y b mas 1) y (del_mensaje con m y sigma y b mas 2)
-        g_blake con v y 2 y 6 y 10 y 14 y (del_mensaje con m y sigma y b mas 3) y (del_mensaje con m y sigma y b mas 4)
-        g_blake con v y 3 y 7 y 11 y 15 y (del_mensaje con m y sigma y b mas 5) y (del_mensaje con m y sigma y b mas 6)
-        g_blake con v y 4 y 8 y 12 y 16 y (del_mensaje con m y sigma y b mas 7) y (del_mensaje con m y sigma y b mas 8)
-        g_blake con v y 1 y 6 y 11 y 16 y (del_mensaje con m y sigma y b mas 9) y (del_mensaje con m y sigma y b mas 10)
-        g_blake con v y 2 y 7 y 12 y 13 y (del_mensaje con m y sigma y b mas 11) y (del_mensaje con m y sigma y b mas 12)
-        g_blake con v y 3 y 8 y 9 y 14 y (del_mensaje con m y sigma y b mas 13) y (del_mensaje con m y sigma y b mas 14)
-        g_blake con v y 4 y 5 y 10 y 15 y (del_mensaje con m y sigma y b mas 15) y (del_mensaje con m y sigma y b mas 16)
-        ronda es ronda mas 1
-    fin
+    mezcla_blake con v y m
     j es 1
     mientras j es menor o igual que 8
         elemento j de h es o_exclusivo_cuadruple con (elemento j de h) y (o_exclusivo_cuadruple con (elemento j de v) y (elemento j mas 8 de v))

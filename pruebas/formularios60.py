@@ -142,7 +142,7 @@ def con_post():
         o.dice("Esa casilla no se deja cambiar.", "[quieto")
         o.tecla("tab")
         o.dice("Intro lo manda SIN CIFRAR a 10.0.2.2:8103", no=["Escribe."])
-        o.tecla("ret")
+        o.tecla("ret", 4)
         o.dice("Tu contraseña iría sin cifrar. Intro otra vez, y la mando.")
         exige(o, pedidas, (0, "GET", "/", ""))
         print("casillas, listas y texto se cambian, y con una contraseña sin cifrar pregunta antes")

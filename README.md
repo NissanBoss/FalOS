@@ -1066,17 +1066,22 @@ vive en él.
   consola ya salieron, pero el cargador y el vigilante que los reinicia siguen
   dentro del núcleo, y un fallo ahí para todo. La consola entiende lo que
   escribes, pero lo que hace cada orden (lanzar un programa, enseñarte las
-  tareas) lo sigue haciendo el núcleo. Por eso apenas adelgaza: tiene unas 15.000
+  tareas) lo sigue haciendo el núcleo. Por eso apenas adelgaza: tiene unas 16.000
   líneas, con el cifrado. La pantalla de bloqueo y el portapapeles viven en
   él.
 - **La consola puede dar permisos.** Es lo que tiene que poder hacer: cuando
   escribes `deja`, es ella quien se lo pide al núcleo. La separa de los demás que
   es la única con esa llamada, que FalOS la lanza desde su propia imagen y no del
   disco, y que lo único que le llega es lo que tecleas tú.
-- **Nadie comprueba quién escribió un programa del disco.** No llevan firma. Quien
-  pueda cambiar el disco puede cambiar uno, y FalOS lo lanzará. Lo que le protege
-  es la caja, no saber de dónde viene. Los que haces dentro sí van firmados, con
-  tu llave.
+- **De un programa que no venga con FalOS no sé nada.** El núcleo lleva la huella
+  (BLAKE2b) de cada programa suyo, la calcula otra vez cada vez que lanzas uno y, si
+  no cuadra, no lo lanza. Uno de fuera, como los del [reto](RETO.md), sí arranca, y
+  FalOS avisa de que no lo conoce: lo que te protege de él es la caja. Los que haces
+  dentro van firmados, con tu llave.
+- **La huella vale lo que valga el núcleo.** Quien pueda cambiar también
+  `sistema.bin` puede cambiar la lista. En el pendrive eso lo nota
+  [su huella](#lo-que-guardas-en-el-pendrive), que va firmada con tu contraseña; en
+  un disco suelto, nada. Y se miran los programas, no los textos de [disco/](disco).
 - **La cabecera se mira, el código no.** Un programa que no miente sobre su forma
   se carga aunque sea malo. Hace lo que quiera dentro de su caja.
 - **El programa de la pantalla ve todo lo que se pinta, y puede pintar mentiras.**
@@ -1320,9 +1325,10 @@ vive en él.
   ceros encima no las alcanza. Lo que guardan los programas va cifrado, así que
   esas copias son ruido; el índice, con los nombres, no.
 - **El permiso para siempre va por el nombre.** Se apunta que `veces` puede
-  guardar, no qué `veces`: si alguien cambia `veces.prg` por otro programa con el
-  mismo nombre, el nuevo lo hereda. Y quien pueda tocar el disco puede escribir
-  `permisos.sis` a mano. Ningún programa de dentro puede.
+  guardar, no qué `veces`. Con los que vienen con FalOS da igual, porque otro con su
+  nombre no arranca; uno tuyo, si alguien te lo cambia en el disco, sí lo hereda. Y
+  quien pueda tocar el disco puede escribir `permisos.sis` a mano. Ningún programa
+  de dentro puede.
 - **Si el controlador de la red es otro, puede enviar lo que quiera.** El núcleo
   le da la tarjeta, no mira cada trama. Quien cambie `controladores/red.fal` o `controladores/intel.fal` y
   vuelva a compilar el núcleo, o lo cambie dentro de la imagen, puede sacar
@@ -1496,11 +1502,11 @@ vive en él.
 - **Spectre es otra cosa.** Engaña a la predicción de saltos para que el
   propio núcleo, u otro programa, lea por adelantado lo que su código no
   leería. Pide otros arreglos, y FalOS no tiene ninguno.
-- **Dos programas pueden hablarse a escondidas.** El núcleo no guarda los
-  registros del x87 de cada programa, así que dos hechos a mano pueden pasarse
-  datos por ahí, y también midiendo el tiempo. Uno sin red se lo puede contar a
-  otro que sí la tenga. No es una fuga del núcleo: Fal no usa el x87, y el núcleo
-  no deja nada en él.
+- **Dos programas pueden hablarse a escondidas.** Ya no por los registros: los que
+  el núcleo no guarda están apagados o vuelven a cero. Pero sí midiendo el tiempo:
+  uno trabaja mucho o poco y el otro lo nota en lo que tarda lo suyo. El contador de
+  ciclos del procesador lo tienen prohibido, así que va despacio, pero va, y uno sin
+  red se lo puede contar a otro que sí la tenga.
 - **No es seguro todavía.** Está diseñado para el aislamiento, que no es lo
   mismo. Un sistema es seguro cuando alguien de fuera intenta romperlo y no
   puede, y eso aquí aún no ha pasado: para eso está el [reto](RETO.md). No lo

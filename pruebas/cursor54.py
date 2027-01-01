@@ -8,7 +8,7 @@ with open("sistema.fal", encoding="utf-8") as archivo:
 if fuente.count(SUBE) != 1:
     sys.exit("baja ya no sube la pantalla como esperaba esta prueba")
 os.makedirs("cursor54", exist_ok=True)
-for cosa in ("comun", "controladores"):
+for cosa in ("comun", "controladores", "programas"):
     shutil.copytree(cosa, "cursor54/" + cosa, dirs_exist_ok=True)
 shutil.copy("consola.fal", "cursor54")
 with open("cursor54/sistema.fal", "w", encoding="utf-8", newline="\n") as archivo:

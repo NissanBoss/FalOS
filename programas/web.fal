@@ -12,6 +12,7 @@ usa "../comun/infla.fal"
 usa "../comun/fotos.fal"
 usa "../comun/jpeg.fal"
 
+PIDE_TICS es 3
 DUERME es 4
 LEE_TECLA es 11
 PIDE_VENTANA es 12
@@ -184,6 +185,10 @@ hay_cuerpo es falso
 salio_de_mandar es falso
 cual_pagina es 0
 avisado es 0
+avisado_en es 0
+abierta_en es 0
+DA_TIEMPO_A_LEER es 100
+ES_DE_ANTES es 30
 tecleada es falso
 
 E_DESDE es 1
@@ -3824,7 +3829,7 @@ funcion lleva_clave con n
 fin
 
 funcion manda_el_formulario con cual
-    comparte avisado y hay_cuerpo y cuerpo_mide y largo_destino y largo_ancla y desborda
+    comparte avisado y avisado_en y hay_cuerpo y cuerpo_mide y largo_destino y largo_ancla y desborda
     n es de_enlace con cual y E_ENVUELVE
     si n es 0
         devuelve nada
@@ -3842,7 +3847,11 @@ funcion manda_el_formulario con cual
             di con "Eso dejaría tu contraseña escrita en la dirección. No va." y ROJO_CLARO
             devuelve nada
         fin
-        si no nadie_lo_lee y avisado no es igual a cual
+        ahora es llama_al_sistema con PIDE_TICS
+        si no nadie_lo_lee y (avisado no es igual a cual o ahora menos avisado_en es menor que DA_TIEMPO_A_LEER)
+            si avisado no es igual a cual
+                avisado_en es ahora
+            fin
             avisado es cual
             di con "Tu contraseña iría sin cifrar. Intro otra vez, y la mando." y ROJO_CLARO
             devuelve nada
@@ -4120,6 +4129,7 @@ mientras verdadero
     tecla es llama_al_sistema con LEE_TECLA
     si tecla no es igual a 0 y tecla no es igual a TECLA_INTRO
         avisado es 0
+        abierta_en es 0 menos ES_DE_ANTES
     fin
     si grande es menor que 0 o mas_sitio es menor que 0
         llama_al_sistema con DUERME y 100
@@ -4127,10 +4137,16 @@ mientras verdadero
         pulsado es llama_al_sistema con DONDE_PULSO
         si pulsado es mayor que 0
             atiende_el_pulso con pulsado
+            abierta_en es llama_al_sistema con PIDE_TICS
         si no
             llama_al_sistema con DUERME y 2
         fin
     si no si no (atiende_en_el_campo con tecla)
-        atiende_la_tecla con tecla
+        si tecla no es igual a TECLA_INTRO
+            atiende_la_tecla con tecla
+        si no si (llama_al_sistema con PIDE_TICS) menos abierta_en es mayor o igual que ES_DE_ANTES
+            atiende_la_tecla con tecla
+            abierta_en es llama_al_sistema con PIDE_TICS
+        fin
     fin
 fin

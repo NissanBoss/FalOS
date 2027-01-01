@@ -56,6 +56,7 @@ def disco_que_se_fia_de(autoridad):
         with open(RAICES, "ab") as f:
             f.write(autoridad.para_la_lista().encode())
         subprocess.run(["fal", "haz_disco.fal"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["fal", "--nucleo", "sistema.fal"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         yield
     finally:
         with open(RAICES, "wb") as f:

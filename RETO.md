@@ -112,7 +112,10 @@ fal haz_disco.fal
 qemu-system-x86_64 -cpu max -kernel sistema.bin -drive file=disco.img,format=raw,if=ide -nic user,model=ne2k_pci
 ```
 
-`sistema.bin` es el de la release, o el tuyo con `fal --nucleo sistema.fal`.
+`sistema.bin` es el de la release, o el tuyo con `fal --nucleo sistema.fal`. Si usas
+el de la release, ponte en su etiqueta (`git checkout dia-61`): lleva la huella de los
+programas de ese día, y a los de otro no los lanza. El tuyo sí arranca, y FalOS avisa
+de que no lo conoce.
 Dentro de FalOS, `lanza mio`. En Mac, el compilador no va firmado: quítale la
 cuarentena con `xattr -d com.apple.quarantine fal-mac`.
 
@@ -203,6 +206,12 @@ como lo miraría quien quiere romperlo, y los arreglé el día 19:
   cada tecla.
 - **Un nombre repetido en el disco** heredaba la clave y los permisos del de
   verdad. Ahora `haz_disco` no lo deja, y FalOS no abre ninguno de los dos.
+- **Cambiar un programa en el disco.** FalOS lanzaba lo que hubiera con ese nombre, y
+  a uno llamado `tor` le dejaba llevar la red. Ahora el núcleo sabe cómo son los suyos,
+  y si uno ha cambiado en un solo bit no lo lanza. Me puso en la pista un comentario de
+  @alejandrog730 en TikTok.
+- **Leer lo que otro programa dejó en los registros.** Arrancando por UEFI quedaban
+  encendidos dieciséis que el núcleo no guardaba. Ahora están apagados.
 - **Saber qué pendrive tiene contraseña, el punto 8.** Cada copia parecía ruido,
   pero las dos llevaban la misma sal, la misma huella y el mismo relleno, y
   comparándolas se veía. Me puso en la pista un comentario de @hayaspeed_oficial en

@@ -1,4 +1,4 @@
-import base64, contextlib, datetime, hashlib, os, re, socket, ssl, subprocess, sys, threading, time
+import base64, contextlib, datetime, hashlib, os, re, shutil, socket, ssl, subprocess, sys, threading, time
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -80,6 +80,10 @@ def disco_con(renglones, disco, autoridades=None):
             f.write(autoridades)
     subprocess.run(["fal", "haz_disco.fal"], check=True, stdout=subprocess.DEVNULL)
     os.replace("disco.img", disco)
+    nucleo = disco.replace(".img", ".fal")
+    shutil.copy("sistema.fal", nucleo)
+    subprocess.run(["fal", "--nucleo", nucleo], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.remove(nucleo)
 
 
 class Ordenador:
@@ -88,8 +92,9 @@ class Ordenador:
     def __init__(self, nombre, *opciones):
         self.nombre = nombre
         self.serie = nombre + ".txt"
+        nucleo = nombre + ".bin" if os.path.exists(nombre + ".bin") else "sistema.bin"
         self.qemu = subprocess.Popen(
-            ["qemu-system-x86_64", "-m", "512", "-cpu", "max", "-kernel", "sistema.bin",
+            ["qemu-system-x86_64", "-m", "512", "-cpu", "max", "-kernel", nucleo,
              "-initrd", nombre + ".img", "-display", "none", "-serial", "file:" + self.serie,
              "-monitor", "stdio", "-no-reboot", "-netdev", "user,id=n1", "-device", "ne2k_pci,netdev=n1", *opciones],
             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)

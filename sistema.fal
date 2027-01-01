@@ -2103,6 +2103,7 @@ R_CODIGO es 54
 R_ENTRASTE_CODIGO es 55
 R_TE_LO_LLEVASTE es 56
 R_CORTE es 57
+R_PROGRAMA_CAMBIADO es 58
 
 TOPE_LLAVE es 36
 MARCA_LLAVE es "LLA1"
@@ -2283,6 +2284,56 @@ red_imagen es incluye_programa de "controladores/red.fal"
 intel_imagen es incluye_programa de "controladores/intel.fal"
 usb_imagen es incluye_programa de "controladores/usb.fal"
 consola_imagen es incluye_programa de "consola.fal"
+
+CUPO_FABRICA es 64
+fabrica_en es pide_pagina
+fabrica_nombres es region con fabrica_en y CUPO_FABRICA por 16
+fabrica_huellas es region con fabrica_en mas 1024 y CUPO_FABRICA por 32
+fabrica_mide es region con fabrica_en mas 3072 y CUPO_FABRICA y 8
+fabrica_cuantos es 0
+
+funcion apunta_de_fabrica con nombre y huella
+    comparte fabrica_cuantos
+    copia_region con fabrica_huellas y fabrica_cuantos por 32 mas 1 y huella y 1 y 32
+    i es fabrica_cuantos por 16
+    para cada b en nombre
+        i es i mas 1
+        elemento i de fabrica_nombres es b
+    fin
+    fabrica_cuantos es fabrica_cuantos mas 1
+    elemento fabrica_cuantos de fabrica_mide es largo de nombre
+fin
+
+apunta_de_fabrica con "apaga" y (huella_de_programa de "programas/apaga.fal")
+apunta_de_fabrica con "bucle" y (huella_de_programa de "programas/bucle.fal")
+apunta_de_fabrica con "busca" y (huella_de_programa de "programas/busca.fal")
+apunta_de_fabrica con "caja" y (huella_de_programa de "programas/caja.fal")
+apunta_de_fabrica con "cambiazo" y (huella_de_programa de "programas/cambiazo.fal")
+apunta_de_fabrica con "charla" y (huella_de_programa de "programas/charla.fal")
+apunta_de_fabrica con "chivato" y (huella_de_programa de "programas/chivato.fal")
+apunta_de_fabrica con "cuenta" y (huella_de_programa de "programas/cuenta.fal")
+apunta_de_fabrica con "curioso" y (huella_de_programa de "programas/curioso.fal")
+apunta_de_fabrica con "disfraz" y (huella_de_programa de "programas/disfraz.fal")
+apunta_de_fabrica con "escucha" y (huella_de_programa de "programas/escucha.fal")
+apunta_de_fabrica con "espia" y (huella_de_programa de "programas/espia.fal")
+apunta_de_fabrica con "fal" y (huella_de_programa de "programas/fal.fal")
+apunta_de_fabrica con "falsario" y (huella_de_programa de "programas/falsario.fal")
+apunta_de_fabrica con "fisgon" y (huella_de_programa de "programas/fisgon.fal")
+apunta_de_fabrica con "impostor" y (huella_de_programa de "programas/impostor.fal")
+apunta_de_fabrica con "ladron" y (huella_de_programa de "programas/ladron.fal")
+apunta_de_fabrica con "larga" y (huella_de_programa de "programas/larga.fal")
+apunta_de_fabrica con "mandon" y (huella_de_programa de "programas/mandon.fal")
+apunta_de_fabrica con "martillo" y (huella_de_programa de "programas/martillo.fal")
+apunta_de_fabrica con "mide" y (huella_de_programa de "programas/mide.fal")
+apunta_de_fabrica con "notas" y (huella_de_programa de "programas/notas.fal")
+apunta_de_fabrica con "primos" y (huella_de_programa de "programas/primos.fal")
+apunta_de_fabrica con "serpiente" y (huella_de_programa de "programas/serpiente.fal")
+apunta_de_fabrica con "tor" y (huella_de_programa de "programas/tor.fal")
+apunta_de_fabrica con "trae" y (huella_de_programa de "programas/trae.fal")
+apunta_de_fabrica con "trampa" y (huella_de_programa de "programas/trampa.fal")
+apunta_de_fabrica con "tumba" y (huella_de_programa de "programas/tumba.fal")
+apunta_de_fabrica con "veces" y (huella_de_programa de "programas/veces.fal")
+apunta_de_fabrica con "web" y (huella_de_programa de "programas/web.fal")
 
 funcion imagen_de con t
     si t es TAREA_TECLADO
@@ -5972,6 +6023,23 @@ funcion rechaza_programa con nombre y motivo
     escribe ""
 fin
 
+funcion rechaza_cambiado con nombre
+    pon_color con ROJO_CLARO y NEGRO
+    pinta con "  "
+    pinta con nombre
+    pinta_linea con " no es el que venía con FalOS: ha cambiado en el disco."
+    pon_color con BLANCO y NEGRO
+    pinta_linea con "  No lo lanzo. O lo ha tocado alguien, o el disco está fallando."
+    pon_color con GRIS y NEGRO
+    pinta_linea con ""
+    desactiva_interrupciones
+    apunta con R_PROGRAMA_CAMBIADO y nombre y ROJO_CLARO y 0
+    activa_interrupciones
+    al_serie con "cambiado en el disco: "
+    al_serie con nombre
+    escribe ""
+fin
+
 funcion mentira_de con firma y entrada y archivo y total
     si firma no es igual a MAGIA
         devuelve "no es un programa."
@@ -5986,6 +6054,64 @@ funcion mentira_de con firma y entrada y archivo y total
         devuelve "quiere empezar fuera de sí mismo."
     fin
     devuelve nada
+fin
+
+funcion busca_de_fabrica con nombre
+    para cada f desde 1 hasta fabrica_cuantos
+        si (elemento f de fabrica_mide) es (largo de nombre)
+            parecido es verdadero
+            i es (f menos 1) por 16
+            para cada b en nombre
+                i es i mas 1
+                si (minuscula con b) no es igual a (elemento i de fabrica_nombres)
+                    parecido es falso
+                fin
+            fin
+            si parecido
+                devuelve f
+            fin
+        fin
+    fin
+    devuelve 0
+fin
+
+funcion huella_cargada con t y archivo
+    h es region con taller_llave y 8 y 8
+    bloque es region con taller_llave mas 320 y 128
+    para cada j desde 1 hasta 8
+        elemento j de h es iv_blake con j
+    fin
+    elemento 1 de h es o_exclusivo_cuadruple con (elemento 1 de h) y 16842784
+    dados es 0
+    mientras dados es menor que archivo
+        hoja es region con (pagina_de_codigo con t y (cociente con dados y PAGINA) mas 1) y PAGINA
+        cabe es archivo menos dados
+        si cabe es mayor que 128
+            cabe es 128
+        si no
+            para cada k desde 1 hasta 128
+                elemento k de bloque es 0
+            fin
+        fin
+        copia_region con bloque y 1 y hoja y (dados resto PAGINA) mas 1 y cabe
+        dados es dados mas cabe
+        comprime_blake con taller_llave y dados y (dados es archivo)
+    fin
+fin
+
+funcion es_el_de_fabrica con t y f y archivo y total y entrada
+    cabecera es region con (pagina_de_codigo con t y 1) y 4 y 8
+    si (elemento 2 de cabecera) no es igual a entrada o (elemento 3 de cabecera) no es igual a archivo o (elemento 4 de cabecera) no es igual a total
+        devuelve falso
+    fin
+    huella_cargada con t y archivo
+    h es region con taller_llave y 8 y 8
+    distinto es 0
+    para cada j desde 0 hasta 31
+        valor es byte_de con (elemento (cociente con j y 8) mas 1 de h) y (j resto 8)
+        distinto es distinto mas o_exclusivo con valor y (elemento (f menos 1) por 32 mas j mas 1 de fabrica_huellas)
+    fin
+    devuelve distinto es 0
 fin
 
 funcion trae_programa con t y nombre y archivo y primero
@@ -6020,10 +6146,12 @@ funcion lanza
         pinta_linea con ""
         devuelve nada
     fin
-    h es busca_hecho con nombre
-    si h es mayor que 0
-        carga_hecho con t y nombre y h
-        devuelve nada
+    si (busca_de_fabrica con nombre) es 0
+        h es busca_hecho con nombre
+        si h es mayor que 0
+            carga_hecho con t y nombre y h
+            devuelve nada
+        fin
     fin
     primero es pide_archivo con nombre y ".prg" y 0
     si primero es NO_ESTA
@@ -6054,6 +6182,14 @@ funcion carga_programa con t y nombre y archivo y total y entrada y primero
     apunta_nombre con t y nombre
     reserva_tarea con t y archivo y total y entrada
     traido es trae_programa con t y nombre y archivo y primero
+    f es busca_de_fabrica con nombre
+    si traido es 0 y f es mayor que 0
+        si no (es_el_de_fabrica con t y f y archivo y total y entrada)
+            suelta_tarea con t
+            rechaza_cambiado con nombre
+            devuelve nada
+        fin
+    fin
     si traido es 0
         estrena_tarea con t
         pinta con "  "
@@ -6063,7 +6199,20 @@ funcion carga_programa con t y nombre y archivo y total y entrada y primero
         pinta_numero con (cociente con archivo y 1024)
         pinta con " KB"
         pon_color con GRIS y NEGRO
-        pinta_linea con " leídos del disco. Nace sin permisos, en su propia caja."
+        si f es mayor que 0
+            pinta_linea con ", el que venía con FalOS. Nace sin permisos, en su caja."
+            al_serie con "es el de fabrica: "
+            al_serie con nombre
+            escribe ""
+        si no
+            pinta_linea con " leídos del disco. Nace sin permisos, en su propia caja."
+            pon_color con AMARILLO y NEGRO
+            pinta_linea con "  No es de los que vienen con FalOS: no sé quién lo ha escrito."
+            pon_color con GRIS y NEGRO
+            al_serie con "no es de fabrica: "
+            al_serie con nombre
+            escribe ""
+        fin
         pinta_linea con ""
     si no si traido es MAS_CORTO
         suelta_tarea con t
@@ -6274,6 +6423,10 @@ funcion estrena_hecho con t
     si motivo no es igual a nada o (elemento 3 de cabecera) no es igual a archivo
         suelta_preparado con t
         devuelve NO_ES_PROGRAMA
+    fin
+    si (busca_de_fabrica con nombre) es mayor que 0
+        suelta_preparado con t
+        devuelve EN_EL_DISCO
     fin
     en_disco es pide_archivo con nombre y ".prg" y 0
     si en_disco no es igual a NO_ESTA
@@ -14003,6 +14156,8 @@ funcion pinta_apunte con k
     si no si clase es R_CORTE
         pinta con "le corté la conexión con "
         pinta con destino
+    si no si clase es R_PROGRAMA_CAMBIADO
+        pinta_de con "no es el que venía con FalOS: no lo lancé" y ROJO_CLARO
     si no si clase es R_RED_NEGADA
         pinta_de con "no le dejé hablar con " y ROJO_CLARO
         pinta_de con destino y ROJO_CLARO
@@ -16074,7 +16229,7 @@ funcion barra
     ve_a con 1 y 3
     pinta con "FalOS"
     ve_a con 1 y 74
-    pinta con "día 60"
+    pinta con "día 61"
     pon_color con GRIS y NEGRO
 fin
 

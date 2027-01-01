@@ -1637,6 +1637,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/tls51.py" "$GITHUB_WORKSPACE/pruebas/autoridad52.py" .
           timeout 600 /tmp/argon/bin/python tls51.py
           fal haz_disco.fal > /dev/null
+          fal --nucleo sistema.fal 2> /dev/null
 
       - name: La lista de autoridades es la de Firefox
         if: matrix.grupo == 'red'
@@ -1659,6 +1660,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/pruebas/cert52.py" "$GITHUB_WORKSPACE/pruebas/autoridad52.py" .
           timeout 900 /tmp/argon/bin/python cert52.py
           fal haz_disco.fal > /dev/null
+          fal --nucleo sistema.fal 2> /dev/null
 
       - name: Los repetidores y las autoridades que se sabe tor son los que trae Tor
         if: matrix.grupo == 'tor'
@@ -1714,6 +1716,7 @@ jobs:
         run: |
           timeout 1200 /tmp/argon/bin/python pruebas/portor56.py
           fal haz_disco.fal > /dev/null
+          fal --nucleo sistema.fal 2> /dev/null
 
       - name: La portada de web dice el camino de verdad, y otro programa no lo tapa ni lo falsea
         if: matrix.grupo == 'tor'
@@ -1772,6 +1775,16 @@ jobs:
           fal haz_disco.fal > /dev/null
           timeout 1500 python3 quedan.py
 
+      - name: Un programa cambiado en el disco no se lanza, y uno de fuera se lanza avisando
+        if: matrix.grupo == 'programar'
+        run: |
+          cp "$GITHUB_WORKSPACE/pruebas/programas61.py" programas61.py
+          fal haz_disco.fal > /dev/null
+          for programa in programas/*.fal; do
+            grep -q "huella_de_programa de \"$programa\"" sistema.fal || { echo "$programa no está en la lista del núcleo"; exit 1; }
+          done
+          timeout 600 python3 programas61.py
+
       - name: Lo que dejas guardar es lo que se guarda, y olvida dice el nombre bueno
         if: matrix.grupo == 'programar'
         run: |
@@ -1826,13 +1839,20 @@ jobs:
             sleep 30
             echo "screendump uefi.ppm"
             sleep 1
+            echo "info registers"
+            sleep 1
             echo quit
           } | timeout 60 qemu-system-x86_64 -m 1024 -display none \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -drive if=pflash,format=raw,file=variables.fd \
             -device qemu-xhci -drive if=none,id=pendrive,file=falos.iso,format=raw \
             -device usb-storage,drive=pendrive \
-            -serial file:uefi.txt -monitor stdio -no-reboot > /dev/null
+            -serial file:uefi.txt -monitor stdio -no-reboot > uefi_registros.txt
+          if ! grep -a -Eq "CR4=000000(24|64)" uefi_registros.txt; then
+            grep -a "CR4" uefi_registros.txt
+            echo "Por UEFI quedan encendidos registros que nadie guarda"
+            exit 1
+          fi
           tr -d '\033' < uefi.txt | grep -a -E "FalOS|pantalla|disco|X  " || true
           if grep -a -Eq "X  [A-Z]" uefi.txt; then
             echo "FalOS revento al arrancar por UEFI"

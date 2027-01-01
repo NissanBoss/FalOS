@@ -2,6 +2,46 @@
 
 Un día, un paso. Lo más nuevo, arriba.
 
+## Día 61: nadie te cambia un programa
+
+![FalOS se niega a lanzar tor: no es el que venía con FalOS, ha cambiado en el disco](capturas/dia-61.png)
+
+**Lo que hay.** El núcleo lleva dentro la huella de sus 30 programas. Cada vez que lanzas uno la
+calcula otra vez, y si ha cambiado un solo bit no lo lanza, te lo dice en rojo y lo apunta en el
+registro. En la foto, alguien ha cambiado `tor` por otro programa. Uno que no venga con FalOS
+arranca igual, en su caja, pero avisa de que no lo conoce.
+
+Hoy no tocaba nada nuevo: tocaba buscar por dónde entrar.
+
+**Lo que se aprende.** Que una caja no dice quién hay dentro. FalOS ya encerraba a cada programa,
+así que uno cambiado no podía leerte nada. Pero hay un nombre que manda más que los demás: al que se
+llama `tor` le deja llevar toda la red. Bastaba con cambiarlo en el disco para que `web` creyera que
+salía por Tor y saliera por donde quisiera el otro. Y habría seguido poniendo "por Tor".
+
+La huella se calcula sobre lo que ya está copiado en la memoria del programa, no sobre lo que hay en
+el disco. Si no, se podría cambiar justo después de mirarlo.
+
+Me puso en la pista **alejandrog730**, que preguntó en TikTok qué pasa si alguien cambia a dónde
+apunta el índice del disco. Pasaba esto.
+
+**Lo que falló.**
+
+- **Dos programas compartían registros sin saberlo.** El núcleo guarda los del procesador al pasar de
+  uno a otro, pero arrancando por UEFI quedaban encendidos dieciséis más, los de SSE, que no guardaba
+  nadie. Uno podía leer lo que el anterior dejara ahí. FalOS no los usa, así que ahora se apagan, y con
+  ellos los de la coma flotante. Por BIOS ya venían apagados, y por eso no lo había visto.
+- **El contador de ciclos estaba a la vista.** Es el reloj más fino que hay, y sirve para espiar
+  midiendo cuánto tarda otro. Ahora pedirlo cierra el programa.
+- **Dos intros seguidos mandaban tu contraseña sin cifrar.** `web` avisa y pide un segundo intro, pero
+  si lo pulsabas dos veces sin querer valía como respuesta. Ahora tiene que pasar un segundo.
+- **Mirar `web` tardaba dos segundos en el emulador.** He escrito en código máquina el corazón de
+  BLAKE2b, dentro de Fal, y ahora es una décima.
+
+**Lo que queda.** Quien pueda cambiar también el núcleo puede cambiar la lista. En el pendrive eso lo
+nota la huella que va firmada con tu contraseña; en un disco suelto, nada. Y dos programas que se
+pongan de acuerdo aún pueden pasarse algo midiendo el tiempo, más despacio que antes. Está en
+[lo que no cubre](README.md#lo-que-no-cubre).
+
 ## Día 60: buscar en internet
 
 ![web ha buscado volcanes activos en el .onion de DuckDuckGo y enseña los primeros resultados](capturas/dia-60.png)
